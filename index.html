@@ -838,7 +838,7 @@ async function viewStudent(tab){
   if(S.profile && S.profile.active===false) return viewStudentPending();
   S.tab=tab;
   const p=S.profile;
-  const tabs=[['home','الرئيسية','home'],['att','حضوري','att'],['grades','درجاتي','chart'],['exams','الاختبارات','book'],['hw','الواجبات','clip'],['py','محرر بايثون','code'],['rank','الترتيب والشارات','medal'],['lessons','مسار الدروس','book'],['live','حصص أونلاين','play'],['quiz','مسابقة مباشرة','star'],['oc','مسابقة مفتوحة','medal'],['qb','بنك التدريب','book'],['daily','تحدي اليوم','spark'],['proj','المشاريع','palette'],['cert','شهاداتي','medal'],['idc','بطاقتي','user'],['ask','اسأل المدرس','chat'],['files','الملفات','folder'],['ann','الإعلانات','mega'],['tools','أدوات ذكية','spark']];
+  const tabs=[['home','الرئيسية','home'],['att','حضوري','att'],['grades','درجاتي','chart'],['exams','الاختبارات','book'],['hw','الواجبات','clip'],['py','محرر بايثون','code'],['rank','الترتيب والشارات','medal'],['rep','تقرير أولياء الأمور','mega'],['lessons','مسار الدروس','book'],['live','حصص أونلاين','play'],['quiz','مسابقة مباشرة','star'],['oc','مسابقة مفتوحة','medal'],['qb','بنك التدريب','book'],['daily','تحدي اليوم','spark'],['proj','المشاريع','palette'],['cert','شهاداتي','medal'],['idc','بطاقتي','user'],['ask','اسأل المدرس','chat'],['files','الملفات','folder'],['ann','الإعلانات','mega'],['tools','أدوات ذكية','spark']];
   root.innerHTML=`
   ${heroHTML('أهلًا '+p.name.split(' ')[0]+' · '+(p.group_name?'شعبة '+p.group_name:S.brand.grade), true)}
   <div class="wrap shellwrap mt"><div class="shell">
@@ -1269,7 +1269,7 @@ function viewTeacher(tab){
     ${footHTML()}</div>
   </div></div>`;
   const body=document.getElementById('tbody');
-  const fn={home:tHome,students:tStudents,att:tAtt,grades:tGrades,exams:tExams,hw:tHw,rank:tRank,an:tAnalytics,lessons:tLessons,live:tLive,quiz:tQuiz,oc:tOc,qbank:tQbank,proj:tProj,qa:tQuestions,files:tFiles,ann:tAnn,settings:tSettings}[tab];
+  const fn={home:tHome,students:tStudents,att:tAtt,grades:tGrades,exams:tExams,hw:tHw,rank:tRank,rep:tRep,an:tAnalytics,lessons:tLessons,live:tLive,quiz:tQuiz,oc:tOc,qbank:tQbank,proj:tProj,qa:tQuestions,files:tFiles,ann:tAnn,settings:tSettings}[tab];
   Promise.resolve(fn(body)).catch(e=>{body.innerHTML='<div class="card center"><p>'+esc(errMsg(e))+'</p></div>';});
 }
 
@@ -2864,7 +2864,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f23';
+const BUILD='f24';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
@@ -3224,6 +3224,40 @@ async function tQbankAdd(){
   try{ await api(sb.from('qbank').insert(items.map(x=>({lesson_id:l?Number(l):null,level:v('qb-v'),question:x.question,options:x.options,correct_index:x.correct_index,explanation:items.length===1?ex:''})))); toast('اتضافت '+items.length+' سؤال'); viewTeacher('qbank'); }catch(e){ toast(errMsg(e),true); }
 }
 async function tQbankDel(id){ if(!confirm('تحذف السؤال؟')) return; try{ await api(sb.from('qbank').delete().eq('id',id)); viewTeacher('qbank'); }catch(e){ toast(errMsg(e),true); } }
+
+
+/* ---- تقرير أسبوعي لأولياء الأمور (واتساب بضغطة) ---- */
+let repData=[], repGroup='';
+function waPhone(p){ let d=String(p||'').replace(/\D/g,''); if(d.startsWith('00')) d=d.slice(2); if(d.startsWith('0')) d='20'+d.slice(1); return /^20\d{10}$/.test(d)?d:''; }
+function repText(r){
+  const fn=(r.name||'').split(' ')[0];
+  const att=r.present+r.late+r.absent;
+  let t=`السلام عليكم ورحمة الله، ولي أمر الطالب/ة ${r.name}.\nتقرير الأسبوع من مستر عاصم حمزة (منصة البرمجة):\n`;
+  t+=att?`- الحضور: حضر ${r.present} وتأخر ${r.late} وغاب ${r.absent}\n`:`- الحضور: مفيش حصص متسجلة الأسبوع ده\n`;
+  t+=r.hw_due?`- الواجبات: سلّم ${Math.min(r.hw_done,r.hw_due)} من ${r.hw_due}\n`:(r.hw_done?`- الواجبات: سلّم ${r.hw_done}\n`:'');
+  if(r.exams&&r.exams.length) t+=`- الاختبارات: ${r.exams.map(e=>e.s+'/'+e.t).join('، ')}\n`;
+  t+=`- نقاط الأسبوع: ${r.week_pts} (المجموع ${r.total_pts})\n`;
+  t+=`شكرًا لمتابعتكم، وتحياتي لـ ${fn}.`;
+  return t;
+}
+async function tRep(body){
+  await loadGroups();
+  repData=(await api(sb.rpc('teacher_week_report')))||[];
+  body.innerHTML=`<div class="card"><div class="sec-title"><span class="tic">${ic('mega',17)}</span><h3>تقرير أولياء الأمور</h3></div>
+    <p class="mut">تقرير الأسبوع (من السبت لحد دلوقتي) لكل طالب. دوس "واتساب" وهتفتح الرسالة جاهزة على رقم التليفون المسجّل للطالب، وإنت اللي بتدوس إرسال. الأرقام بتتحسب وقت الفتح.</p>
+    <div class="chips mt" id="rep-chips"></div></div><div class="card" id="rep-list"></div>`;
+  repRender();
+}
+function repRender(){
+  const gs=[...new Set(repData.map(x=>x.group_name).filter(Boolean))];
+  document.getElementById('rep-chips').innerHTML=`<button class="chip ${repGroup===''?'on':''}" onclick="repGroup='';repRender()">الكل</button>`+gs.map((g,i)=>`<button class="chip ${repGroup===g?'on':''}" onclick="repGroup=repGs[${i}];repRender()">${esc(g)}</button>`).join('');
+  window.repGs=gs;
+  const rows=repData.filter(r=>!repGroup||r.group_name===repGroup);
+  document.getElementById('rep-list').innerHTML=rows.length?rows.map(r=>{
+    const ph=waPhone(r.phone);
+    return `<div class="frow"><div class="grow"><b>${esc(r.name)}</b><div class="hint">${esc(r.group_name||'')} · حضور ${r.present} · تأخير ${r.late} · غياب ${r.absent} · نقاط الأسبوع ${r.week_pts}</div></div>
+      ${ph?`<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${ph}?text=${encodeURIComponent(repText(r))}">واتساب</a>`:`<span class="badge r">مفيش رقم صحيح</span>`}</div>`;}).join(''):'<div class="empty">مفيش طلبة</div>';
+}
 
 /* ---- بنك التدريب: الطالب ---- */
 let qbS={qs:[],i:0,ok:0,answered:false};
