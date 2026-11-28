@@ -220,6 +220,7 @@ tr:last-child td{border-bottom:0}
 .printdoc .ph .ps{font-size:13px;color:#555}
 .printdoc h2{font-size:16px;background:#eef1fb;border-right:4px solid #4338ca;padding:6px 10px;margin:16px 0 8px;color:#1e1b4b}
 /* ---------- exams & certificates ---------- */
+.opt.sel{border-color:var(--pri);box-shadow:0 0 0 2px var(--pri) inset;font-weight:700}
 .opt{display:block;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0;cursor:pointer;transition:.15s;background:#fff;font-size:15px}
 .opt:hover{border-color:var(--pri)}
 .opt.sel{border-color:var(--pri);background:#eef1fb;font-weight:800}
@@ -827,7 +828,7 @@ async function viewStudent(tab){
   if(S.profile && S.profile.active===false) return viewStudentPending();
   S.tab=tab;
   const p=S.profile;
-  const tabs=[['home','الرئيسية','home'],['att','حضوري','att'],['grades','درجاتي','chart'],['exams','الاختبارات','book'],['hw','الواجبات','clip'],['py','محرر بايثون','code'],['rank','الترتيب والشارات','medal'],['lessons','مسار الدروس','book'],['live','حصص أونلاين','play'],['quiz','مسابقة مباشرة','star'],['qb','بنك التدريب','book'],['daily','تحدي اليوم','spark'],['proj','المشاريع','palette'],['cert','شهاداتي','medal'],['idc','بطاقتي','user'],['ask','اسأل المدرس','chat'],['files','الملفات','folder'],['ann','الإعلانات','mega'],['tools','أدوات ذكية','spark']];
+  const tabs=[['home','الرئيسية','home'],['att','حضوري','att'],['grades','درجاتي','chart'],['exams','الاختبارات','book'],['hw','الواجبات','clip'],['py','محرر بايثون','code'],['rank','الترتيب والشارات','medal'],['lessons','مسار الدروس','book'],['live','حصص أونلاين','play'],['quiz','مسابقة مباشرة','star'],['oc','مسابقة مفتوحة','medal'],['qb','بنك التدريب','book'],['daily','تحدي اليوم','spark'],['proj','المشاريع','palette'],['cert','شهاداتي','medal'],['idc','بطاقتي','user'],['ask','اسأل المدرس','chat'],['files','الملفات','folder'],['ann','الإعلانات','mega'],['tools','أدوات ذكية','spark']];
   root.innerHTML=`
   ${heroHTML('أهلًا '+p.name.split(' ')[0]+' · '+(p.group_name?'شعبة '+p.group_name:S.brand.grade), true)}
   <div class="wrap shellwrap mt"><div class="shell">
@@ -848,6 +849,7 @@ async function viewStudent(tab){
     else if(tab==='lessons') await sLessons(body);
     else if(tab==='live') await sLive(body);
     else if(tab==='quiz') await sQuiz(body);
+    else if(tab==='oc') await sOc(body);
     else if(tab==='qb') await sQb(body);
     else if(tab==='daily') await sDaily(body);
     else if(tab==='proj') await sProj(body);
@@ -1245,7 +1247,7 @@ async function doTeacherLogin(){
 }
 
 /* ================= teacher shell ================= */
-const TTABS=[['home','الرئيسية','home'],['students','الطلاب','users'],['att','الحضور','att'],['grades','الدرجات','chart'],['exams','الاختبارات','book'],['hw','الواجبات','clip'],['rank','الترتيب والشارات','medal'],['an','التحليلات','chart'],['lessons','الدروس','book'],['live','حصص أونلاين','play'],['quiz','مسابقة مباشرة','star'],['qbank','بنك الأسئلة','book'],['proj','مشاريع الطلاب','palette'],['qa','الأسئلة','chat'],['files','الملفات','folder'],['ann','الإعلانات','mega'],['settings','الإعدادات','gear']];
+const TTABS=[['home','الرئيسية','home'],['students','الطلاب','users'],['att','الحضور','att'],['grades','الدرجات','chart'],['exams','الاختبارات','book'],['hw','الواجبات','clip'],['rank','الترتيب والشارات','medal'],['an','التحليلات','chart'],['lessons','الدروس','book'],['live','حصص أونلاين','play'],['quiz','مسابقة مباشرة','star'],['oc','مسابقة مفتوحة','medal'],['qbank','بنك الأسئلة','book'],['proj','مشاريع الطلاب','palette'],['qa','الأسئلة','chat'],['files','الملفات','folder'],['ann','الإعلانات','mega'],['settings','الإعدادات','gear']];
 function viewTeacher(tab){
   S.tab=tab;
   root.innerHTML=`
@@ -1257,7 +1259,7 @@ function viewTeacher(tab){
     ${footHTML()}</div>
   </div></div>`;
   const body=document.getElementById('tbody');
-  const fn={home:tHome,students:tStudents,att:tAtt,grades:tGrades,exams:tExams,hw:tHw,rank:tRank,an:tAnalytics,lessons:tLessons,live:tLive,quiz:tQuiz,qbank:tQbank,proj:tProj,qa:tQuestions,files:tFiles,ann:tAnn,settings:tSettings}[tab];
+  const fn={home:tHome,students:tStudents,att:tAtt,grades:tGrades,exams:tExams,hw:tHw,rank:tRank,an:tAnalytics,lessons:tLessons,live:tLive,quiz:tQuiz,oc:tOc,qbank:tQbank,proj:tProj,qa:tQuestions,files:tFiles,ann:tAnn,settings:tSettings}[tab];
   Promise.resolve(fn(body)).catch(e=>{body.innerHTML='<div class="card center"><p>'+esc(errMsg(e))+'</p></div>';});
 }
 
@@ -2815,7 +2817,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f12';
+const BUILD='f13';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
@@ -3479,7 +3481,7 @@ tCertRender=function(){
 const _sCertOpenB5=sCertOpen;
 sCertOpen=async function(i){
   certCode=null; const it=window._certItems[i];
-  try{ await loadQrLib(); if(it&&it.ok){ const r=await api(sb.rpc('issue_cert',{p_kind:it.k})); if(r&&r.ok) certCode=r.code; } }catch(e){}
+  try{ await loadQrLib(); if(it&&it.ok&&it.k==='oc'){ const r=await api(sb.rpc('oc_cert',{p_c:it.cid})); if(r&&r.ok){ certCode=r.code; it.reason='لاجتيازه مسابقة «'+r.title+'» بنسبة '+r.pct+'% '+ocRankTxt(r.rank,r.participants,r.closed); } } else if(it&&it.ok){ const r=await api(sb.rpc('issue_cert',{p_kind:it.k})); if(r&&r.ok) certCode=r.code; } }catch(e){}
   await _sCertOpenB5(i);
 };
 async function viewVerify(code){
@@ -3491,6 +3493,167 @@ async function viewVerify(code){
     <div class="frow" style="justify-content:center;flex-direction:column;gap:4px"><b style="font-size:20px">${esc(r.name)}</b><div>${esc(r.reason)}</div><div class="hint">تاريخ الإصدار: ${L.fmtDateAr(String(r.issued_at).slice(0,10))}</div></div>`
    :`<p style="font-size:48px;color:var(--dan)">${ic('alert',48)}</p><h2>الشهادة دي مش موجودة</h2><p class="mut">الرمز ده مش مسجّل عندنا. اتأكد إنك مسحت الباركود كامل.</p>`)}
    <button class="btn mt" onclick="${home}">الصفحة الرئيسية</button></div></div>`;
+}
+
+/* ===================== مسابقة مفتوحة (كل طالب يحل في وقته) ===================== */
+const OC_ORD=['','الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر'];
+function ocRankTxt(rank,part,closed){ return 'وحصوله '+(closed?'':'حاليًا ')+'على المركز '+(OC_ORD[rank]||('رقم '+rank))+' من بين '+part+' مشارك'; }
+function ocSecs(s){ s=Math.max(0,Math.round(Number(s)||0)); const m=Math.floor(s/60), r=s%60; return m+':'+String(r).padStart(2,'0'); }
+const OC_ERR={already:'انت حليت المسابقة دي قبل كده',closed:'المسابقة مقفولة',expired:'الوقت خلص',no_student:'حسابك مش مفعّل',empty:'المسابقة مفيهاش أسئلة',late:'الوقت خلص',not_finished:'خلّص المسابقة الأول',not_yet:'الإجابات هتظهر لما المدرس يقفل المسابقة',not_eligible:'لسه ما وصلتش لنسبة النجاح'};
+let ocTimer=null, ocPoll=null, ocP=null;
+function ocClear(){ clearInterval(ocTimer); clearInterval(ocPoll); ocTimer=null; ocPoll=null; }
+async function sOc(body){
+  ocClear(); ocP=null;
+  const ls=(await api(sb.rpc('oc_list')))||[];
+  const stb={new:'<span class="badge y">لسه ما بدأتش</span>',running:'<span class="badge b">جاري الحل</span>',done:'<span class="badge g">خلصت</span>'};
+  body.innerHTML=`<div class="card"><div class="sec-title"><span class="tic">${ic('medal',17)}</span><h3>مسابقة مفتوحة</h3></div>
+    <p class="mut">لما المدرس يفتح مسابقة تقدر تدخل تحلها في أي وقت وبسرعتك من غير ما تستنى حد. درجتك بتتسجل أول ما تخلّص، ولو جبت النسبة المطلوبة بتطلع لك شهادة تقدير بترتيبك.</p>
+    ${ls.length?ls.map(c=>`<div class="frow" style="align-items:flex-start"><div class="avatar">${ic('star',18)}</div><div class="grow"><b>${esc(c.title)}</b> ${stb[c.state]||''}${c.status==='closed'?' <span class="badge b">اتقفلت</span>':''}
+      <div class="hint">${c.total} سؤال · نسبة النجاح ${c.pass_pct}%${c.time_limit_min?' · الوقت '+c.time_limit_min+' دقيقة':' · من غير وقت محدد'}</div>
+      ${c.state==='done'?`<div class="hint">درجتك ${c.score} من ${c.my_total} (${c.pct}%) · ${c.passed?'ناجح':'لسه ما وصلتش للنسبة'} · ترتيبك ${c.status==='closed'?'النهائي':'الحالي'}: ${c.rank} من ${c.participants}</div>`:''}</div>
+      <div class="row" style="gap:6px;flex-wrap:wrap">${c.state==='done'?`<button class="btn sm" onclick="sOcResult(${c.id})">النتيجة والترتيب</button>`:c.status==='open'?`<button class="btn sm" onclick="sOcPlay(${c.id})">${c.state==='running'?'كمّل الحل':'ابدأ المسابقة'}</button>`:''}</div></div>`).join(''):'<div class="empty"><span class="eic">'+ic('medal',24)+'</span>مفيش مسابقة مفتوحة دلوقتي. أول ما المدرس يفتح مسابقة هتظهر هنا.</div>'}</div>`;
+}
+async function sOcPlay(id){
+  ocClear(); const body=document.getElementById('sbody');
+  let r; try{ r=await api(sb.rpc('oc_start',{p_c:id})); }catch(e){ return toast(errMsg(e),true); }
+  if(!r||!r.ok){ toast(OC_ERR[r&&r.error]||'تعذر بدء المسابقة',true); return viewStudent('oc'); }
+  const qs=r.questions||[]; const ans=qs.map((q,i)=>{ const a=(r.answers||[])[i]; return (typeof a==='number')?a:null; });
+  ocP={id,title:r.title,qs,ans,i:0,end:r.left!=null?Date.now()+r.left*1000:0,sending:false};
+  ocDraw();
+  if(ocP.end){ ocTimer=setInterval(()=>{ const e=document.getElementById('oc-cd'); if(!e||!ocP){ clearInterval(ocTimer); return; } const l=Math.max(0,Math.ceil((ocP.end-Date.now())/1000)); e.textContent='باقي '+ocSecs(l); if(l<=0){ clearInterval(ocTimer); ocFinish(true); } },500); }
+}
+function ocDraw(){
+  const body=document.getElementById('sbody'); if(!body||!ocP) return;
+  const p=ocP, q=p.qs[p.i], n=p.qs.length, done=p.ans.filter(x=>x!=null).length, last=p.i===n-1;
+  body.innerHTML=`<div class="card"><div class="sec-title"><span class="tic">${ic('star',17)}</span><h3>${esc(p.title)}</h3></div>
+    <div class="row mb" style="justify-content:space-between;flex-wrap:wrap;gap:6px"><span class="hint">سؤال ${p.i+1} من ${n} · جاوبت على ${done}</span>${p.end?'<span class="badge b" id="oc-cd"></span>':''}</div>
+    <div class="bar mb" style="height:8px;border-radius:99px;background:var(--line);overflow:hidden"><div style="height:100%;width:${Math.round((p.i+1)*100/n)}%;background:var(--pri)"></div></div>
+    <h3 style="margin:8px 0 14px">${esc(q.question)}</h3>
+    ${q.options.map((o,i)=>`<button type="button" class="opt ${p.ans[p.i]===i?'sel':''}" style="width:100%;text-align:right" onclick="ocPick(${i})">${'أبجدهو'[i]||i+1}. ${esc(o)}</button>`).join('')}
+    <div class="row mt" style="gap:8px;flex-wrap:wrap"><button class="btn sm sec" ${p.i===0?'disabled':''} onclick="ocGo(-1)">السابق</button>
+      ${last?`<button class="btn sm" id="oc-fin" onclick="ocFinish(false)">${ic('check',16)} إنهاء وتسليم</button>`:`<button class="btn sm" onclick="ocGo(1)">التالي</button>`}</div>
+    <div class="row mt" style="gap:6px;flex-wrap:wrap">${p.qs.map((x,i)=>`<button type="button" class="badge ${i===p.i?'b':p.ans[i]!=null?'g':'y'}" style="border:0;cursor:pointer;min-width:30px" onclick="ocJump(${i})">${i+1}</button>`).join('')}</div>
+    <div class="hint mt">إجاباتك بتتحفظ لوحدها. لو النت قطع ارجع كمّل من نفس المكان.</div></div>`;
+  if(p.end){ const e=document.getElementById('oc-cd'); if(e) e.textContent='باقي '+ocSecs(Math.max(0,Math.ceil((p.end-Date.now())/1000))); }
+}
+function ocPick(i){ if(!ocP) return; ocP.ans[ocP.i]=i; ocDraw(); api(sb.rpc('oc_save',{p_c:ocP.id,p_answers:ocP.ans})).catch(()=>{}); }
+function ocGo(d){ if(!ocP) return; ocP.i=Math.min(ocP.qs.length-1,Math.max(0,ocP.i+d)); ocDraw(); }
+function ocJump(i){ if(!ocP) return; ocP.i=i; ocDraw(); }
+async function ocFinish(auto){
+  if(!ocP||ocP.sending) return;
+  const miss=ocP.ans.filter(x=>x==null).length;
+  if(!auto&&!confirm(miss?'لسه فيه '+miss+' سؤال من غير إجابة. تنهي المسابقة وتسلّم؟':'تنهي المسابقة وتسلّم إجاباتك؟')) return;
+  ocP.sending=true; const id=ocP.id; ocClear();
+  try{ const r=await api(sb.rpc('oc_submit',{p_c:id,p_answers:ocP.ans})); ocP=null;
+    if(!r||!r.ok){ toast(OC_ERR[r&&r.error]||'تعذر التسليم',true); return viewStudent('oc'); }
+    toast('اتسجّلت درجتك'); sOcResult(id);
+  }catch(e){ ocP.sending=false; toast(errMsg(e),true); }
+}
+async function sOcResult(id){
+  ocClear(); const body=document.getElementById('sbody'); if(!body) return;
+  const draw=async()=>{
+    const b=document.getElementById('oc-res'); if(!b||S.tab!=='oc'){ ocClear(); return; }
+    let r; try{ r=await api(sb.rpc('oc_result',{p_c:id})); }catch(e){ return; }
+    if(!r||!r.ok){ toast(OC_ERR[r&&r.error]||'تعذر عرض النتيجة',true); return viewStudent('oc'); }
+    const c=r.row, closed=c.status==='closed';
+    b.innerHTML=`<div class="sec-title"><span class="tic">${ic('medal',17)}</span><h3>${esc(c.title)}</h3></div>
+      <div class="center" style="padding:6px 0 12px"><div style="font-size:44px;font-weight:900;color:var(--pri-d)">${c.pct}%</div>
+        <div>درجتك <b>${c.score}</b> من <b>${c.my_total}</b> · الوقت ${ocSecs(c.secs)}</div>
+        <div class="mt"><span class="badge ${c.passed?'g':'y'}">${c.passed?'ناجح، حققت نسبة '+c.pass_pct+'% أو أكتر':'نسبة النجاح المطلوبة '+c.pass_pct+'%'}</span></div></div>
+      <div class="pendbar" style="background:#eef2ff;border-color:#a5b4fc;color:#3730a3">${closed?'ترتيبك النهائي':'ترتيبك الحالي'}: <b>${c.rank}</b> من ${c.participants} مشارك${closed?'':`<div style="font-weight:400;font-size:13px;margin-top:6px">الترتيب بيتحدّث كل ما حد يخلّص المسابقة. لو الدرجات اتساوت، الأسرع في الحل بياخد المركز الأعلى.</div>`}</div>
+      <div class="row mb" style="gap:8px;flex-wrap:wrap">${c.passed?`<button class="btn sm" onclick="sOcCert(${id})">${ic('print',15)} شهادة التقدير</button>`:''}${closed?`<button class="btn sm sec" onclick="sOcReview(${id})">راجع إجاباتك</button>`:''}<button class="btn sm sec" onclick="viewStudent('oc')">${ic('back',15)} رجوع</button></div>
+      <div class="sec-title mt"><h3>الأوائل</h3></div>
+      ${(r.board||[]).map(x=>`<div class="frow" ${x.me?'style="outline:2px solid var(--pri);border-radius:12px"':''}><div class="avatar">${x.rank}</div><div class="grow"><b>${esc(x.n)}</b>${x.me?' (انت)':''}<div class="hint">${x.score} من ${x.total} · ${ocSecs(x.secs)}</div></div><span class="badge b">${x.pct}%</span></div>`).join('')}`;
+  };
+  body.innerHTML='<div class="card" id="oc-res"><div class="center" style="padding:24px"><div class="spin" style="border-color:var(--pri);border-top-color:transparent"></div></div></div>';
+  await draw(); ocPoll=setInterval(draw,15000);
+}
+async function sOcReview(id){
+  ocClear(); let r; try{ r=await api(sb.rpc('oc_review',{p_c:id})); }catch(e){ return toast(errMsg(e),true); }
+  if(!r||!r.ok) return toast(OC_ERR[r&&r.error]||'تعذر',true);
+  document.getElementById('sbody').innerHTML=`<div class="card"><div class="row mb"><button class="btn sm sec" onclick="sOcResult(${id})">${ic('back',15)} رجوع</button></div>
+   ${r.items.map(it=>`<div class="mb"><h3 style="margin:8px 0">${it.ord}. ${esc(it.question)}</h3>${it.options.map((o,i)=>{const ok=i===it.correct, mine=i===it.my; return `<div style="padding:10px 14px;margin-bottom:6px;border-radius:12px;border:2px solid ${ok?'#16a34a':mine?'#dc2626':'var(--line)'};${ok?'background:rgba(22,163,74,.16)':mine?'background:rgba(220,38,38,.14)':''}">${'أبجدهو'[i]||i+1}. ${esc(o)}${ok?' ✔':''}${mine&&!ok?' (إجابتك)':''}</div>`;}).join('')}${it.my==null?'<div class="hint">مجاوبتش على السؤال ده</div>':''}</div>`).join('')}</div>`;
+}
+async function sOcCert(id){
+  let r; try{ r=await api(sb.rpc('oc_cert',{p_c:id})); }catch(e){ return toast(errMsg(e),true); }
+  if(!r||!r.ok) return toast(OC_ERR[r&&r.error]||'تعذر إصدار الشهادة',true);
+  window._certItems=[{k:'oc',cid:id,ti:'',ok:true,reason:'لاجتيازه مسابقة «'+r.title+'» بنسبة '+r.pct+'% '+ocRankTxt(r.rank,r.participants,r.closed)}];
+  sCertOpen(0);
+}
+const _sCertB6=sCert;
+sCert=async function(body){
+  await _sCertB6(body);
+  try{
+    const l=await api(sb.rpc('oc_my_certs')); if(!l||!l.length) return;
+    const base=(window._certItems||[]).length;
+    l.forEach(c=>window._certItems.push({k:'oc',cid:c.id,ti:'شهادة تقدير: '+c.title,ok:true,prog:'بنسبة '+c.pct+'%',reason:''}));
+    const card=body.querySelector('.card');
+    if(card) card.insertAdjacentHTML('beforeend',l.map((c,j)=>`<div class="frow"><div class="avatar">${ic('medal',18)}</div><div class="grow"><b>شهادة تقدير: ${esc(c.title)}</b><div class="hint">بنسبة ${c.pct}%</div></div><button class="btn sm" onclick="sOcCert(${c.id})">${ic('print',15)} الشهادة</button></div>`).join(''));
+  }catch(e){}
+};
+const _studentHomeB6=studentHome;
+studentHome=async function(body){
+  await _studentHomeB6(body);
+  try{
+    const l=await api(sb.rpc('oc_list')); const open=(l||[]).filter(c=>c.status==='open'&&c.state!=='done');
+    if(open.length) body.insertAdjacentHTML('afterbegin',`<div class="card"><div class="sec-title"><span class="tic">${ic('medal',17)}</span><h3>مسابقة مفتوحة</h3></div>${open.map(c=>`<div class="anrow"><span>${ic('star',15)} ${esc(c.title)} · ${c.total} سؤال · حلها في أي وقت</span><button class="btn sm" onclick="viewStudent('oc')">${c.state==='running'?'كمّل':'ادخل'}</button></div>`).join('')}</div>`);
+  }catch(e){}
+};
+/* ---- مسابقة مفتوحة: المدرس ---- */
+async function tOc(body){
+  ocClear(); await loadGroups();
+  const cs=(await api(sb.from('oc_contest').select('*').order('id',{ascending:false}).limit(30)))||[];
+  const st={draft:'<span class="badge y">لسه مش مفتوحة</span>',open:'<span class="badge g">مفتوحة للطلبة</span>',closed:'<span class="badge b">اتقفلت</span>'};
+  body.innerHTML=`<div class="card"><div class="sec-title"><span class="tic">${ic('plus',17)}</span><h3>مسابقة مفتوحة جديدة</h3></div>
+    <p class="mut">الطالب يحلها في أي وقت وبسرعته من موبايله بعد ما تفتحها. الدرجة بتتسجل أول ما يخلّص. اللي يجيب النسبة المطلوبة بتظهر له شهادة تقدير بترتيبه. الترتيب بالدرجة الأول، ولو اتساوت بالأسرع في الحل.</p>
+    <div class="field"><label>اسم المسابقة</label><input id="oc-t" maxlength="200" placeholder="مسابقة مراجعة الوحدة الأولى"></div>
+    <div class="row mb" style="flex-wrap:wrap"><div class="field grow"><label>الشعبة</label><select id="oc-g"><option value="">كل الشعب</option>${S.groups.map(g=>`<option value="${esc(g)}">${esc(g)}</option>`).join('')}</select></div>
+      <div class="field grow"><label>نسبة النجاح للشهادة (%)</label><input id="oc-p" type="number" min="1" max="100" value="70"></div>
+      <div class="field grow"><label>الوقت بالدقائق (0 = من غير وقت)</label><input id="oc-m" type="number" min="0" max="300" value="0"></div></div>
+    <div class="field"><label>الأسئلة (كل سؤال في سطر، الصيغة: ${MCQ_FMT})</label><textarea id="oc-q" rows="7" placeholder="ما ناتج 2+3؟ | 4 | 5 | 6 | 2"></textarea></div>
+    <button class="btn sm" onclick="tOcCreate()">${ic('check',16)} حفظ المسابقة</button></div>
+  <div class="card"><div class="sec-title"><span class="tic">${ic('medal',17)}</span><h3>المسابقات المفتوحة</h3></div>
+  ${cs.length?cs.map(c=>`<div class="frow"><div class="grow"><b>${esc(c.title)}</b> ${st[c.status]||''}<div class="hint">${c.group_name?esc(c.group_name):'كل الشعب'} · نجاح ${c.pass_pct}%${c.time_limit_min?' · '+c.time_limit_min+' دقيقة':''} · ${esc(fmtDT(c.created_at))}</div></div>
+    <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm" onclick="tOcOpen(${c.id})">${c.status==='draft'?'تحكم':'النتائج'}</button><button class="btn sm dan" onclick="tOcDel(${c.id})">${ic('trash',14)}</button></div></div>`).join(''):'<div class="empty"><span class="eic">'+ic('medal',24)+'</span>مفيش مسابقات مفتوحة لسه</div>'}</div>`;
+}
+async function tOcCreate(){
+  const t=v('oc-t').trim(); if(!t) return toast('اكتب اسم المسابقة',true);
+  let items; try{ items=parseMcq(v('oc-q')); }catch(e){ return toast(errMsg(e),true); }
+  const pp=Math.round(Number(v('oc-p'))); if(!(pp>=1&&pp<=100)) return toast('نسبة النجاح من 1 لـ 100',true);
+  const mm=Math.round(Number(v('oc-m'))||0); if(mm<0||mm>300) return toast('الوقت من 0 لـ 300 دقيقة',true);
+  let cid=null;
+  try{
+    const r=await api(sb.from('oc_contest').insert({title:t,group_name:v('oc-g'),pass_pct:pp,time_limit_min:mm}).select('id')); cid=r[0].id;
+    await api(sb.from('oc_q').insert(items.map((x,i)=>({contest_id:cid,ord:i+1,question:x.question,options:x.options,correct_index:x.correct_index}))));
+    toast('اتحفظت المسابقة'); tOcOpen(cid);
+  }catch(e){ if(cid) try{ await sb.from('oc_contest').delete().eq('id',cid); }catch(x){} toast(errMsg(e),true); }
+}
+async function tOcDel(id){ if(!confirm('تحذف المسابقة ونتيجتها؟')) return; try{ await api(sb.from('oc_contest').delete().eq('id',id)); viewTeacher('oc'); }catch(e){ toast(errMsg(e),true); } }
+async function tOcSet(id,s){
+  if(s==='closed'&&!confirm('تقفل المسابقة؟ أي طالب لسه بيحل هيتسلّم حله تلقائيًا وبعدها الترتيب بيبقى نهائي.')) return;
+  try{ const r=await api(sb.rpc('oc_set_status',{p_c:id,p_status:s})); if(!r.ok) throw new Error(r.error==='empty'?'المسابقة مفيهاش أسئلة':'تعذر'); await tOcDraw(id); }catch(e){ toast(errMsg(e),true); }
+}
+async function tOcReset(id,sid){ if(!confirm('تمسح محاولة الطالب ده علشان يحل تاني؟')) return; try{ await api(sb.rpc('oc_reset_attempt',{p_c:id,p_student:sid})); await tOcDraw(id); }catch(e){ toast(errMsg(e),true); } }
+async function tOcOpen(id){
+  ocClear();
+  document.getElementById('tbody').innerHTML=`<div class="card"><div class="row"><button class="btn sm sec" onclick="ocClear();viewTeacher('oc')">${ic('back',15)} رجوع</button></div></div><div id="oc-live"></div>`;
+  await tOcDraw(id); ocPoll=setInterval(()=>tOcDraw(id),10000);
+}
+async function tOcDraw(id){
+  const el=document.getElementById('oc-live'); if(!el){ ocClear(); return; }
+  try{
+    const [cr,qs,bd]=await Promise.all([ api(sb.from('oc_contest').select('*').eq('id',id)), api(sb.from('oc_q').select('id').eq('contest_id',id)), api(sb.rpc('oc_teacher_board',{p_c:id})) ]);
+    const c=cr&&cr[0]; if(!c){ viewTeacher('oc'); return; }
+    const rows=bd||[], fin=rows.filter(x=>x.done), pass=fin.filter(x=>x.passed);
+    const stl={draft:'<span class="badge y">لسه مش مفتوحة</span>',open:'<span class="badge g">مفتوحة للطلبة</span>',closed:'<span class="badge b">اتقفلت. الترتيب نهائي</span>'};
+    el.innerHTML=`<div class="card"><div class="sec-title"><span class="tic">${ic('medal',17)}</span><h3>${esc(c.title)}</h3></div>
+      <div class="row mb" style="gap:8px;flex-wrap:wrap">${stl[c.status]} <span class="badge b">${(qs||[]).length} سؤال</span><span class="badge b">نجاح ${c.pass_pct}%</span>${c.time_limit_min?`<span class="badge b">${c.time_limit_min} دقيقة</span>`:''}</div>
+      <div class="row mb" style="gap:8px;flex-wrap:wrap">${c.status!=='open'?`<button class="btn" onclick="tOcSet(${id},'open')">${ic('play',16)} ${c.status==='draft'?'افتح المسابقة للطلبة':'افتحها تاني'}</button>`:`<button class="btn dan" onclick="tOcSet(${id},'closed')">${ic('stop',16)} اقفل المسابقة</button>`}</div>
+      <div class="row mb" style="gap:8px;flex-wrap:wrap"><span class="badge g">خلّصوا: ${fin.length}</span><span class="badge b">لسه بيحلوا: ${rows.length-fin.length}</span><span class="badge g">ناجحين: ${pass.length}</span></div>
+      ${rows.length?rows.map(x=>`<div class="frow"><div class="avatar">${x.done?x.rank:'…'}</div><div class="grow"><b>${esc(x.name)}</b>${x.group?' <span class="hint">· '+esc(x.group)+'</span>':''}
+        <div class="hint">${x.done?x.score+' من '+x.total+' ('+x.pct+'%) · '+ocSecs(x.secs):'لسه بيحل'}</div></div>
+        ${x.done?`<span class="badge ${x.passed?'g':'y'}">${x.passed?'ناجح':'لم ينجح'}</span>`:''}<button class="btn sm sec" onclick="tOcReset(${id},'${x.id}')">إعادة المحاولة</button></div>`).join(''):'<div class="empty"><span class="eic">'+ic('medal',24)+'</span>لسه حد ما دخل المسابقة</div>'}</div>`;
+  }catch(e){}
 }
 
 /* ===================== اختيار الشكل (كلاسيك / نيون / أورورا) ===================== */
