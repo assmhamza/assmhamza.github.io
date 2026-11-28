@@ -1745,9 +1745,9 @@ async function tExamEdit(id){
       <button class="btn sm dan" onclick="tQuestionDelete('${q.id}','${id}')">${ic('trash',14)}</button></div>`}).join(''):'<div class="empty">مفيش أسئلة لسه</div>'}
   </div>
   <div class="card"><div class="sec-title"><span class="tic">${ic('medal',17)}</span><h3>النتائج (${(attempts||[]).length})</h3></div>
-    ${sorted.length?`<table><tr><th>الطالب</th><th>الدرجة</th><th>%</th><th>خروج من الاختبار</th><th>التاريخ</th><th></th></tr>
+    ${sorted.length?`<div style="overflow-x:auto"><table><tr><th>الطالب</th><th>الدرجة</th><th>%</th><th>خروج من الاختبار</th><th>التاريخ</th><th></th></tr>
     ${sorted.map((a,i)=>{const pc=Number(a.total)>0?Math.round(a.score/a.total*100):0;return `<tr><td>${i===0?'🥇 ':''}${esc(nameOf2(a.student_id))}</td><td>${a.score}/${a.total}</td><td><span class="badge ${pc>=85?'g':pc>=50?'y':'r'}">${pc}%</span></td><td>${(leavesOf[a.student_id]||0)>0?`<span class="badge ${leavesOf[a.student_id]>=3?'r':'y'}">${leavesOf[a.student_id]} ${leavesOf[a.student_id]===1?'مرة':'مرات'}</span>`:'<span class="hint">لا</span>'}</td><td>${L.fmtDateAr(a.created_at)}</td><td><button class="btn sm out" onclick="tCert('${a.student_id}')">${ic('medal',14)} شهادة</button></td></tr>`}).join('')}
-    </table>`:'<div class="empty">محدش دخل الاختبار لسه</div>'}
+    </table></div>`:'<div class="empty">محدش دخل الاختبار لسه</div>'}
   </div>`;
 }
 async function tExamShuf(id,on){ try{ await api(sb.from('exams').update({shuffle_options:on}).eq('id',id)); toast(on?'هيتخلط ترتيب الاختيارات':'ترتيب الاختيارات ثابت'); }catch(e){ toast(errMsg(e),true); } }
@@ -2968,7 +2968,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f26';
+const BUILD='f27';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
