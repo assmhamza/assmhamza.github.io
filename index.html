@@ -2607,7 +2607,7 @@ async function tHwCreate(){
   if(auto&&!tests.length) return toast('أضف حالة اختبار واحدة على الأقل بناتج متوقع',true);
   try{ const r=await api(sb.from('hw').insert({title:t,description:v('hw-d').trim(),group_name:v('hw-g'),kind:v('hw-k'),due_at:new Date(due).toISOString(),max_score:max,auto}).select('id'));
     if(auto){ const id=r[0].id; try{ await api(sb.from('hw_tests').insert(tests.map(x=>({...x,hw_id:id})))); }catch(e2){ await sb.from('hw').delete().eq('id',id); throw e2; } }
-    toast('اتنشر الواجب'); viewTeacher('hw'); }catch(e){ toast(errMsg(e),true); }
+    tPushSend('hw','واجب جديد: '+t,'افتح المنصة وسلّم قبل الموعد',v('hw-g')); toast('اتنشر الواجب'); viewTeacher('hw'); }catch(e){ toast(errMsg(e),true); }
 }
 async function tHwDel(id){ if(!confirm('حذف الواجب وكل تسليماته؟')) return; try{ await api(sb.from('hw').delete().eq('id',id)); toast('اتحذف'); viewTeacher('hw'); }catch(e){toast(errMsg(e),true);} }
 async function tHwOpen(id){
@@ -2864,7 +2864,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f22';
+const BUILD='f23';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
@@ -2887,7 +2887,7 @@ function download(name,content,mime){
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name;
   document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},800);
 }
-const BK_TABLES=['daily_code','daily_code_done','students','attendance','attendance_codes','assessments','scores','exams','exam_questions','exam_attempts','hw','hw_tests','hw_submissions','lessons','lesson_progress','announcements','questions','live_sessions','live_quiz','live_quiz_q','live_quiz_a','oc_contest','oc_q','oc_attempt','qbank','qbank_progress','daily_answers','files_meta','projects','certificates','settings'];
+const BK_TABLES=['push_subs','daily_code','daily_code_done','students','attendance','attendance_codes','assessments','scores','exams','exam_questions','exam_attempts','hw','hw_tests','hw_submissions','lessons','lesson_progress','announcements','questions','live_sessions','live_quiz','live_quiz_q','live_quiz_a','oc_contest','oc_q','oc_attempt','qbank','qbank_progress','daily_answers','files_meta','projects','certificates','settings'];
 const BK_IMG=['student_photos','hw_images'];
 async function bkTable(t){
   const out=[]; for(let from=0;;from+=500){
@@ -3086,7 +3086,7 @@ async function tQuizCreate(){
   }catch(e){ if(qid) try{ await sb.from('live_quiz').delete().eq('id',qid); }catch(x){} toast(errMsg(e),true); }
 }
 async function tQuizDel(id){ if(!confirm('تحذف المسابقة ونتيجتها؟')) return; try{ await api(sb.from('live_quiz').delete().eq('id',id)); viewTeacher('quiz'); }catch(e){ toast(errMsg(e),true); } }
-async function tQuizStep(id,a){ try{ const r=await api(sb.rpc('quiz_step',{p_quiz:id,p_action:a})); if(!r.ok) throw new Error('الخطوة دي مش متاحة دلوقتي'); tQuizOpen.sig=''; await tQuizDraw(id); }catch(e){ toast(errMsg(e),true); } }
+async function tQuizStep(id,a){ try{ const r=await api(sb.rpc('quiz_step',{p_quiz:id,p_action:a})); if(!r.ok) throw new Error('الخطوة دي مش متاحة دلوقتي'); if(a==='open'){ try{ const qz=await api(sb.from('live_quiz').select('title,group_name').eq('id',id)); if(qz&&qz[0]) tPushSend('quiz','مسابقة مباشرة: '+qz[0].title,'ادخل تبويب مسابقة مباشرة دلوقتي',qz[0].group_name||''); }catch(e){} } tQuizOpen.sig=''; await tQuizDraw(id); }catch(e){ toast(errMsg(e),true); } }
 async function tQuizOpen(id){
   clearInterval(quizTimer); clearInterval(quizCd); tQuizOpen.sig='';
   document.getElementById('tbody').innerHTML=`<div class="card"><div class="row"><button class="btn sm sec" onclick="clearInterval(quizTimer);viewTeacher('quiz')">${ic('back',15)} رجوع</button></div></div><div id="qz-live"></div>`;
@@ -3267,7 +3267,7 @@ async function sDaily(body){
   const d=await api(sb.rpc('daily_get')); if(!d) throw new Error('حسابك مش مفعّل');
   const st=d.stats||{streak:0,best:0,days:0,correct_days:0};
   const stats=`<div class="row mb" style="gap:10px;flex-wrap:wrap"><span class="badge g">${ic('spark',13)} ${st.streak} ${st.streak===1?'يوم':'أيام'} ورا بعض</span><span class="badge b">أحسن سلسلة ${st.best}</span><span class="badge y">صح ${st.correct_days} من ${st.days}</span></div>`;
-  if(!d.has){ body.innerHTML=`<div class="card"><div class="sec-title"><span class="tic">${ic('spark',17)}</span><h3>تحدي اليوم</h3></div>${stats}<div class="empty">مفيش تحدي النهارده. المدرس لسه ما ضافش أسئلة.</div></div>`; return; }
+  if(!d.has){ body.innerHTML=`<div class="card"><div class="sec-title"><span class="tic">${ic('spark',17)}</span><h3>تحدي اليوم</h3></div>${stats}<div class="empty">مفيش سؤال اختيار من متعدد النهارده. المدرس لسه ما ضافش أسئلة.</div></div><div id="dc-box"></div>`; sDailyCode(); return; }
   let h=`<div class="card"><div class="sec-title"><span class="tic">${ic('spark',17)}</span><h3>تحدي اليوم</h3></div>${stats}<p class="mut">جاوب كل يوم عشان سلسلتك متتقطعش. السلسلة بتتحسب بالأيام اللي جاوبت فيها (صح أو غلط) بتوقيت القاهرة.</p><h3 style="margin:8px 0 12px">${esc(d.question)}</h3>`;
   if(!d.answered) h+=d.options.map((o,i)=>`<button class="btn sec" style="width:100%;margin-bottom:8px;text-align:right" onclick="sDailyPick(${i})">${'أبجدهو'[i]||i+1}. ${esc(o)}</button>`).join('');
   else{
@@ -3376,6 +3376,50 @@ studentHome=async function(body){
     if(items.length) body.insertAdjacentHTML('afterbegin',`<div class="card"><div class="sec-title"><span class="tic">${ic('spark',17)}</span><h3>النهارده</h3></div>${items.join('')}</div>`);
   }catch(e){}
 };
+const _studentHomeB9=studentHome;
+studentHome=async function(body){ await _studentHomeB9(body); await sPushCard(body); };
+
+/* ===================== إشعارات الموبايل (Web Push) ===================== */
+const VAPID_PUB='BED5sRwpPLbTJ1hZh272WXVXYOFwRgXapSqSoywTJbbR6i8zYB7U8NKI4KTDH7TlFT4jHJUjOp2mrrR4YicGUHw';
+function b64u(s){ const p='='.repeat((4-s.length%4)%4), b=(s+p).replace(/-/g,'+').replace(/_/g,'/'), r=atob(b), o=new Uint8Array(r.length); for(let i=0;i<r.length;i++) o[i]=r.charCodeAt(i); return o; }
+function ab64u(buf){ let s=''; new Uint8Array(buf).forEach(c=>s+=String.fromCharCode(c)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+async function tPushSend(kind,title,body,group){
+  try{
+    const {data:{session}}=await sb.auth.getSession(); if(!session) return;
+    const r=await fetch(CFG.url+'/functions/v1/push',{method:'POST',headers:{'content-type':'application/json',apikey:CFG.anon,Authorization:'Bearer '+session.access_token},body:JSON.stringify({kind,title,body,group:group||''})});
+    const j=await r.json().catch(()=>null);
+    if(j&&j.ok) toast('اتبعت إشعار لـ '+j.sent+' طالب'); }catch(e){}
+}
+function pushSupported(){ return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&/\.github\.io$/.test(location.hostname); }
+function pushIsIos(){ return /iphone|ipad|ipod/i.test(navigator.userAgent); }
+function pushStandalone(){ return window.matchMedia('(display-mode: standalone)').matches||navigator.standalone; }
+async function sPushCard(body){
+  try{
+    let h='';
+    if(pushIsIos()&&!pushStandalone()) h=`<p class="mut">عشان توصلك إشعارات على الآيفون: افتح المنصة في سفاري، دوس على زر المشاركة، واختار "إضافة إلى الشاشة الرئيسية"، وافتحها من الأيقونة وبعدين فعّل الإشعارات.</p>`;
+    else if(!pushSupported()) return;
+    else{
+      const reg=await navigator.serviceWorker.ready, sub=await reg.pushManager.getSubscription(), perm=Notification.permission;
+      if(perm==='denied') h=`<p class="mut">الإشعارات متقفلة من إعدادات المتصفح. افتحها من إعدادات الموقع لو عايزها.</p>`;
+      else if(sub&&perm==='granted') h=`<div class="row" style="flex-wrap:wrap;gap:10px"><span class="badge g">الإشعارات شغالة</span><button class="btn sm sec" onclick="sPushOff()">وقّفها</button></div>`;
+      else h=`<p class="mut">هيجيلك إشعار لما المدرس ينزّل واجب جديد أو يفتح مسابقة مباشرة.</p><button class="btn sm" onclick="sPushOn()">${ic('spark',15)} فعّل الإشعارات</button>`;
+    }
+    body.insertAdjacentHTML('afterbegin',`<div class="card" id="push-card"><div class="sec-title"><span class="tic">${ic('spark',17)}</span><h3>إشعارات الموبايل</h3></div>${h}</div>`);
+  }catch(e){}
+}
+async function sPushOn(){
+  try{
+    const perm=await Notification.requestPermission(); if(perm!=='granted') return toast('لازم توافق على الإشعارات من المتصفح',true);
+    const reg=await navigator.serviceWorker.ready;
+    const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUB)});
+    const j=sub.toJSON(); const r=await api(sb.rpc('push_save',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth}));
+    if(!r||!r.ok) throw new Error('تعذر تفعيل الإشعارات'); toast('اتفعّلت الإشعارات'); viewStudent('home');
+  }catch(e){ toast(errMsg(e),true); }
+}
+async function sPushOff(){
+  try{ const reg=await navigator.serviceWorker.ready, sub=await reg.pushManager.getSubscription(); if(sub){ try{ await api(sb.rpc('push_remove',{p_endpoint:sub.endpoint})); }catch(e){} await sub.unsubscribe(); } toast('اتوقفت الإشعارات'); viewStudent('home'); }catch(e){ toast(errMsg(e),true); }
+}
+
 
 /* ===================== الدفعة 5: صورة الطالب، باركود شخصي، حضور بالمسح، التحقق من الشهادة ===================== */
 let tPh={};
