@@ -1628,6 +1628,7 @@ async function tExamEdit(id){
       return `<div class="frow"><div class="grow"><b>س${i+1}:</b> ${esc(q.question)} <span class="badge sec" style="font-size:11px">${tname}</span> <span class="hint">(${pts} ${arN(pts,'درجة','درجتين','درجات','درجة')})</span>
       <div class="hint">${qdesc}</div></div>
       ${attempts&&attempts.length?`<span class="badge ${c/attempts.length>=0.6?'g':'r'}">${c}/${attempts.length} صح</span>`:''}
+      ${qeBtn('exam',q.id,id,attempts&&attempts.length?attempts.length+' طالب جاوب الاختبار':'')}
       <button class="btn sm dan" onclick="tQuestionDelete('${q.id}','${id}')">${ic('trash',14)}</button></div>`}).join(''):'<div class="empty">مفيش أسئلة لسه</div>'}
   </div>
   <div class="card"><div class="sec-title"><span class="tic">${ic('medal',17)}</span><h3>النتائج (${(attempts||[]).length})</h3></div>
@@ -2817,7 +2818,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f13';
+const BUILD='f14';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
@@ -3062,6 +3063,7 @@ async function tQuizDraw(id){
       }
     }
     html+='</div>';
+    if(q.status!=='ended') html+=`<div class="card">${qeList('quiz',qs||[],id,(as||[]).length?'فيه إجابات مسجلة في المسابقة دي':'')}</div>`;
     el.innerHTML=html;
     clearInterval(quizCd);
     if(q.phase==='answering'&&cur){ const end=Date.parse(q.q_started_at)+cur.secs*1000; const f=()=>{ const e=document.getElementById('qz-cd'); if(!e){ clearInterval(quizCd); return; } const l=Math.max(0,Math.ceil((end-Date.now())/1000)); e.textContent=l>0?('باقي '+l+' ثانية'):'الوقت خلص'; }; f(); quizCd=setInterval(f,500); }
@@ -3128,7 +3130,7 @@ async function tQbank(body){
     <div class="field"><label>شرح الإجابة (اختياري، بيظهر للطالب بعد ما يجاوب، لو بتضيف سؤال واحد)</label><input id="qb-e" maxlength="1000"></div>
     <button class="btn sm" onclick="tQbankAdd()">${ic('check',16)} إضافة</button></div>
   <div class="card"><div class="sec-title"><span class="tic">${ic('book',17)}</span><h3>أسئلة البنك (${(qs||[]).length}${(qs||[]).length>=100?'+':''})</h3></div>
-  ${(qs||[]).length?qs.map(q=>`<div class="frow"><div class="grow"><b>${esc(q.question)}</b><div class="hint">${q.lesson_id?esc(lt[q.lesson_id]||'درس محذوف'):'عام'} · ${LVL[q.level]} · الصحيحة: ${esc(q.options[q.correct_index])}</div></div><button class="btn sm dan" onclick="tQbankDel(${q.id})">${ic('trash',14)}</button></div>`).join(''):'<div class="empty"><span class="eic">'+ic('book',24)+'</span>البنك فاضي</div>'}</div>`;
+  ${(qs||[]).length?qs.map(q=>`<div class="frow"><div class="grow"><b>${esc(q.question)}</b><div class="hint">${q.lesson_id?esc(lt[q.lesson_id]||'درس محذوف'):'عام'} · ${LVL[q.level]} · الصحيحة: ${esc(q.options[q.correct_index])}</div></div>${qeBtn('qbank',q.id,'0')}<button class="btn sm dan" onclick="tQbankDel(${q.id})">${ic('trash',14)}</button></div>`).join(''):'<div class="empty"><span class="eic">'+ic('book',24)+'</span>البنك فاضي</div>'}</div>`;
 }
 async function tQbankAdd(){
   let items; try{ items=parseMcq(v('qb-t')); }catch(e){ return toast(errMsg(e),true); }
@@ -3642,7 +3644,7 @@ async function tOcOpen(id){
 async function tOcDraw(id){
   const el=document.getElementById('oc-live'); if(!el){ ocClear(); return; }
   try{
-    const [cr,qs,bd]=await Promise.all([ api(sb.from('oc_contest').select('*').eq('id',id)), api(sb.from('oc_q').select('id').eq('contest_id',id)), api(sb.rpc('oc_teacher_board',{p_c:id})) ]);
+    const [cr,qs,bd]=await Promise.all([ api(sb.from('oc_contest').select('*').eq('id',id)), api(sb.from('oc_q').select('*').eq('contest_id',id).order('ord')), api(sb.rpc('oc_teacher_board',{p_c:id})) ]);
     const c=cr&&cr[0]; if(!c){ viewTeacher('oc'); return; }
     const rows=bd||[], fin=rows.filter(x=>x.done), pass=fin.filter(x=>x.passed);
     const stl={draft:'<span class="badge y">لسه مش مفتوحة</span>',open:'<span class="badge g">مفتوحة للطلبة</span>',closed:'<span class="badge b">اتقفلت. الترتيب نهائي</span>'};
@@ -3652,8 +3654,74 @@ async function tOcDraw(id){
       <div class="row mb" style="gap:8px;flex-wrap:wrap"><span class="badge g">خلّصوا: ${fin.length}</span><span class="badge b">لسه بيحلوا: ${rows.length-fin.length}</span><span class="badge g">ناجحين: ${pass.length}</span></div>
       ${rows.length?rows.map(x=>`<div class="frow"><div class="avatar">${x.done?x.rank:'…'}</div><div class="grow"><b>${esc(x.name)}</b>${x.group?' <span class="hint">· '+esc(x.group)+'</span>':''}
         <div class="hint">${x.done?x.score+' من '+x.total+' ('+x.pct+'%) · '+ocSecs(x.secs):'لسه بيحل'}</div></div>
-        ${x.done?`<span class="badge ${x.passed?'g':'y'}">${x.passed?'ناجح':'لم ينجح'}</span>`:''}<button class="btn sm sec" onclick="tOcReset(${id},'${x.id}')">إعادة المحاولة</button></div>`).join(''):'<div class="empty"><span class="eic">'+ic('medal',24)+'</span>لسه حد ما دخل المسابقة</div>'}</div>`;
+        ${x.done?`<span class="badge ${x.passed?'g':'y'}">${x.passed?'ناجح':'لم ينجح'}</span>`:''}<button class="btn sm sec" onclick="tOcReset(${id},'${x.id}')">إعادة المحاولة</button></div>`).join(''):'<div class="empty"><span class="eic">'+ic('medal',24)+'</span>لسه حد ما دخل المسابقة</div>'}</div>
+      <div class="card">${qeList('oc',qs||[],id,rows.length?rows.length+' طالب دخلوا المسابقة':'')}</div>`;
   }catch(e){}
+}
+
+
+/* ===================== تعديل الأسئلة (الدرجات المحفوظة ما بتتغيرش) ===================== */
+const QE={
+  exam:{t:'exam_questions',max:4,after:(c)=>tExamEdit(c.parent)},
+  quiz:{t:'live_quiz_q',max:6,secs:1,after:(c)=>{tQuizOpen.sig='';tQuizDraw(c.parent);}},
+  oc:{t:'oc_q',max:6,after:(c)=>tOcDraw(c.parent)},
+  qbank:{t:'qbank',max:6,expl:1,after:()=>viewTeacher('qbank')}
+};
+function qeClose(){ const m=document.getElementById('qe-m'); if(m) m.remove(); }
+async function qeOpen(kind,id,parent,affected){
+  const cfg=QE[kind]; if(!cfg) return;
+  try{
+    const r=await api(sb.from(cfg.t).select('*').eq('id',id)); const q=r&&r[0]; if(!q) return toast('السؤال مش موجود',true);
+    const qt=kind==='exam'?(q.qtype||'mcq'):'mcq';
+    const opts=(q.options||[]).slice(); while(opts.length<(kind==='exam'?4:Math.max(4,opts.length))) opts.push('');
+    let body=`<div class="field"><label>نص السؤال</label><textarea id="qe-q" rows="3" maxlength="500">${esc(q.question)}</textarea></div>`;
+    if(qt==='mcq'){
+      body+=`<label class="hint">الاختيارات (علّم الدائرة جنب الصحيح، والفاضي بيتتجاهل)</label>`+opts.map((o,i)=>`<div class="field" style="display:flex;align-items:center;gap:8px"><input type="radio" name="qe-c" id="qe-c${i}" style="width:auto" ${i===q.correct_index?'checked':''}><input id="qe-o${i}" value="${esc(o)}" maxlength="200" style="flex:1" placeholder="الاختيار ${i+1}"></div>`).join('');
+    }else if(qt==='tf'){
+      body+=`<div class="row"><label class="opt" style="flex:1"><input type="radio" name="qe-c" id="qe-c0" ${q.correct_index===0?'checked':''}> صح</label><label class="opt" style="flex:1"><input type="radio" name="qe-c" id="qe-c1" ${q.correct_index===1?'checked':''}> خطأ</label></div>`;
+    }else{
+      body+=`<div class="field"><label>الإجابات المقبولة (افصل بينها بفاصلة)</label><input id="qe-a" value="${esc((q.correct_answers||[]).join(', '))}"></div>`;
+    }
+    if(kind==='exam') body+=`<div class="field"><label>درجة السؤال</label><input id="qe-p" type="number" min="1" value="${q.points||1}" style="max-width:100px"></div>`;
+    if(cfg.secs) body+=`<div class="field"><label>وقت السؤال (ثواني)</label><input id="qe-s" type="number" min="5" max="120" value="${q.secs||20}" style="max-width:100px"></div>`;
+    if(cfg.expl) body+=`<div class="field"><label>شرح الإجابة (اختياري)</label><input id="qe-e" maxlength="1000" value="${esc(q.explanation||'')}"></div>`;
+    body+=`<p class="hint" style="background:#eff6ff;border-radius:10px;padding:8px 10px">درجات الطلبة اللي جاوبوا قبل كده بتفضل زي ما هي. التعديل بيأثر على الطلبة اللي هيجاوبوا بعد كده بس.${affected?` <b>(${affected})</b>`:''}</p>
+      <div class="row" style="gap:8px"><button class="btn" onclick="qeSave('${kind}','${id}','${parent}',${affected?1:0})">${ic('check',16)} حفظ التعديل</button><button class="btn sec" onclick="qeClose()">إلغاء</button></div>`;
+    qeClose();
+    const m=document.createElement('div'); m.id='qe-m'; m.className='no-print';
+    m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:16px';
+    m.innerHTML=`<div class="card" style="max-width:560px;width:100%;margin:auto"><div class="sec-title"><span class="tic">${ic('edit',17)}</span><h3>تعديل السؤال</h3></div>${body}</div>`;
+    document.body.appendChild(m);
+    m._q=q; m._qt=qt;
+  }catch(e){ toast(errMsg(e),true); }
+}
+async function qeSave(kind,id,parent,affected){
+  const cfg=QE[kind], m=document.getElementById('qe-m'); if(!m) return; const q=m._q, qt=m._qt;
+  const question=v('qe-q').trim(); if(!question) return toast('اكتب نص السؤال',true);
+  const row={question};
+  if(qt==='mcq'){
+    const o=[]; let ci=-1;
+    for(let i=0;i<cfg.max+2;i++){ const e=document.getElementById('qe-o'+i); if(!e) break; const t=e.value.trim(); if(t){ if(document.getElementById('qe-c'+i).checked) ci=o.length; o.push(t); } }
+    if(kind==='exam'&&o.length!==4) return toast('اكتب الاختيارات الأربعة',true);
+    if(o.length<2) return toast('اكتب اختيارين على الأقل',true);
+    if(ci<0) return toast('علّم الإجابة الصحيحة',true);
+    row.options=o; row.correct_index=ci;
+  }else if(qt==='tf'){
+    const ci=document.getElementById('qe-c0').checked?0:document.getElementById('qe-c1').checked?1:-1;
+    if(ci<0) return toast('اختار الإجابة الصحيحة',true); row.correct_index=ci;
+  }else{
+    const a=v('qe-a').split(/[,،]/).map(x=>x.trim()).filter(Boolean); if(!a.length) return toast('اكتب إجابة صحيحة واحدة على الأقل',true); row.correct_answers=a;
+  }
+  if(kind==='exam') row.points=Math.max(1,Math.round(Number(v('qe-p'))||1));
+  if(cfg.secs) row.secs=Math.min(120,Math.max(5,Math.round(Number(v('qe-s'))||20)));
+  if(cfg.expl) row.explanation=v('qe-e').trim();
+  const keyChanged=JSON.stringify(q.options||null)!==JSON.stringify(row.options||q.options||null)||(row.correct_index!=null&&row.correct_index!==q.correct_index)||(row.correct_answers&&JSON.stringify(row.correct_answers)!==JSON.stringify(q.correct_answers));
+  if(affected&&keyChanged&&!confirm('فيه طلبة جاوبوا السؤال ده. درجاتهم المحفوظة هتفضل زي ما هي ومش هتتصحح تاني. تكمّل التعديل؟')) return;
+  try{ await api(sb.from(cfg.t).update(row).eq('id',id)); qeClose(); toast('اتعدل السؤال'); cfg.after({parent}); }catch(e){ toast(errMsg(e),true); }
+}
+function qeBtn(kind,id,parent,affected){ return `<button class="btn sm out" onclick="qeOpen('${kind}','${id}','${parent}',${JSON.stringify(affected||'').replace(/"/g,"'")})">${ic('edit',14)} تعديل</button>`; }
+function qeList(kind,qs,parent,affected){
+  return `<div class="sec-title mt"><h3>الأسئلة (${qs.length})</h3></div>`+qs.map((q,i)=>`<div class="frow"><div class="grow"><b>س${i+1}:</b> ${esc(q.question)}<div class="hint">${(q.options||[]).map((o,oi)=>(oi===q.correct_index?'✅ ':'▫️ ')+esc(o)).join(' · ')}</div></div>${qeBtn(kind,q.id,parent,affected)}</div>`).join('');
 }
 
 /* ===================== اختيار الشكل (كلاسيك / نيون / أورورا) ===================== */
