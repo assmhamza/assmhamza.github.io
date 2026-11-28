@@ -2320,9 +2320,20 @@ async function sRank(body){
   <div class="card"><div class="sec-title"><span class="tic">${ic('medal',17)}</span><h3>شاراتك (${earned} من ${BADGES.length})</h3></div>
     <div class="bdgrid">${BADGES.map(b=>{let ok=false;try{ok=b[2](s);}catch(e){}
       return `<div class="bdg ${ok?'on':''}"><div class="bic">${ic('medal',26)}</div><b>${b[0]}</b><div class="hint">${b[1]}</div></div>`;}).join('')}</div></div>
-  ${s.board_on&&s.board?`<div class="card"><div class="sec-title"><span class="tic">${ic('chart',17)}</span><h3>لوحة الشرف (أول ${s.board.length})</h3></div>
-    ${s.board.map((r,i)=>`<div class="frow ${r.me?'me':''}"><div class="avatar">${i+1}</div><div class="grow"><b>${esc(r.n)}</b>${r.me?' <span class="badge b">إنت</span>':''}</div><span class="badge ${i===0?'y':'g'}">${r.pts} نقطة</span></div>`).join('')}
-    <div class="hint mt">بتظهر الأسماء الأولى بس.</div></div>`:''}`;
+  ${s.board_on&&s.board?`<div class="card"><div class="sec-title"><span class="tic">${ic('chart',17)}</span><h3>لوحة الشرف</h3></div>
+    <div class="chips mb"><button class="chip on" id="bd-t0" onclick="sBoardTab(0)">الإجمالي</button><button class="chip" id="bd-t1" onclick="sBoardTab(1)">الأسبوع ده</button></div>
+    <div id="bd-body"></div><div class="hint mt" id="bd-hint">بتظهر الأسماء الأولى بس. أول 10 في شعبتك.</div></div>`:''}`;
+  sBoardData=[s.board_on&&s.board?s.board:null, null]; sBoardTab(0);
+  try{ api(sb.rpc('my_week_board')).then(w=>{ sBoardData[1]=w&&w.board?w:null; }).catch(()=>{}); }catch(e){}
+}
+let sBoardData=[null,null];
+function sBoardTab(i){
+  const b=document.getElementById('bd-body'); if(!b) return;
+  document.getElementById('bd-t0').className='chip'+(i===0?' on':''); document.getElementById('bd-t1').className='chip'+(i===1?' on':'');
+  const rows=i===0?sBoardData[0]:(sBoardData[1]&&sBoardData[1].board);
+  if(i===1&&!sBoardData[1]){ b.innerHTML='<div class="hint">بيحمّل...</div>'; setTimeout(()=>{ const t=document.getElementById('bd-t1'); if(t&&t.classList.contains('on')) sBoardTab(1); },700); return; }
+  document.getElementById('bd-hint').textContent=i===1?'النقاط اللي جمعتها من السبت لحد دلوقتي، بتبدأ من الأول كل سبت.':'بتظهر الأسماء الأولى بس. أول 10 في شعبتك.';
+  b.innerHTML=(rows||[]).map((r,k)=>`<div class="frow ${r.me?'me':''}"><div class="avatar">${k+1}</div><div class="grow"><b>${esc(r.n)}</b>${r.me?' <span class="badge b">إنت</span>':''}</div><span class="badge ${k===0&&r.pts>0?'y':'g'}">${r.pts} نقطة</span></div>`).join('');
 }
 
 /* ===================== تصحيح تلقائي لتمارين بايثون ===================== */
@@ -2853,7 +2864,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f21';
+const BUILD='f22';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
@@ -2876,7 +2887,7 @@ function download(name,content,mime){
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name;
   document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},800);
 }
-const BK_TABLES=['students','attendance','attendance_codes','assessments','scores','exams','exam_questions','exam_attempts','hw','hw_tests','hw_submissions','lessons','lesson_progress','announcements','questions','live_sessions','live_quiz','live_quiz_q','live_quiz_a','oc_contest','oc_q','oc_attempt','qbank','qbank_progress','daily_answers','files_meta','projects','certificates','settings'];
+const BK_TABLES=['daily_code','daily_code_done','students','attendance','attendance_codes','assessments','scores','exams','exam_questions','exam_attempts','hw','hw_tests','hw_submissions','lessons','lesson_progress','announcements','questions','live_sessions','live_quiz','live_quiz_q','live_quiz_a','oc_contest','oc_q','oc_attempt','qbank','qbank_progress','daily_answers','files_meta','projects','certificates','settings'];
 const BK_IMG=['student_photos','hw_images'];
 async function bkTable(t){
   const out=[]; for(let from=0;;from+=500){
@@ -3183,8 +3194,30 @@ async function tQbank(body){
     <div class="field"><label>شرح الإجابة (اختياري، بيظهر للطالب بعد ما يجاوب، لو بتضيف سؤال واحد)</label><input id="qb-e" maxlength="1000"></div>
     <button class="btn sm" onclick="tQbankAdd()">${ic('check',16)} إضافة</button></div>
   <div class="card"><div class="sec-title"><span class="tic">${ic('book',17)}</span><h3>أسئلة البنك (${(qs||[]).length}${(qs||[]).length>=100?'+':''})</h3></div>
-  ${(qs||[]).length?qs.map(q=>`<div class="frow"><div class="grow"><b>${esc(q.question)}</b><div class="hint">${q.lesson_id?esc(lt[q.lesson_id]||'درس محذوف'):'عام'} · ${LVL[q.level]} · الصحيحة: ${esc(q.options[q.correct_index])}</div></div>${qeBtn('qbank',q.id,'0')}<button class="btn sm dan" onclick="tQbankDel(${q.id})">${ic('trash',14)}</button></div>`).join(''):'<div class="empty"><span class="eic">'+ic('book',24)+'</span>البنك فاضي</div>'}</div>`;
+  ${(qs||[]).length?qs.map(q=>`<div class="frow"><div class="grow"><b>${esc(q.question)}</b><div class="hint">${q.lesson_id?esc(lt[q.lesson_id]||'درس محذوف'):'عام'} · ${LVL[q.level]} · الصحيحة: ${esc(q.options[q.correct_index])}</div></div>${qeBtn('qbank',q.id,'0')}<button class="btn sm dan" onclick="tQbankDel(${q.id})">${ic('trash',14)}</button></div>`).join(''):'<div class="empty"><span class="eic">'+ic('book',24)+'</span>البنك فاضي</div>'}</div><div id="dcm-box"></div>`;
+  tDcLoad();
 }
+async function tDcLoad(){
+  const box=document.getElementById('dcm-box'); if(!box) return;
+  const rows=(await api(sb.from('daily_code').select('id,title,active,tests').order('id')))||[];
+  box.innerHTML=`<div class="card"><div class="sec-title"><span class="tic">${ic('code',17)}</span><h3>تحديات الكود اليومية (${rows.length})</h3></div>
+    <p class="mut">كل يوم بيظهر للطلبة تحدي واحد من التحديات المفعّلة بالترتيب. الطالب بيكتب كود بايثون والمنصة بتصححه على حالات الاختبار.</p>
+    ${rows.map(r=>`<div class="frow"><div class="grow"><b>${esc(r.title)}</b><div class="hint">${r.tests.length} اختبار · ${r.active?'مفعّل':'موقوف'}</div></div><button class="btn sm sec" onclick="tDcToggle(${r.id},${!r.active})">${r.active?'إيقاف':'تفعيل'}</button><button class="btn sm dan" onclick="tDcDel(${r.id})">${ic('trash',14)}</button></div>`).join('')||'<div class="empty">مفيش تحديات</div>'}
+    <h4 style="margin:14px 0 6px">إضافة تحدي جديد</h4>
+    <div class="field"><label>العنوان</label><input id="dc-t" maxlength="150"></div>
+    <div class="field"><label>المطلوب</label><textarea id="dc-d" rows="3"></textarea></div>
+    <div class="field"><label>كود مبدئي (اختياري)</label><textarea id="dc-s" rows="3" style="direction:ltr;text-align:left;font-family:Consolas,monospace"></textarea></div>
+    <div id="tt-list"></div><button class="btn sm sec mb" onclick="tTestAdd()">${ic('plus',14)} حالة اختبار</button>
+    <div><button class="btn sm" onclick="tDcAdd()">${ic('check',16)} إضافة التحدي</button></div></div>`;
+  tTestAdd();
+}
+async function tDcAdd(){
+  const tests=tCollectTests().map(t=>({inp:t.inp,expected:t.expected,hidden:t.hidden}));
+  if(!v('dc-t').trim()) return toast('اكتب العنوان',true); if(!tests.length) return toast('ضيف حالة اختبار واحدة على الأقل',true);
+  try{ await api(sb.from('daily_code').insert({title:v('dc-t').trim(),description:v('dc-d').trim(),starter:v('dc-s'),tests})); toast('اتضاف التحدي'); tDcLoad(); }catch(e){ toast(errMsg(e),true); }
+}
+async function tDcToggle(id,on){ try{ await api(sb.from('daily_code').update({active:on}).eq('id',id)); tDcLoad(); }catch(e){ toast(errMsg(e),true); } }
+async function tDcDel(id){ if(!confirm('تحذف التحدي؟')) return; try{ await api(sb.from('daily_code').delete().eq('id',id)); tDcLoad(); }catch(e){ toast(errMsg(e),true); } }
 async function tQbankAdd(){
   let items; try{ items=parseMcq(v('qb-t')); }catch(e){ return toast(errMsg(e),true); }
   const l=v('qb-l'), ex=v('qb-e').trim();
@@ -3241,7 +3274,37 @@ async function sDaily(body){
     h+=d.options.map((o,i)=>{const ok=i===d.correct_index, mine=i===d.choice; return `<div style="padding:11px 14px;margin-bottom:8px;border-radius:12px;border:2px solid ${ok?'#16a34a':mine?'#dc2626':'var(--line)'};background:${ok?'#dcfce7':mine?'#fee2e2':'#fff'}">${'أبجدهو'[i]||i+1}. ${esc(o)}${ok?' ✔':''}</div>`;}).join('');
     h+=`<div class="pendbar" style="background:${d.correct?'#f0fdf4':'#fef2f2'};border-color:${d.correct?'#86efac':'#fecaca'};color:${d.correct?'#166534':'#991b1b'}">${d.correct?'إجابة صح!':'إجابة غلط'}${d.explanation?' · '+esc(d.explanation):''}<br>تعالى بكرة لتحدي جديد.</div>`;
   }
-  body.innerHTML=h+'</div>';
+  body.innerHTML=h+'</div><div id="dc-box"></div>';
+  sDailyCode();
+}
+let dcCur=null;
+async function sDailyCode(){
+  const box=document.getElementById('dc-box'); if(!box) return;
+  try{
+    const d=await api(sb.rpc('daily_code_get')); if(!d||!d.has) return; dcCur=d;
+    const st=d.stats||{streak:0,best:0,days:0}, dn=d.done, solved=dn&&dn.ok;
+    box.innerHTML=`<div class="card"><div class="sec-title"><span class="tic">${ic('code',17)}</span><h3>تحدي الكود: ${esc(d.title)}</h3></div>
+      <div class="row mb" style="gap:10px;flex-wrap:wrap"><span class="badge g">${ic('spark',13)} ${st.streak} ${st.streak===1?'يوم':'أيام'} ورا بعض</span><span class="badge b">أحسن سلسلة ${st.best}</span><span class="badge y">حليت ${st.days} يوم</span></div>
+      <p style="white-space:pre-wrap">${esc(d.description)}</p>
+      ${solved?'<div class="pendbar" style="background:#f0fdf4;border-color:#86efac;color:#166534">حليت تحدي النهارده! تعالى بكرة لتحدي جديد.</div>':''}
+      <div class="field"><label>كود بايثون</label><textarea id="dc-code" rows="10" ${solved?'readonly':''} spellcheck="false" onkeydown="pyTabKey(event)" style="direction:ltr;text-align:left;font-family:Consolas,monospace">${esc((dn&&dn.code)||d.starter||'')}</textarea></div>
+      ${solved?'':`<div class="row" style="flex-wrap:wrap"><button class="btn sm" id="dc-send" onclick="sDailyCodeRun()">${ic('check',15)} جرّب وسلّم</button><span class="badge b" id="dc-st">جاهز</span></div><div class="hint mt">تقدر تجرّب أكتر من مرة. السلسلة بتتحسب لما تحل التحدي كله.</div>`}
+      <div id="dc-res" class="mt"></div></div>`;
+  }catch(e){ box.innerHTML=''; }
+}
+async function sDailyCodeRun(){
+  const code=v('dc-code'); if(!code.trim()) return toast('اكتب الكود الأول',true);
+  const st=document.getElementById('dc-st'), btn=document.getElementById('dc-send'); btn.disabled=true; st.textContent='بيشغّل...'; st.className='badge y';
+  try{
+    const res=await pyGrade(code,dcCur.tests,(i,n)=>{st.textContent='اختبار '+(i+1)+' من '+n;});
+    const passed=res.filter(r=>r.ok).length;
+    document.getElementById('dc-res').innerHTML=`<div class="pendbar" style="background:${passed===res.length?'#f0fdf4':'#fffbeb'}">نجح ${passed} من ${res.length}</div>`+gradeTableHTML(res);
+    const r=await api(sb.rpc('daily_code_submit',{p_id:dcCur.id,p_code:code,p_passed:passed,p_total:res.length}));
+    if(!r.ok){ const m={stale:'التحدي اتغيّر، حدّث الصفحة',empty:'اكتب الكود الأول',bad_result:'حصل خطأ في النتيجة، جرّب تاني',no_student:'حسابك مش مفعّل'}; throw new Error(m[r.error]||'تعذر التسليم'); }
+    st.textContent=passed===res.length?'تمام!':'لسه فيه أخطاء'; st.className='badge '+(passed===res.length?'g':'r');
+    if(passed===res.length){ toast('برافو! حليت تحدي النهارده'); setTimeout(()=>viewStudent('daily'),1800); }
+  }catch(e){ toast(errMsg(e),true); st.textContent='فشل'; st.className='badge r'; }
+  btn.disabled=false;
 }
 async function sDailyPick(i){
   try{ const r=await api(sb.rpc('daily_answer',{p_choice:i})); if(!r.ok&&r.error!=='already') throw new Error('تعذر تسجيل الإجابة'); viewStudent('daily'); }catch(e){ toast(errMsg(e),true); }
