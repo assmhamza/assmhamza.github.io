@@ -1304,7 +1304,8 @@ async function tHome(body){
     <defs><linearGradient id="gbar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f46e5"/><stop offset="1" stop-color="#0d9488"/></linearGradient></defs>
   </svg>` : '';
   const ann = await api(sb.from('announcements').select('*').order('created_at',{ascending:false}).limit(1));
-  body.innerHTML=`
+  const bkd=bkAgeDays(); const bkBanner=(bkd==null||bkd>=14)?`<div class="card" style="border:2px solid #f59e0b;background:#fffbeb"><div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><div class="grow"><b>${bkd==null?'لسه ما عملتش نسخة احتياطية من الجهاز ده':'آخر نسخة احتياطية من '+bkd+' يوم'}</b><div class="hint">حمّل نسخة كاملة من بيانات الطلبة والدرجات علشان تكون في أمان.</div></div><button class="btn sm" onclick="tBackup()">${ic('dl',15)} حمّل نسخة دلوقتي</button></div></div>`:'';
+  body.innerHTML=`${bkBanner}
   <div class="grid4 mb">
     <div class="stat"><span class="sic" style="background:#e0e7ff;color:#4338ca">${ic('users',20)}</span><div class="big">${(students||[]).length}</div><div class="lbl">طالب مسجل</div></div>
     <div class="stat"><span class="sic" style="background:#dcfce7;color:#15803d">${ic('att',20)}</span><div class="big">${todayRec.length}</div><div class="lbl">حضور النهارده</div></div>
@@ -2039,7 +2040,9 @@ async function tSettings(body){
   </div>
   <div class="card">
     <div class="sec-title"><span class="tic">${ic('dl',17)}</span><h3>النسخ الاحتياطي والتصدير</h3></div>
-    <button class="btn sec mb" onclick="tBackup()">${ic('dl',17)} تحميل نسخة احتياطية كاملة (JSON)</button>
+    <button class="btn sec mb" id="bk-btn" onclick="tBackup()">${ic('dl',17)} تحميل نسخة احتياطية كاملة (JSON)</button>
+    <label class="row" style="gap:6px;margin-bottom:8px"><input type="checkbox" id="bk-img" style="width:18px;height:18px"> <span>أضف صور الطلبة وصور الواجبات (الملف بيكبر)</span></label>
+    <div class="hint" id="bk-st">${bkAgeDays()==null?'لسه ما عملتش نسخة من الجهاز ده.':'آخر نسخة من '+bkAgeDays()+' يوم.'} حمّل نسخة كل أسبوعين وخزّنها على جوجل درايف.</div>
     <button class="btn sec" onclick="tCsv()">${ic('dl',17)} تصدير الطلاب والدرجات Excel (CSV)</button>
   </div>`;
   tStyleInit();
@@ -2850,7 +2853,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f20';
+const BUILD='f21';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
@@ -2873,19 +2876,37 @@ function download(name,content,mime){
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name;
   document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},800);
 }
-async function tBackup(){
-  try{
-    const [students,att,asm,scores,files,ann,settings]=await Promise.all([
-      api(sb.from('students').select('*')),api(sb.from('attendance').select('*')),
-      api(sb.from('assessments').select('*')),api(sb.from('scores').select('*')),
-      api(sb.from('files_meta').select('*')),api(sb.from('announcements').select('*')),
-      api(sb.from('settings').select('*')),
-    ]);
-    const payload={exported_at:new Date().toISOString(),platform:'asoom-students',students,attendance:att,assessments:asm,scores,files_meta:files,announcements:ann,settings};
-    download('نسخة-احتياطية-'+L.todayLocal()+'.json',JSON.stringify(payload,null,1),'application/json');
-    toast('اتحملت النسخة الاحتياطية');
-  }catch(e){toast(errMsg(e),true);}
+const BK_TABLES=['students','attendance','attendance_codes','assessments','scores','exams','exam_questions','exam_attempts','hw','hw_tests','hw_submissions','lessons','lesson_progress','announcements','questions','live_sessions','live_quiz','live_quiz_q','live_quiz_a','oc_contest','oc_q','oc_attempt','qbank','qbank_progress','daily_answers','files_meta','projects','certificates','settings'];
+const BK_IMG=['student_photos','hw_images'];
+async function bkTable(t){
+  const out=[]; for(let from=0;;from+=500){
+    const r=await sb.from(t).select('*').range(from,from+499);
+    if(r.error) throw new Error(t+': '+(r.error.message||'error'));
+    out.push(...(r.data||[])); if(!r.data||r.data.length<500) break;
+  } return out;
 }
+async function tBackup(){
+  const withImg=!!(document.getElementById('bk-img')||{}).checked;
+  const btn=document.getElementById('bk-btn'); if(btn){ btn.disabled=true; }
+  const st=document.getElementById('bk-st');
+  try{
+    const data={}, skipped=[];
+    const list=BK_TABLES.concat(withImg?BK_IMG:[]);
+    for(let i=0;i<list.length;i++){
+      const t=list[i]; if(st) st.textContent='جاري التحميل... '+(i+1)+' من '+list.length;
+      try{ data[t]=await bkTable(t); }catch(e){ skipped.push(t); }
+    }
+    (data.students||[]).forEach(x=>{ delete x.pin_hash; });
+    const counts={}; Object.keys(data).forEach(k=>counts[k]=data[k].length);
+    const payload={exported_at:new Date().toISOString(),platform:'asoom-students',build:BUILD,images_included:withImg,note:'نسخة احتياطية من بيانات المنصة. الأرقام السرية للطلبة مش جوه الملف لأمانهم، ولو حصل استرجاع الطلبة بيعملوا رقم سري جديد من المدرس.',counts,skipped,data};
+    download('نسخة-احتياطية-كاملة-'+L.todayLocal()+'.json',JSON.stringify(payload),'application/json');
+    try{ localStorage.setItem('lastBackup',String(Date.now())); }catch(e){}
+    if(st) st.textContent='تمت: '+Object.values(counts).reduce((a,b)=>a+b,0)+' سجل من '+Object.keys(counts).length+' جدول'+(skipped.length?' (اتخطى: '+skipped.join('، ')+')':'');
+    toast('اتحملت النسخة الاحتياطية');
+  }catch(e){ toast(errMsg(e),true); }
+  if(btn) btn.disabled=false;
+}
+function bkAgeDays(){ try{ const t=Number(localStorage.getItem('lastBackup')||0); return t?Math.floor((Date.now()-t)/864e5):null; }catch(e){ return null; } }
 async function tCsv(){
   try{
     const [students,asm,scores]=await Promise.all([
