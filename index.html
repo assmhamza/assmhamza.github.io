@@ -275,6 +275,40 @@ tr:last-child td{border-bottom:0}
 .cert .cseal-r{position:absolute;bottom:-16px;width:26px;height:44px;background:linear-gradient(180deg,#c9a227,#8a6508);clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
 .cert .cseal-r.l{left:-30px;transform:rotate(14deg)}
 .cert .cseal-r.r{left:6px;transform:rotate(-14deg)}
+
+.cert .frame.xc{border:3px solid #d4a72c;padding:38px 56px 34px;min-height:640px;color:#f6efd6;background:radial-gradient(ellipse at 50% 38%,#1d2a6b 0%,#101846 45%,#080c26 100%)}
+.cert .frame.xc::before{inset:8px;border:1.5px solid #f0cf6a;box-shadow:inset 0 0 0 4px rgba(10,14,40,.9),inset 0 0 0 5px rgba(212,167,44,.55)}
+.cert .frame.xc::after{inset:16px;border:1px dashed rgba(240,207,106,.45)}
+.cert .frame.xc .xbg{position:absolute;inset:0;width:100%;height:100%;opacity:.55;pointer-events:none}
+.cert .frame.xc .xbr{position:absolute;font-family:Consolas,monospace;font-weight:900;color:#f0cf6a;opacity:.75;font-size:26px;direction:ltr;z-index:1}
+.cert .frame.xc .cbrand{color:#f0cf6a}
+.cert .frame.xc .cbrand .cl,.cert .frame.xc .cbrand .cr{background:linear-gradient(90deg,transparent,#f0cf6a)}
+.cert .frame.xc .cbrand .cr{background:linear-gradient(90deg,#f0cf6a,transparent)}
+.cert .frame.xc .clogo{box-shadow:0 0 0 2px #f0cf6a,0 0 22px rgba(240,207,106,.55)}
+.cert .xrib{position:relative;display:inline-block;margin:14px auto 4px;padding:9px 64px;background:linear-gradient(180deg,#f7dd86 0%,#d4a72c 52%,#a87a14 100%);color:#2a1a02;font-size:34px;font-weight:900;clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%);filter:drop-shadow(0 4px 6px rgba(0,0,0,.45))}
+.cert .xsub{font-size:15px;color:#cfd6ff;margin-top:10px}
+.cert .xsub b{color:#f0cf6a}
+.cert .xname{font-size:42px;font-weight:900;margin:12px auto 6px;display:inline-block;max-width:100%;white-space:nowrap;padding:0 30px 8px;background:linear-gradient(180deg,#fff6c9,#f0cf6a 55%,#c99a1f);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;border-bottom:2px solid rgba(240,207,106,.6)}
+.cert .xreason{font-size:16.5px;color:#e9edff;line-height:2.1}
+.cert .xbonus{display:inline-flex;align-items:center;gap:8px;margin-top:8px;padding:6px 18px;border-radius:999px;background:rgba(240,207,106,.16);border:1.5px solid #f0cf6a;color:#ffe9a0;font-weight:800;font-size:15px}
+.cert .frame.xc .crow{margin-top:14px;align-items:flex-end}
+.cert .frame.xc .sig .sname{color:#fff3c4;border-top-color:#f0cf6a}
+.cert .frame.xc .sig .slabel{color:#b9c3f5}
+.cert .xmedal{width:178px;height:178px;position:relative;flex:none}
+.cert .xmedal .xc2{position:absolute;inset:34px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff3b8,#f0cf6a 45%,#b8860b);box-shadow:0 0 0 3px #7a5608,0 0 0 6px #f0cf6a,0 6px 18px rgba(0,0,0,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#2a1a02;line-height:1.05}
+.cert .xmedal .xp{font-size:34px;font-weight:900}
+.cert .xmedal .xl{font-size:13px;font-weight:900;letter-spacing:.5px}
+.cert .xmedal svg.xl2{position:absolute;inset:0;width:100%;height:100%}
+.cert .frame.xc .cstamp svg *{stroke:#f0cf6a!important;fill:#f0cf6a!important}
+.cert .frame.xc .cstamp svg ellipse,.cert .frame.xc .cstamp svg line{fill:none!important}
+.cert .frame.xc .cqr{background:#fff;color:#3b2a06}
+.cert.xcw{max-width:1000px;overflow:hidden}
+.cert .frame.xc{width:1000px;height:707px;min-height:0;box-sizing:border-box;transform-origin:top right;padding:30px 56px 26px}
+.cert .frame.xc .xrib{font-size:30px;padding:7px 60px;margin:8px auto 2px}
+.cert .frame.xc .xname{font-size:38px;margin:6px auto 2px}
+.cert .frame.xc .xreason{line-height:1.9;font-size:15.5px}.cert .xhint{display:none;text-align:center;font-size:12px;color:#64748b;margin:6px 0}@media (max-width:640px) and (orientation:portrait){.cert .xhint{display:block}}@media print{.cert .xhint{display:none!important}}
+.cert .frame.xc .crow{margin-top:10px}
+@media print{.cert.xcw{height:auto!important;overflow:visible;max-width:none}.cert .frame.xc{transform:none!important;zoom:1;margin:0 auto}body{margin:0}}
 @media print{
   body{background:#fff}
   .no-print{display:none!important}
@@ -1879,8 +1913,59 @@ async function tCert(id){ await loadSig();
     tCertRender();
   }catch(e){toast(errMsg(e),true);}
 }
+function xcLaurel(){
+  let g=''; const cx=89,cy=89,R=70;
+  for(let side=0;side<2;side++){ for(let i=0;i<9;i++){
+    const a=(150+i*19)*Math.PI/180*(side?-1:1)+(side?Math.PI:0);
+    const x=cx+R*Math.cos(a), y=cy+R*Math.sin(a), rot=(a*180/Math.PI)+90+(side?-28:28);
+    g+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="5.2" ry="11" transform="rotate(${rot.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="url(#xlg)" opacity="${(0.95-i*0.03).toFixed(2)}"/>`; } }
+  return `<svg class="xl2" viewBox="0 0 178 178"><defs><linearGradient id="xlg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0a8"/><stop offset="1" stop-color="#b8860b"/></linearGradient></defs>${g}</svg>`;
+}
+function xcFit(){
+  const f=document.getElementById('cert-frame'); if(!f||!f.classList.contains('xc')) return;
+  const c=f.parentElement; c.classList.add('xcw');
+  const k=Math.min(1,c.clientWidth/1000); f.style.transform='scale('+k+')'; c.style.height=Math.ceil(707*k)+'px';
+  let st=document.getElementById('xc-page'); if(!st){ st=document.createElement('style'); st.id='xc-page'; st.textContent='@page{size:A4 landscape;margin:6mm}'; document.head.appendChild(st); }
+}
+window.addEventListener('resize',()=>{ try{xcFit();}catch(e){} });
+function xcRender(s){
+  const x=window._xc, f=document.getElementById('cert-frame'); f.classList.add('xc');
+  const ar=n=>Number(n).toLocaleString('ar-EG');
+  const diamond='<svg width="14" height="14" viewBox="0 0 24 24" fill="#f0cf6a"><path d="M12 2 22 12 12 22 2 12z"/></svg>';
+  let circ=''; for(let i=0;i<14;i++){ const y=30+i*48, x0=(i%2?40:900); circ+=`<path d="M0 ${y} H${60+(i*37)%160} l24 24 H${240+(i*53)%120}" fill="none" stroke="#6c7bd6" stroke-width="1.1" opacity=".35"/><circle cx="${60+(i*37)%160}" cy="${y}" r="3" fill="#8f9cf0" opacity=".5"/><path d="M960 ${y+20} H${860-(i*41)%150} l-24 -24 H${720-(i*29)%110}" fill="none" stroke="#6c7bd6" stroke-width="1.1" opacity=".35"/><circle cx="${860-(i*41)%150}" cy="${y+20}" r="3" fill="#8f9cf0" opacity=".5"/>`; }
+  const bg=`<svg class="xbg" viewBox="0 0 960 680" preserveAspectRatio="none">${circ}</svg>`;
+  const nm=s.name||'', fs=nm.length>22?'26px':nm.length>16?'33px':'42px';
+  const reason='لتفوقه في مسابقة «'+esc(x.title)+'» بنسبة '+ar(x.pct)+'٪'+(x.rank&&x.part?' '+esc(ocRankTxt(x.rank,x.part,x.closed)):'')+(s.group_name?' · شعبة '+esc(s.group_name):'');
+  f.innerHTML=`${bg}
+    <span class="xbr" style="top:14px;right:20px">&lt;/&gt;</span><span class="xbr" style="top:14px;left:20px">{ }</span><span class="xbr" style="bottom:12px;right:20px">{ }</span><span class="xbr" style="bottom:12px;left:20px">&lt;/&gt;</span>
+    <div class="cbody">
+    <img class="clogo" src="${LOGO_URI}" alt="" width="74" height="74">
+    <div class="cbrand"><span class="cl"></span>منصة البرمجة · ${esc(S.brand.school)}<span class="cr"></span></div>
+    <div class="xrib">شهادة تقدير امتياز</div>
+    <div class="xsub">تُمنح هذه الشهادة من <b>${esc(S.brand.name)}</b> ${esc(S.brand.title)} للطالب</div>
+    <div class="xname" style="font-size:${fs}">${esc(nm)}</div>
+    <div class="xreason">${reason}<br>تقديرًا لتميزه وتفوقه، مع أطيب التمنيات بدوام التوفيق والنجاح</div>
+    ${x.bonus?`<div class="xbonus">${diamond} أُضيفت ١٠ نقاط إلى رصيدك ${diamond}</div>`:''}
+    <div class="crow">
+      <div class="sig">
+        <div class="csig-space">${S.signature?`<img class="csig-img" src="${S.signature}" alt="توقيع المعلم" style="filter:brightness(0) invert(1) sepia(1) saturate(3) hue-rotate(5deg)">`:''}</div>
+        <div class="sname">عاصم حمزة</div>
+        <div class="slabel">توقيع المعلم</div>
+      </div>
+      <div class="xmedal">${xcLaurel()}<div class="xc2"><div class="xl">امتياز</div><div class="xp">${ar(x.pct)}٪</div><div class="xl">★ ★ ★</div></div></div>
+      <div class="sig">
+        <div class="csig-space"></div>
+        <div class="sname">${L.fmtDateAr(L.todayLocal())}</div>
+        <div class="slabel">التاريخ</div>
+      </div>
+    </div></div>`;
+  if(!document.getElementById('xc-hint')){ const h=document.createElement('div'); h.id='xc-hint'; h.className='xhint no-print'; h.textContent='الشهادة بالعرض: لف الموبايل عرضيًا عشان تشوفها أكبر'; f.parentElement.insertAdjacentElement('afterend',h); }
+  xcFit(); setTimeout(xcFit,60);
+}
 function tCertRender(){
   const s=certStudent; if(!s) return;
+  if(window._xc) return xcRender(s);
+  const _fr=document.getElementById('cert-frame'); if(_fr){ _fr.classList.remove('xc'); _fr.style.transform=''; _fr.parentElement.classList.remove('xcw'); _fr.parentElement.style.height=''; const _p=document.getElementById('xc-page'); if(_p)_p.remove(); const _h=document.getElementById('xc-hint'); if(_h)_h.remove(); }
   const reason=(document.getElementById('cert-reason')||{}).value||'لتميزه وتفوقه في مادة البرمجة';
   const cornerSVG='<svg viewBox="0 0 64 64" fill="none" stroke="currentColor"><path d="M3 61 V17 Q3 3 17 3 H61" stroke-width="2.6"/><path d="M11 61 V23 Q11 11 23 11 H61" stroke-width="1.2" opacity=".55"/><circle cx="8" cy="8" r="2.8" fill="currentColor" stroke="none"/></svg>';
   const diamond='<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 22 12 12 22 2 12z"/></svg>';
@@ -3004,7 +3089,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f38';
+const BUILD='f39';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
@@ -4044,10 +4129,12 @@ tCertRender=function(){
   const f=document.getElementById('cert-frame'); if(!f||!certCode||!window.qrcode) return;
   f.insertAdjacentHTML('beforeend',`<div class="cqr">${qrSvg(verifyUrl(certCode),78)}<span>امسح للتحقق من الشهادة<br>${esc(certCode)}</span></div>`);
 };
+const _tCertXC=tCert;
+tCert=async function(id){ window._xc=null; return _tCertXC(id); };
 const _sCertOpenB5=sCertOpen;
 sCertOpen=async function(i){
-  certCode=null; const it=window._certItems[i];
-  try{ await loadQrLib(); if(it&&it.ok&&it.k==='oc'){ const r=await api(sb.rpc('oc_cert',{p_c:it.cid})); if(r&&r.ok){ certCode=r.code; it.reason='لاجتيازه مسابقة «'+r.title+'» بنسبة '+r.pct+'% '+ocRankTxt(r.rank,r.participants,r.closed); } } else if(it&&it.ok){ const r=await api(sb.rpc('issue_cert',{p_kind:it.k})); if(r&&r.ok) certCode=r.code; } }catch(e){}
+  certCode=null; window._xc=null; const it=window._certItems[i];
+  try{ await loadQrLib(); if(it&&it.ok&&it.k==='oc'){ const r=await api(sb.rpc('oc_cert',{p_c:it.cid})); if(r&&r.ok){ certCode=r.code; it.reason='لاجتيازه مسابقة «'+r.title+'» بنسبة '+r.pct+'% '+ocRankTxt(r.rank,r.participants,r.closed); if(r.pct>=90) window._xc={pct:r.pct,title:r.title,rank:r.rank,part:r.participants,closed:r.closed,bonus:!!r.bonus}; } } else if(it&&it.ok){ const r=await api(sb.rpc('issue_cert',{p_kind:it.k})); if(r&&r.ok) certCode=r.code; } }catch(e){}
   await _sCertOpenB5(i);
 };
 async function viewVerify(code){
@@ -4125,7 +4212,8 @@ async function sOcResult(id){
     b.innerHTML=`<div class="sec-title"><span class="tic">${ic('medal',17)}</span><h3>${esc(c.title)}</h3></div>
       <div class="center" style="padding:6px 0 12px"><div style="font-size:44px;font-weight:900;color:var(--pri-d)">${c.pct}%</div>
         <div>درجتك <b>${c.score}</b> من <b>${c.my_total}</b> · الوقت ${ocSecs(c.secs)}</div>
-        <div class="mt"><span class="badge ${c.passed?'g':'y'}">${c.passed?'ناجح، حققت نسبة '+c.pass_pct+'% أو أكتر':'نسبة النجاح المطلوبة '+c.pass_pct+'%'}</span></div></div>
+        <div class="mt"><span class="badge ${c.passed?'g':'y'}">${c.passed?'ناجح، حققت نسبة '+c.pass_pct+'% أو أكتر':'نسبة النجاح المطلوبة '+c.pass_pct+'%'}</span></div>
+        ${c.pct>=90?`<div class="pendbar mt" style="background:#fffbeb;border-color:#f0cf6a;color:#92400e">${c.bonus?'مبروك! حصلت على شهادة تقدير امتياز وأُضيفت 10 نقاط إلى رصيدك.':'مبروك! حصلت على شهادة تقدير امتياز.'}</div>`:''}</div>
       <div class="pendbar" style="background:#eef2ff;border-color:#a5b4fc;color:#3730a3">${closed?'ترتيبك النهائي':'ترتيبك الحالي'}: <b>${c.rank}</b> من ${c.participants} مشارك${closed?'':`<div style="font-weight:400;font-size:13px;margin-top:6px">الترتيب بيتحدّث كل ما حد يخلّص المسابقة. لو الدرجات اتساوت، الأسرع في الحل بياخد المركز الأعلى.</div>`}</div>
       <div class="row mb" style="gap:8px;flex-wrap:wrap">${c.passed?`<button class="btn sm" onclick="sOcCert(${id})">${ic('print',15)} شهادة التقدير</button>`:''}${closed?`<button class="btn sm sec" onclick="sOcReview(${id})">راجع إجاباتك</button>`:''}<button class="btn sm sec" onclick="viewStudent('oc')">${ic('back',15)} رجوع</button></div>
       <div class="sec-title mt"><h3>الأوائل</h3></div>
