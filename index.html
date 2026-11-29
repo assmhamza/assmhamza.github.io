@@ -3102,7 +3102,7 @@ tHwOpen=async function(id){
     const done=new Set((subs||[]).map(x=>x.student_id));
     const late=(stu||[]).filter(s=>s.active&&(!h.group_name||s.group_name===h.group_name)&&!done.has(s.id));
     const due=fmtDT(h.due_at);
-    const msg=s=>`أهلاً ${s.name.split(' ')[0]}، لسه مسلّمتش واجب "${h.title}" وكان آخر موعده ${due}. لو محتاج مساعدة قولّي. مستر ${S.brand.name}`;
+    const msg=s=>`أهلاً ${s.name.split(' ')[0]}، لسه مسلّمتش واجب "${h.title}" وكان آخر موعده ${due}. لو محتاج مساعدة قولّي. ${S.brand.name}`;
     document.getElementById('tbody').insertAdjacentHTML('beforeend',`<div class="card"><div class="sec-title"><span class="tic">${ic('phone',17)}</span><h3>متأخرين عن التسليم (${late.length})</h3></div>
       <p class="mut">دوس "واتساب" وهيفتح الرسالة جاهزة على رقم الطالب وانت اللي بتبعتها بإيدك.</p>
       ${late.length?late.map(s=>{const ph=waPhone(s.phone);return `<div class="anrow"><span>${esc(s.name)}${s.group_name?' · '+esc(s.group_name):''}</span>${ph?`<a class="btn sm" target="_blank" rel="noopener noreferrer" href="https://wa.me/${ph}?text=${encodeURIComponent(msg(s))}">${ic('phone',14)} واتساب</a>`:'<span class="badge y">مفيش رقم</span>'}</div>`;}).join(''):'<div class="empty">كل الطلبة سلّموا</div>'}</div>`);
@@ -3140,7 +3140,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f43';
+const BUILD='f44';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
@@ -4522,6 +4522,60 @@ function cycleTheme(){ const c=document.documentElement.getAttribute('data-theme
   const b=document.createElement('div'); b.id='themefab'; b.className='themefab no-print'; b.innerHTML='<button type="button" class="tf-t" aria-label="الشكل" title="الشكل">'+ic('palette',20)+'</button><div class="tf-o">'+THEMES.map(k=>'<button type="button" data-t="'+k+'">'+THEME_NAMES[k]+'</button>').join('')+'</div>'; b.addEventListener('click',e=>{const x=e.target.closest('button'); if(!x) return; if(x.classList.contains('tf-t')){ b.classList.toggle('open'); return; } applyTheme(x.dataset.t); b.classList.remove('open');}); document.body.appendChild(b);
   applyTheme(t);
 })();
+
+/* ---- f44: المستويات، تحدي المسارات، تذكير اللي ما سلّموش ---- */
+const XP_LV=[[0,'مبتدئ'],[20,'متعلم'],[50,'مبرمج صغير'],[100,'مبرمج'],[180,'مبرمج محترف'],[300,'خبير برمجة'],[500,'أسطورة البرمجة']];
+function xpInfo(t){ t=Math.max(0,Number(t)||0); let i=0; XP_LV.forEach((l,k)=>{ if(t>=l[0]) i=k; }); const nx=XP_LV[i+1]; return {i,t,name:XP_LV[i][1],lo:XP_LV[i][0],next:nx?nx[0]:null,nname:nx?nx[1]:null,pct:nx?Math.min(100,Math.round((t-XP_LV[i][0])/(nx[0]-XP_LV[i][0])*100)):100}; }
+const _studentHomeB44=studentHome;
+studentHome=async function(body){
+  await _studentHomeB44(body);
+  try{
+    const [s,tc]=await Promise.all([ api(sb.rpc('my_stats')), api(sb.rpc('track_challenge')).catch(()=>null) ]);
+    let h='';
+    if(tc&&tc.tracks&&tc.tracks.length){
+      const tr=tc.tracks, many=tr.length>1;
+      h+=`<div class="card"><div class="sec-title"><span class="tic">${ic('chart',17)}</span><h3>تحدي المسارات الأسبوعي</h3></div>
+        ${tr.map((x,k)=>`<div class="anrow" style="${x.mine?'background:#fef3c7;border-radius:10px;padding:6px 8px':''}"><span>${many?(k+1)+'. ':''}<b>${esc(x.g)}</b>${x.mine?' (مسارك)':''}</span><span class="badge b">${x.avg} نقطة للطالب</span></div>`).join('')}
+        <div class="hint mt">${many?'الترتيب بمتوسط نقاط الطالب في كل مسار من السبت لحد دلوقتي، فمفيش فرق لو عدد الطلبة مختلف.':'لسه فيه مسار واحد بس، والتحدي هيبدأ لما يبقى فيه مسار تاني.'}</div></div>`;
+    }
+    if(s&&s.me){
+      const x=xpInfo(s.me.total);
+      h=`<div class="card"><div class="sec-title"><span class="tic">${ic('medal',17)}</span><h3>مستواك</h3></div>
+        <div class="row" style="justify-content:space-between;align-items:baseline"><b style="font-size:20px;color:var(--pri)">المستوى ${x.i+1} · ${x.name}</b><span class="mut">${x.t} نقطة</span></div>
+        <div style="height:12px;background:#e5e7eb;border-radius:99px;overflow:hidden;margin:10px 0 6px"><div style="height:100%;width:${x.pct}%;background:linear-gradient(90deg,#f59e0b,#16a34a);border-radius:99px"></div></div>
+        <div class="hint">${x.next!=null?`باقي ${x.next-x.t} نقطة على المستوى الجاي: ${x.nname}`:'وصلت لأعلى مستوى، مبروك'}</div></div>`+h;
+    }
+    if(h) body.insertAdjacentHTML('afterbegin',h);
+  }catch(e){}
+};
+let _rem={list:[],i:0,h:null};
+function remMsg(s){ const h=_rem.h, first=(s.name||'').split(' ')[0], late=new Date(h.due_at)<new Date();
+  return `أهلاً ${first}، لسه مسلّمتش واجب "${h.title}" ${late?'وكان آخر موعده ':'وآخر موعده '}${fmtDT(h.due_at)}. سلّمه في أقرب وقت، ولو محتاج مساعدة قولّي. ${S.brand.name}`; }
+function remDraw(){
+  const el=document.getElementById('rem-body'); if(!el) return;
+  const L=_rem.list, ok=L.filter(x=>x.ph), left=ok.filter(x=>!x.sent).length;
+  el.innerHTML=`<button class="btn" ${left?'':'disabled'} onclick="remNext()">${ic('phone',16)} ${ok.length&&!left?'اتفتحت الرسايل كلها':'افتح واتساب للتالي ('+left+')'}</button>
+   <div class="mt">${L.map(x=>`<div class="anrow"><span>${esc(x.name)}${x.g?' · '+esc(x.g):''}</span>${x.ph?(x.sent?'<span class="badge g">اتفتحت</span>':'<span class="badge y">لسه</span>'):'<span class="badge r">مفيش رقم صحيح</span>'}</div>`).join('')}</div>`;
+}
+function remNext(){
+  const x=_rem.list.find(z=>z.ph&&!z.sent); if(!x) return; x.sent=true;
+  window.open('https://wa.me/'+x.ph+'?text='+encodeURIComponent(remMsg(x)),'_blank','noopener'); remDraw();
+}
+const _tHwOpenB44=tHwOpen;
+tHwOpen=async function(id){
+  await _tHwOpenB44(id);
+  try{
+    const hr=await api(sb.from('hw').select('*').eq('id',id)); const h=hr&&hr[0]; if(!h) return;
+    const [stu,subs]=await Promise.all([ api(sb.from('students').select('id,name,group_name,phone,active')), api(sb.from('hw_submissions').select('student_id').eq('hw_id',id)) ]);
+    const done=new Set((subs||[]).map(x=>x.student_id));
+    const late=(stu||[]).filter(s=>s.active&&(!h.group_name||s.group_name===h.group_name)&&!done.has(s.id));
+    _rem={h,i:0,list:late.map(s=>({name:s.name,g:s.group_name,ph:waPhone(s.phone),sent:false}))};
+    const tb=document.getElementById('tbody'); if(!tb) return;
+    const fc=tb.querySelector('.card'); (fc?(h=>fc.insertAdjacentHTML('afterend',h)):(h=>tb.insertAdjacentHTML('afterbegin',h)))(`<div class="card"><div class="sec-title"><span class="tic">${ic('mega',17)}</span><h3>ذكّر اللي ما سلّموش</h3></div>
+      ${late.length?`<p class="mut">اللي لسه مسلّمش: ${late.length}. كل ضغطة بتفتح واتساب برسالة جاهزة لطالب، وانت اللي بتبعتها بإيدك.</p><div id="rem-body"></div>`:'<div class="empty">كل الطلبة سلّموا</div>'}</div>`);
+    remDraw();
+  }catch(e){}
+};
 
 </script>
 <script>boot();</script>
