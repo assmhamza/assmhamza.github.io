@@ -838,7 +838,7 @@ async function viewStudent(tab){
   if(S.profile && S.profile.active===false) return viewStudentPending();
   S.tab=tab;
   const p=S.profile;
-  const tabs=[['home','الرئيسية','home'],['att','حضوري','att'],['grades','درجاتي','chart'],['exams','الاختبارات','book'],['hw','الواجبات','clip'],['py','محرر بايثون','code'],['rank','الترتيب والشارات','medal'],['lessons','مسار الدروس','book'],['live','حصص أونلاين','play'],['quiz','مسابقة مباشرة','star'],['oc','مسابقة مفتوحة','medal'],['qb','بنك التدريب','book'],['daily','تحدي اليوم','spark'],['proj','المشاريع','palette'],['cert','شهاداتي','medal'],['idc','بطاقتي','user'],['ask','اسأل المدرس','chat'],['files','الملفات','folder'],['ann','الإعلانات','mega'],['tools','أدوات ذكية','spark']];
+  const tabs=[['home','الرئيسية','home'],['att','حضوري','att'],['grades','درجاتي','chart'],['exams','الاختبارات','book'],['hw','الواجبات','clip'],['py','محرر بايثون','code'],['rank','الترتيب والشارات','medal'],['lessons','مسار الدروس','book'],['live','حصص أونلاين','play'],['quiz','مسابقة مباشرة','star'],['oc','مسابقة مفتوحة','medal'],['qb','بنك التدريب','book'],['daily','تحدي اليوم','spark'],['proj','المشاريع','palette'],['cert','شهاداتي','medal'],['idc','بطاقتي','user'],['ask','اسأل المدرس','chat'],['files','الملفات','folder'],['ann','الإعلانات','mega'],['tools','أدوات ذكية','spark'],['extras','إضافات','star']];
   root.innerHTML=`
   ${heroHTML('أهلًا '+p.name.split(' ')[0]+' · '+(p.group_name?'شعبة '+p.group_name:S.brand.grade), true)}
   <div class="wrap shellwrap mt"><div class="shell">
@@ -869,6 +869,7 @@ async function viewStudent(tab){
     else if(tab==='files') await studentFiles(body);
     else if(tab==='ann') await studentAnn(body);
     else if(tab==='tools') await studentTools(body);
+    else if(tab==='extras') await sExtras(body);
   }catch(e){ body.innerHTML='<div class="card center"><p>'+esc(errMsg(e))+'</p></div>'; }
 }
 function donutSVG(pctVal,color){
@@ -2968,7 +2969,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f27';
+const BUILD='f28';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
@@ -3383,7 +3384,7 @@ async function sQbStart(lesson,level){
 }
 function sQbShow(){
   const el=document.getElementById('qb-run'); if(!el) return;
-  if(qbS.i>=qbS.qs.length){ el.innerHTML=`<div class="card center"><h3>خلصت التدريب</h3><p>إجاباتك الصح: <b>${qbS.ok}/${qbS.qs.length}</b></p><button class="btn" onclick="viewStudent('qb')">رجوع للبنك</button></div>`; return; }
+  if(qbS.i>=qbS.qs.length){ el.innerHTML=`<div class="card center"><h3>خلصت التدريب</h3><p>إجاباتك الصح: <b>${qbS.ok}/${qbS.qs.length}</b></p><button class="btn" onclick="${qbS.back?'sExtrasOpen(\'mist\')':'viewStudent(\'qb\')'}">${qbS.back?'رجوع لدفتر الأخطاء':'رجوع للبنك'}</button></div>`; return; }
   const q=qbS.qs[qbS.i]; qbS.answered=false;
   el.innerHTML=`<div class="card"><div class="hint">سؤال ${qbS.i+1} من ${qbS.qs.length}</div><h3 style="margin:8px 0 12px">${esc(q.question)}</h3>
     ${q.options.map((o,i)=>`<button class="btn sec" id="qbo-${i}" style="width:100%;margin-bottom:8px;text-align:right" onclick="sQbPick(${q.id},${i})">${'أبجدهو'[i]||i+1}. ${esc(o)}</button>`).join('')}<div id="qb-fb"></div></div>`;
@@ -3398,6 +3399,56 @@ async function sQbPick(id,i){
     if(!r.correct){ const w=document.getElementById('qbo-'+i); if(w){ w.style.background='#fee2e2'; w.style.borderColor='#dc2626'; } }
     document.getElementById('qb-fb').innerHTML=`<div class="pendbar" style="background:${r.correct?'#f0fdf4':'#fef2f2'};border-color:${r.correct?'#86efac':'#fecaca'};color:${r.correct?'#166534':'#991b1b'}">${r.correct?'إجابة صح':'إجابة غلط'}${r.explanation?' · '+esc(r.explanation):''}</div><button class="btn mt" onclick="qbS.i++;sQbShow()">${qbS.i+1>=qbS.qs.length?'النتيجة':'السؤال التالي'}</button>`;
   }catch(e){ toast(errMsg(e),true); qbS.answered=false; }
+}
+
+
+/* ===================== إضافات (hub) ===================== */
+let exSub=null;
+function sExtrasOpen(k){ exSub=k; const b=document.getElementById('sbody'); if(b) sExtras(b); }
+async function sExtras(body){
+  if(!exSub){
+    body.innerHTML=`<div class="card"><div class="sec-title"><span class="tic">${ic('star',17)}</span><h3>إضافات</h3></div><p class="mut">أدوات مساعدة تذاكر بيها أحسن.</p>
+      <button class="btn sec" style="width:100%;margin-bottom:10px;text-align:right" onclick="sExtrasOpen('week')">${ic('spark',15)} هدفي الأسبوعي وسلسلة الأسابيع</button>
+      <button class="btn sec" style="width:100%;text-align:right" onclick="sExtrasOpen('mist')">${ic('book',15)} دفتر أخطائي</button></div>`;
+    return;
+  }
+  const back=`<button class="btn sm sec mb" onclick="sExtrasOpen(null)">رجوع لـ إضافات</button>`;
+  if(exSub==='week') return sWeekly(body,back);
+  if(exSub==='mist') return sMist(body,back);
+}
+async function sWeekly(body,back){
+  const d=await api(sb.rpc('weekly_get')); if(!d) throw new Error('حسابك مش مفعّل');
+  const dn=['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'];
+  const ws=new Date(d.week_start+'T00:00:00'); const set=new Set(d.days||[]);
+  const cells=dn.map((n,i)=>{ const dt=new Date(ws.getTime()+i*864e5); const iso=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0'); const on=set.has(iso), fut=iso>d.today;
+    return `<div style="flex:1;min-width:38px;text-align:center"><div style="height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;background:${on?'#16a34a':fut?'#f3f4f6':'#e5e7eb'};color:${on?'#fff':'#9ca3af'}">${on?'✓':''}</div><div class="hint" style="font-size:11px;margin-top:4px">${n}</div></div>`; }).join('');
+  let h=`<div class="card">${back}<div class="sec-title"><span class="tic">${ic('spark',17)}</span><h3>هدفي الأسبوعي</h3></div>`;
+  h+=`<p class="mut" style="margin-bottom:12px">اختار كام يوم في الأسبوع هتذاكر فيه. الأسبوع بيبدأ من السبت. اليوم بيتحسب لما تحل تحدي اليوم أو تدرّب في بنك التدريب أو تسلّم واجب أو اختبار أو تحضر.</p>`;
+  h+=`<div class="row mb" style="gap:8px;flex-wrap:wrap">${[1,2,3,4,5,6,7].map(n=>`<button class="btn sm ${d.goal===n?'':'sec'}" onclick="sWeeklySet(${n})">${n}</button>`).join('')}<span class="hint">أيام في الأسبوع</span></div>`;
+  if(d.goal){
+    h+=`<div class="row mb" style="gap:6px">${cells}</div><p><b>${d.days_done}</b> من <b>${d.goal}</b> أيام الأسبوع ده ${d.met?'<span class="badge g">حققت هدف الأسبوع</span>':''}</p>`;
+    h+=`<div class="row mb" style="gap:10px;flex-wrap:wrap"><span class="badge g">${ic('spark',13)} ${d.streak} ${d.streak===1?'أسبوع':'أسابيع'} ورا بعض</span><span class="badge b">أحسن سلسلة ${d.best}</span></div>`;
+    h+=`<p class="hint">لو فاتك يوم مفيش مشكلة. اللي بيتحسب هو إنك تحقق عدد الأيام اللي اخترته في الأسبوع.</p>`;
+    h+=`<div class="hint mb">آخر أسابيع:</div><div class="row" style="gap:5px;flex-wrap:wrap">${(d.hist||[]).map(w=>`<span class="badge ${w.met?'g':'b'}" title="${w.week}">${w.days}/${d.goal}</span>`).join('')}</div>`;
+  }else h+=`<div class="empty">اختار عدد الأيام وهنبدأ نحسب سلسلتك.</div>`;
+  body.innerHTML=h+'</div>';
+}
+async function sWeeklySet(n){ try{ const r=await api(sb.rpc('weekly_set',{p_days:n})); if(!r||!r.ok) throw new Error('تعذر حفظ الهدف'); toast('تم حفظ هدفك: '+n+' أيام في الأسبوع'); sExtrasOpen('week'); }catch(e){ toast(errMsg(e),true); } }
+async function sMist(body,back){
+  const m=await api(sb.rpc('mistake_summary')); if(!m) throw new Error('حسابك مش مفعّل');
+  let h=`<div class="card">${back}<div class="sec-title"><span class="tic">${ic('book',17)}</span><h3>دفتر أخطائي</h3></div>
+   <p class="mut" style="margin-bottom:12px">أي سؤال تغلط فيه في بنك التدريب أو تحدي اليوم بيتحفظ هنا، وبيرجعلك بعد يوم، وبعدين 3 أيام، وبعدين 7 أيام، لحد ما تجاوبه صح 3 مرات ورا بعض في مواعيده.</p>
+   <div class="row mb" style="gap:10px;flex-wrap:wrap"><span class="badge b">أخطاء مفتوحة ${m.open}</span><span class="badge g">خلصتها ${m.done}</span><span class="badge ${m.due?'r':'b'}">مستنية مراجعة دلوقتي ${m.due}</span></div>`;
+  if(m.due) h+=`<button class="btn" onclick="sMistStart()">راجع أخطائي (${m.due})</button>`;
+  else if(m.open) h+=`<div class="pendbar" style="background:#f0fdf4;border-color:#86efac;color:#166534">مفيش مراجعة مطلوبة دلوقتي. الجاية بتاريخ ${esc(String(m.next||''))}.</div>`;
+  else h+=`<div class="empty">مفيش أخطاء محفوظة. كمّل تدريب وهتظهر هنا لو غلطت.</div>`;
+  body.innerHTML=h+`</div><div id="qb-run"></div><div id="qb-list" style="display:none"></div>`;
+}
+async function sMistStart(){
+  try{
+    const qs=(await api(sb.rpc('mistake_due')))||[]; if(!qs.length) return toast('مفيش مراجعة دلوقتي',true);
+    qbS={qs,i:0,ok:0,answered:false,back:true}; const c=document.querySelector('#sbody .card'); if(c) c.style.display='none'; sQbShow();
+  }catch(e){ toast(errMsg(e),true); }
 }
 
 /* ---- تحدي اليوم ---- */
