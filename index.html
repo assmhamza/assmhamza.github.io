@@ -1159,19 +1159,29 @@ function toolNum(){
 /* ---- student: exams ---- */
 function arN(n,one,two,few,many){n=Number(n)||0;return n===1?one:n===2?two:(n>=3&&n<=10)?few:many;}
 async function sExams(body){
-  const [exams,attempts]=await Promise.all([
+  const [exams,attempts,sts]=await Promise.all([
     api(sb.from('exams').select('*').order('created_at',{ascending:false})),
     api(sb.from('exam_attempts').select('*')),
+    api(sb.rpc('my_exam_starts')).catch(()=>[]),
   ]);
+  exStartedSet=new Set(sts||[]);
   const mine={};(attempts||[]).forEach(a=>mine[a.exam_id]=a);
   body.innerHTML=`<div class="card"><div class="sec-title"><span class="tic">${ic('book',17)}</span><h3>الاختبارات الإلكترونية</h3></div>
   ${(exams&&exams.length)?exams.map(e=>{const a=mine[e.id];const pc=a&&Number(a.total)>0?Math.round(a.score/a.total*100):null;
     return `<div class="frow"><div class="avatar">${ic('book',18)}</div><div class="grow"><b>${esc(e.title)}</b>
-    <div class="hint">${esc(e.description||'')}${e.duration_minutes?' · '+e.duration_minutes+' '+arN(e.duration_minutes,'دقيقة','دقيقتين','دقائق','دقيقة'):''}</div></div>
-    ${a?`<span class="badge ${pc>=85?'g':pc>=50?'y':'r'}">${a.score}/${a.total} · ${pc}%</span>`:`<button class="btn sm" onclick="sExamTake('${e.id}')">${ic('book',14)} ابدأ الاختبار</button>`}
+    <div class="hint">${esc(e.description||'')}${e.duration_minutes?' · '+e.duration_minutes+' '+arN(e.duration_minutes,'دقيقة','دقيقتين','دقائق','دقيقة'):''}${e.due_at&&!a?' · '+(new Date(e.due_at)>new Date()?'آخر موعد للبدء: ':'انتهى الموعد: ')+esc(exDue(e.due_at)):''}</div></div>
+    ${a?`<span class="badge ${pc>=85?'g':pc>=50?'y':'r'}">${a.score}/${a.total} · ${pc}%</span>`:(e.due_at&&new Date(e.due_at)<new Date()&&!exStartedLocal(e.id)?`<span class="badge r">انتهى الموعد</span>`:`<button class="btn sm" onclick="sExamTake('${e.id}')">${ic('book',14)} ابدأ الاختبار</button>`)}
   </div>`}).join(''):'<div class="empty"><span class="eic">'+ic('book',24)+'</span>مفيش اختبارات متاحة دلوقتي</div>'}
   </div>`;
 }
+function shufIdx(n){ const a=[...Array(n).keys()]; for(let i=n-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+let exStartedSet=new Set();
+function exStartedLocal(id){ return exStartedSet.has(id); }
+function exDue(d){ try{ return new Date(d).toLocaleString('ar-EG',{weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}); }catch(e){ return String(d); } }
+function exLocalVal(d){ if(!d) return ''; const t=new Date(d); const z=n=>String(n).padStart(2,'0'); return t.getFullYear()+'-'+z(t.getMonth()+1)+'-'+z(t.getDate())+'T'+z(t.getHours())+':'+z(t.getMinutes()); }
+function exSchedFields(e){ const gs=(S.groups||[]); return `<div class="field"><label>لمن الاختبار؟</label><select id="ex-grp"><option value="">كل الطلاب</option>${gs.map(g=>`<option value="${esc(g)}" ${e&&e.group_name===g?'selected':''}>شعبة ${esc(g)}</option>`).join('')}</select></div>
+    <div class="field"><label>آخر موعد للبدء (اختياري). الطالب يحل في أي وقت قبله، والتقدير على الدقة مش السرعة</label><input id="ex-due" type="datetime-local" value="${exLocalVal(e&&e.due_at)}" style="max-width:230px"></div>`; }
+function exSchedRead(){ const g=(document.getElementById('ex-grp')||{}).value||null; const d=(document.getElementById('ex-due')||{}).value; return {group_name:g||null,due_at:d?new Date(d).toISOString():null}; }
 let examState=null;
 async function sExamTake(id){
   try{
@@ -1180,7 +1190,7 @@ async function sExamTake(id){
       api(sb.rpc('get_exam_questions',{p_exam_id:id})),
     ]);
     const exam=ex&&ex[0]; if(!exam) return toast('الاختبار غير موجود',true);
-    if(!qs||!qs.length) return toast('مفيش أسئلة في الاختبار ده لسه',true);
+    if(!qs||!qs.length) return toast(exam.due_at&&new Date(exam.due_at)<new Date()?'الموعد النهائي للاختبار ده انتهى':'مفيش أسئلة في الاختبار ده لسه',true);
     examState={exam,qs,answers:{},codes:{},ord:{},endAt:Date.now()+(exam.duration_minutes||10)*60000,timer:null};
     exPrep(examState);
     const body=document.getElementById('sbody');
@@ -1324,7 +1334,7 @@ async function doTeacherLogin(){
 }
 
 /* ================= teacher shell ================= */
-const TTABS=[['home','الرئيسية','home'],['students','الطلاب','users'],['att','الحضور','att'],['grades','الدرجات','chart'],['exams','الاختبارات','book'],['hw','الواجبات','clip'],['rank','الترتيب والشارات','medal'],['rep','تقرير أولياء الأمور','mega'],['an','التحليلات','chart'],['lessons','الدروس','book'],['live','حصص أونلاين','play'],['quiz','مسابقة مباشرة','star'],['oc','مسابقة مفتوحة','medal'],['qbank','بنك الأسئلة','book'],['proj','مشاريع الطلاب','palette'],['qa','الأسئلة','chat'],['files','الملفات','folder'],['ann','الإعلانات','mega'],['settings','الإعدادات','gear']];
+const TTABS=[['home','الرئيسية','home'],['students','الطلاب','users'],['att','الحضور','att'],['grades','الدرجات','chart'],['exams','الاختبارات','book'],['hw','الواجبات','clip'],['rank','الترتيب والشارات','medal'],['rep','تقرير أولياء الأمور','mega'],['an','التحليلات','chart'],['lessons','الدروس','book'],['live','حصص أونلاين','play'],['quiz','مسابقة مباشرة','star'],['oc','مسابقة مفتوحة','medal'],['qbank','بنك الأسئلة','book'],['proj','مشاريع الطلاب','palette'],['qa','الأسئلة','chat'],['files','الملفات','folder'],['ann','الإعلانات','mega'],['settings','الإعدادات','gear'],['extras','إضافات','star']];
 function viewTeacher(tab){
   S.tab=tab;
   root.innerHTML=`
@@ -1336,7 +1346,7 @@ function viewTeacher(tab){
     ${footHTML()}</div>
   </div></div>`;
   const body=document.getElementById('tbody');
-  const fn={home:tHome,students:tStudents,att:tAtt,grades:tGrades,exams:tExams,hw:tHw,rank:tRank,rep:tRep,an:tAnalytics,lessons:tLessons,live:tLive,quiz:tQuiz,oc:tOc,qbank:tQbank,proj:tProj,qa:tQuestions,files:tFiles,ann:tAnn,settings:tSettings}[tab];
+  const fn={extras:tExtras,home:tHome,students:tStudents,att:tAtt,grades:tGrades,exams:tExams,hw:tHw,rank:tRank,rep:tRep,an:tAnalytics,lessons:tLessons,live:tLive,quiz:tQuiz,oc:tOc,qbank:tQbank,proj:tProj,qa:tQuestions,files:tFiles,ann:tAnn,settings:tSettings}[tab];
   Promise.resolve(fn(body)).catch(e=>{body.innerHTML='<div class="card center"><p>'+esc(errMsg(e))+'</p></div>';});
 }
 
@@ -1645,6 +1655,7 @@ async function tExams(body){
     <div class="field"><input id="ex-title" placeholder="اسم الاختبار (مثال: اختبار الوحدة الأولى)"></div>
     <div class="field"><input id="ex-desc" placeholder="وصف قصير (اختياري)"></div>
     <div class="field"><label>مدة الاختبار بالدقائق</label><input id="ex-dur" type="number" min="1" value="10" style="max-width:110px"></div>
+    ${exSchedFields(null)}
     <label class="row" style="gap:8px;margin-bottom:12px"><input type="checkbox" id="ex-shuf" style="width:auto"> اخلط ترتيب الاختيارات لكل طالب (ترتيب الأسئلة بيتخلط دايمًا)</label>
     <button class="btn" onclick="tExamCreate()">${ic('plus',18)} إنشاء الاختبار</button>
     <p class="hint mt">بعد الإنشاء هتضيف الأسئلة، ولما تخلص انشره عشان يظهر للطلاب.</p>
@@ -1652,7 +1663,7 @@ async function tExams(body){
   <div class="card"><div class="sec-title"><span class="tic">${ic('book',17)}</span><h3>الاختبارات (${(exams||[]).length})</h3></div>
   ${(exams&&exams.length)?exams.map(e=>{const s=stats[e.id]||{n:0,sum:0};
     return `<div class="frow"><div class="avatar">${ic('book',18)}</div><div class="grow"><b>${esc(e.title)}</b>
-    <div class="hint">${e.duration_minutes||10} ${arN(e.duration_minutes||10,'دقيقة','دقيقتين','دقائق','دقيقة')} · ${s.n} ${arN(s.n,'محاولة','محاولتين','محاولات','محاولة')}${s.n?' · متوسط '+Math.round(s.sum/s.n)+'%':''}</div></div>
+    <div class="hint">${e.duration_minutes||10} ${arN(e.duration_minutes||10,'دقيقة','دقيقتين','دقائق','دقيقة')} · ${s.n} ${arN(s.n,'محاولة','محاولتين','محاولات','محاولة')}${s.n?' · متوسط '+Math.round(s.sum/s.n)+'%':''}${e.group_name?' · شعبة '+esc(e.group_name):''}${e.due_at?' · لحد '+esc(exDue(e.due_at)):''}</div></div>
     <span class="badge ${e.published?'g':'y'}">${e.published?'منشور':'مسودة'}</span>
     <button class="btn sm sec" onclick="tExamToggle('${e.id}',${e.published?'false':'true'})">${e.published?'إيقاف':'نشر'}</button>
     <button class="btn sm out" onclick="tExamEdit('${e.id}')">${ic('edit',14)} الأسئلة والنتائج</button>
@@ -1663,7 +1674,7 @@ async function tExams(body){
 async function tExamCreate(){
   const title=v('ex-title').trim(); if(!title) return toast('اكتب اسم الاختبار',true);
   try{
-    const r=await api(sb.from('exams').insert({title,description:v('ex-desc').trim(),duration_minutes:Number(v('ex-dur'))||10,shuffle_options:!!(document.getElementById('ex-shuf')&&document.getElementById('ex-shuf').checked)}).select());
+    const r=await api(sb.from('exams').insert({title,description:v('ex-desc').trim(),duration_minutes:Number(v('ex-dur'))||10,shuffle_options:!!(document.getElementById('ex-shuf')&&document.getElementById('ex-shuf').checked),...exSchedRead()}).select());
     toast('اتعمل الاختبار، ضيف الأسئلة دلوقتي');
     tExamEdit(r[0].id);
   }catch(e){toast(errMsg(e),true);}
@@ -1692,6 +1703,7 @@ async function tExamEdit(id){
   <div class="row mt mb"><button class="btn sm sec" onclick="viewTeacher('exams')">${ic('back',15)} رجوع</button></div>
   <div class="card"><div class="sec-title"><span class="tic">${ic('book',17)}</span><h3>${esc(exam.title)}</h3>
     <span class="badge ${exam.published?'g':'y'}">${exam.published?'منشور':'مسودة'}</span></div>
+    <div style="margin-top:8px">${exSchedFields(exam)}<button class="btn sm sec" onclick="tExamSched('${id}')">حفظ الشعبة والموعد</button></div>
     <label class="row" style="gap:8px;margin:8px 0"><input type="checkbox" ${exam.shuffle_options?'checked':''} onchange="tExamShuf('${id}',this.checked)" style="width:auto"> اخلط ترتيب الاختيارات لكل طالب</label>
     <div class="hint">${esc(exam.description||'')} · ${exam.duration_minutes||10} ${arN(exam.duration_minutes||10,'دقيقة','دقيقتين','دقائق','دقيقة')} · ${(qs||[]).length} ${arN((qs||[]).length,'سؤال','سؤالين','أسئلة','سؤال')}</div>
   </div>
@@ -1751,6 +1763,7 @@ async function tExamEdit(id){
     </table></div>`:'<div class="empty">محدش دخل الاختبار لسه</div>'}
   </div>`;
 }
+async function tExamSched(id){ try{ await api(sb.from('exams').update(exSchedRead()).eq('id',id)); toast('اتحفظت الشعبة والموعد'); tExamEdit(id); }catch(e){ toast(errMsg(e),true); } }
 async function tExamShuf(id,on){ try{ await api(sb.from('exams').update({shuffle_options:on}).eq('id',id)); toast(on?'هيتخلط ترتيب الاختيارات':'ترتيب الاختيارات ثابت'); }catch(e){ toast(errMsg(e),true); } }
 function tQTypeUI(){
   const t=(document.getElementById('q-type')||{}).value||'mcq';
@@ -2969,7 +2982,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f28';
+const BUILD='f31';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
@@ -3387,7 +3400,7 @@ function sQbShow(){
   if(qbS.i>=qbS.qs.length){ el.innerHTML=`<div class="card center"><h3>خلصت التدريب</h3><p>إجاباتك الصح: <b>${qbS.ok}/${qbS.qs.length}</b></p><button class="btn" onclick="${qbS.back?'sExtrasOpen(\'mist\')':'viewStudent(\'qb\')'}">${qbS.back?'رجوع لدفتر الأخطاء':'رجوع للبنك'}</button></div>`; return; }
   const q=qbS.qs[qbS.i]; qbS.answered=false;
   el.innerHTML=`<div class="card"><div class="hint">سؤال ${qbS.i+1} من ${qbS.qs.length}</div><h3 style="margin:8px 0 12px">${esc(q.question)}</h3>
-    ${q.options.map((o,i)=>`<button class="btn sec" id="qbo-${i}" style="width:100%;margin-bottom:8px;text-align:right" onclick="sQbPick(${q.id},${i})">${'أبجدهو'[i]||i+1}. ${esc(o)}</button>`).join('')}<div id="qb-fb"></div></div>`;
+    ${shufIdx(q.options.length).map((i,k)=>`<button class="btn sec" id="qbo-${i}" style="width:100%;margin-bottom:8px;text-align:right" onclick="sQbPick(${q.id},${i})">${'أبجدهو'[k]||k+1}. ${esc(q.options[i])}</button>`).join('')}<div id="qb-fb"></div></div>`;
 }
 async function sQbPick(id,i){
   if(qbS.answered) return; qbS.answered=true;
@@ -3451,6 +3464,55 @@ async function sMistStart(){
   }catch(e){ toast(errMsg(e),true); }
 }
 
+
+/* ===================== المدرس: إضافات ===================== */
+let tExSub=null;
+function tExtrasOpen(k){ tExSub=k; const b=document.getElementById('tbody'); if(b) tExtras(b); }
+async function tExtras(body){
+  if(!tExSub){
+    body.innerHTML=`<div class="card"><div class="sec-title"><span class="tic">${ic('star',17)}</span><h3>إضافات</h3></div><p class="mut" style="margin-bottom:12px">أدوات إضافية بتساعدك في المتابعة.</p>
+      <button class="btn sec" style="width:100%;text-align:right" onclick="tExtrasOpen('sim')">${ic('code',15)} تشابه أكواد الواجبات</button></div>`;
+    return;
+  }
+  const back=`<button class="btn sm sec mb" onclick="tExtrasOpen(null)">رجوع لـ إضافات</button>`;
+  if(tExSub==='sim') return tSim(body,back);
+}
+function simTok(code){
+  let c=String(code||'').replace(/#.*$/gm,'').replace(/("""|\'\'\')[\s\S]*?\1/g,' ');
+  const t=c.match(/[A-Za-z_\u0600-\u06FF][\w\u0600-\u06FF]*|\d+(?:\.\d+)?|"[^"\n]*"|'[^'\n]*'|==|!=|<=|>=|\*\*|\/\/|[^\s\w]/g)||[];
+  const KW=new Set(['print','input','int','float','str','len','range','for','while','if','elif','else','def','return','in','and','or','not','import','from','True','False','None','list','dict','set','sum','min','max','abs','round','break','continue','class','pass','append','lower','upper','split','join']);
+  return t.map(x=>/^[A-Za-z_\u0600-\u06FF]/.test(x)?(KW.has(x)?x:'ID'):/^\d/.test(x)?'N':/^["']/.test(x)?'S':x);
+}
+function simSet(t){ const s=new Set(); for(let i=0;i+3<=t.length;i++) s.add(t.slice(i,i+3).join(' ')); return s; }
+function simScore(a,b){ if(!a.size||!b.size) return 0; let n=0; a.forEach(x=>{ if(b.has(x)) n++; }); return Math.round(n/(a.size+b.size-n)*100); }
+async function tSim(body,back){
+  const [hws,students]=await Promise.all([ api(sb.from('hw').select('id,title,group_name,due_at').order('due_at',{ascending:false})), api(sb.from('students').select('id,name')) ]);
+  window._simNames={}; (students||[]).forEach(x=>window._simNames[x.id]=x.name);
+  body.innerHTML=`<div class="card">${back}<div class="sec-title"><span class="tic">${ic('code',17)}</span><h3>تشابه أكواد الواجبات</h3></div>
+   <p class="mut" style="margin-bottom:12px">بيقارن أكواد الطلاب في واجب واحد ويطلعلك الأزواج المتشابهة. ده مجرد مؤشر للمراجعة وليس دليل نقل. ممكن طالبين يكتبوا حل بسيط متشابه من غير ما ينقلوا. بنتجاهل أسماء المتغيرات والتعليقات والمسافات.</p>
+   <div class="field"><label>الواجب</label><select id="sim-hw" onchange="tSimRun()"><option value="">اختار واجب</option>${(hws||[]).map(h=>`<option value="${h.id}">${esc(h.title)}${h.group_name?' · '+esc(h.group_name):''}</option>`).join('')}</select></div>
+   <div id="sim-out"></div></div>`;
+}
+async function tSimRun(){
+  const id=document.getElementById('sim-hw').value, out=document.getElementById('sim-out'); if(!id){ out.innerHTML=''; return; }
+  out.innerHTML='<div class="center" style="padding:16px"><div class="spin" style="border-color:var(--pri);border-top-color:transparent"></div></div>';
+  try{
+    const subs=((await api(sb.from('hw_submissions').select('id,student_id,content').eq('hw_id',id)))||[]).filter(x=>x.content&&String(x.content).trim().length>=15);
+    if(subs.length<2){ out.innerHTML='<div class="empty">محتاج تسليمين كود على الأقل للمقارنة.</div>'; return; }
+    const sets=subs.map(x=>simSet(simTok(x.content)));
+    const pairs=[]; for(let i=0;i<subs.length;i++) for(let j=i+1;j<subs.length;j++){ const sc=simScore(sets[i],sets[j]); if(sc>=60) pairs.push({a:subs[i],b:subs[j],sc}); }
+    pairs.sort((x,y)=>y.sc-x.sc); window._simPairs=pairs;
+    if(!pairs.length){ out.innerHTML=`<div class="pendbar" style="background:#f0fdf4;border-color:#86efac;color:#166534">قارنت ${subs.length} تسليم. مفيش أزواج متشابهة (60% أو أكتر).</div>`; return; }
+    out.innerHTML=`<div class="hint mb">قارنت ${subs.length} تسليم. الأزواج اللي التشابه فيها 60% أو أكتر:</div>`+pairs.slice(0,15).map((p,k)=>`<div class="frow" style="flex-wrap:wrap"><div class="grow"><b>${esc(window._simNames[p.a.student_id]||'؟')} و ${esc(window._simNames[p.b.student_id]||'؟')}</b></div><span class="badge ${p.sc>=85?'r':'y'}">${p.sc}% تشابه</span><button class="btn sm out" onclick="tSimShow(${k})">قارن الكودين</button></div><div id="simp-${k}"></div>`).join('');
+  }catch(e){ out.innerHTML='<div class="card center"><p>'+esc(errMsg(e))+'</p></div>'; }
+}
+function tSimShow(k){
+  const el=document.getElementById('simp-'+k), p=window._simPairs[k]; if(!el||!p) return;
+  if(el.innerHTML){ el.innerHTML=''; return; }
+  const box=(x)=>`<div style="flex:1;min-width:250px"><div class="hint">${esc(window._simNames[x.student_id]||'؟')}</div><pre style="direction:ltr;text-align:left;white-space:pre-wrap;background:#0f172a;color:#e2e8f0;padding:10px;border-radius:10px;font-size:12px;overflow-x:auto;max-height:260px">${esc(x.content)}</pre></div>`;
+  el.innerHTML=`<div class="row mb" style="gap:10px;flex-wrap:wrap;align-items:flex-start">${box(p.a)}${box(p.b)}</div>`;
+}
+
 /* ---- تحدي اليوم ---- */
 async function sDaily(body){
   const d=await api(sb.rpc('daily_get')); if(!d) throw new Error('حسابك مش مفعّل');
@@ -3458,7 +3520,7 @@ async function sDaily(body){
   const stats=`<div class="row mb" style="gap:10px;flex-wrap:wrap"><span class="badge g">${ic('spark',13)} ${st.streak} ${st.streak===1?'يوم':'أيام'} ورا بعض</span><span class="badge b">أحسن سلسلة ${st.best}</span><span class="badge y">صح ${st.correct_days} من ${st.days}</span></div>`;
   if(!d.has){ body.innerHTML=`<div class="card"><div class="sec-title"><span class="tic">${ic('spark',17)}</span><h3>تحدي اليوم</h3></div>${stats}<div class="empty">مفيش سؤال اختيار من متعدد النهارده. المدرس لسه ما ضافش أسئلة.</div></div><div id="dc-box"></div>`; sDailyCode(); return; }
   let h=`<div class="card"><div class="sec-title"><span class="tic">${ic('spark',17)}</span><h3>تحدي اليوم</h3></div>${stats}<p class="mut">جاوب كل يوم عشان سلسلتك متتقطعش. السلسلة بتتحسب بالأيام اللي جاوبت فيها (صح أو غلط) بتوقيت القاهرة.</p><h3 style="margin:8px 0 12px">${esc(d.question)}</h3>`;
-  if(!d.answered) h+=d.options.map((o,i)=>`<button class="btn sec" style="width:100%;margin-bottom:8px;text-align:right" onclick="sDailyPick(${i})">${'أبجدهو'[i]||i+1}. ${esc(o)}</button>`).join('');
+  if(!d.answered) h+=shufIdx(d.options.length).map((i,k)=>`<button class="btn sec" style="width:100%;margin-bottom:8px;text-align:right" onclick="sDailyPick(${i})">${'أبجدهو'[k]||k+1}. ${esc(d.options[i])}</button>`).join('');
   else{
     h+=d.options.map((o,i)=>{const ok=i===d.correct_index, mine=i===d.choice; return `<div style="padding:11px 14px;margin-bottom:8px;border-radius:12px;border:2px solid ${ok?'#16a34a':mine?'#dc2626':'var(--line)'};background:${ok?'#dcfce7':mine?'#fee2e2':'#fff'}">${'أبجدهو'[i]||i+1}. ${esc(o)}${ok?' ✔':''}</div>`;}).join('');
     h+=`<div class="pendbar" style="background:${d.correct?'#f0fdf4':'#fef2f2'};border-color:${d.correct?'#86efac':'#fecaca'};color:${d.correct?'#166534':'#991b1b'}">${d.correct?'إجابة صح!':'إجابة غلط'}${d.explanation?' · '+esc(d.explanation):''}<br>تعالى بكرة لتحدي جديد.</div>`;
@@ -3881,7 +3943,7 @@ function ocDraw(){
     <div class="row mb" style="justify-content:space-between;flex-wrap:wrap;gap:6px"><span class="hint">سؤال ${p.i+1} من ${n} · جاوبت على ${done}</span>${p.end?'<span class="badge b" id="oc-cd"></span>':''}</div>
     <div class="bar mb" style="height:8px;border-radius:99px;background:var(--line);overflow:hidden"><div style="height:100%;width:${Math.round((p.i+1)*100/n)}%;background:var(--pri)"></div></div>
     <h3 style="margin:8px 0 14px">${esc(q.question)}</h3>
-    ${q.options.map((o,i)=>`<button type="button" class="opt ${p.ans[p.i]===i?'sel':''}" style="width:100%;text-align:right" onclick="ocPick(${i})">${'أبجدهو'[i]||i+1}. ${esc(o)}</button>`).join('')}
+    ${(p.perm=p.perm||{},p.perm[p.i]=p.perm[p.i]||shufIdx(q.options.length),p.perm[p.i]).map((i,k)=>`<button type="button" class="opt ${p.ans[p.i]===i?'sel':''}" style="width:100%;text-align:right" onclick="ocPick(${i})">${'أبجدهو'[k]||k+1}. ${esc(q.options[i])}</button>`).join('')}
     <div class="row mt" style="gap:8px;flex-wrap:wrap"><button class="btn sm sec" ${p.i===0?'disabled':''} onclick="ocGo(-1)">السابق</button>
       ${last?`<button class="btn sm" id="oc-fin" onclick="ocFinish(false)">${ic('check',16)} إنهاء وتسليم</button>`:`<button class="btn sm" onclick="ocGo(1)">التالي</button>`}</div>
     <div class="row mt" style="gap:6px;flex-wrap:wrap">${p.qs.map((x,i)=>`<button type="button" class="badge ${i===p.i?'b':p.ans[i]!=null?'g':'y'}" style="border:0;cursor:pointer;min-width:30px" onclick="ocJump(${i})">${i+1}</button>`).join('')}</div>
