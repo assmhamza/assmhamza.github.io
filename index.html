@@ -473,7 +473,7 @@ html[data-theme] .hero .brandlogo{animation:nnpulse 4.5s ease-in-out infinite}
   <svg class="afc bl" viewBox="0 0 64 64" fill="none" stroke="currentColor"><path d="M62 3C38 3 30 7 23 14 15 22 11 32 11 62" stroke-width="2"/><path d="M62 11C44 11 37 14 31 21 24 28 21 37 21 62" stroke-width="1"/><circle cx="17" cy="17" r="2.6" fill="currentColor" stroke="none"/><path d="M30 8l2.4 4.2 4.2 2.4-4.2 2.4L30 21.2l-2.4-4.2-4.2-2.4 4.2-2.4z" fill="currentColor" stroke="none"/></svg>
 </div>
 <div class="voverlay" id="viewer" style="display:none">
-  <div class="vbar"><span class="vt" id="viewer-title"></span><a id="viewer-ext" href="#" target="_blank" rel="noopener">فتح في تبويب جديد</a><button onclick="closeViewer()">إغلاق</button></div>
+  <div class="vbar"><span class="vt" id="viewer-title"></span><span id="viewer-pg" style="color:#fff;font-size:13px;opacity:.85;white-space:nowrap"></span><a id="viewer-ext" href="#" target="_blank" rel="noopener">فتح في تبويب جديد</a><button onclick="closeViewer()">إغلاق</button></div>
   <div class="vframe" id="viewer-pdf" style="display:none;overflow:auto;background:#525659;padding:8px;text-align:center"></div>
   <div class="vframe" id="viewer-ifr"><iframe id="viewer-frame" allowfullscreen allow="accelerometer; autoplay; encrypted-media; picture-in-picture"></iframe></div>
 </div>
@@ -760,14 +760,14 @@ function viewLanding(){
     </button>
     <button class="rolecard" onclick="viewTeacherLogin()">
       <span class="ric te">${ic('users',28)}</span>
-      <span><h3>أنا المدرس</h3><p>لوحة تحكم متكاملة: الطلاب والحضور والدرجات والملفات والإعلانات والتقارير.</p></span>
+      <span><h3>أنا المدرس</h3><p>لوحة تحكم متكاملة: الطلاب والحضور والدرجات ودروس المنهج والإعلانات والتقارير.</p></span>
       <span class="go">${ic('back',22)}</span>
     </button>
     <div class="feats mt">
       <div class="feat"><span class="fic" style="background:#ccfbf1;color:#0f766e">${ic('user',20)}</span><span><b>تسجيل ذاتي</b><span>كل طالب يسجل بنفسه</span></span></div>
       <div class="feat"><span class="fic" style="background:#dcfce7;color:#15803d">${ic('att',20)}</span><span><b>متابعة حضور</b><span>يوم بيوم وبالنسبة</span></span></div>
       <div class="feat"><span class="fic" style="background:#e0e7ff;color:#4338ca">${ic('chart',20)}</span><span><b>درجات وترتيب</b><span>نتائج أول بأول</span></span></div>
-      <div class="feat"><span class="fic" style="background:#fef3c7;color:#b45309">${ic('folder',20)}</span><span><b>ملفات وإعلانات</b><span>كل جديد يوصل ليك</span></span></div>
+      <div class="feat"><span class="fic" style="background:#fef3c7;color:#b45309">${ic('folder',20)}</span><span><b>دروس المنهج وإعلانات</b><span>كل جديد يوصل ليك</span></span></div>
     </div>
     <div class="smartstrip"><span class="sic2">${ic('robot',24)}</span><span><b>أدوات ذكية لكل طالب</b><span>منسق أكواد، مولد تدرجات لونية، إحصائيات وتحويل نصوص، ومحول أنظمة رقمية — مجانًا داخل المنصة</span></span></div>
     ${footHTML()}
@@ -858,7 +858,7 @@ function viewStudentPending(){
     <div class="card pendbox">
       <div class="pic">${ic('hourglass',38)}</div>
       <h3 style="margin-bottom:6px">حسابك في انتظار التفعيل</h3>
-      <p class="mut">بياناتك اتسجلت يا ${esc(p.name.split(' ')[0])}. المدرس هيفعّل حسابك، وأول ما يتفعل هتقدر تدخل على الاختبارات والملفات والإعلانات ودرجاتك.</p>
+      <p class="mut">بياناتك اتسجلت يا ${esc(p.name.split(' ')[0])}. المدرس هيفعّل حسابك، وأول ما يتفعل هتقدر تدخل على الاختبارات ودروس المنهج والإعلانات ودرجاتك.</p>
       <div class="row mt" style="justify-content:center;flex-wrap:wrap">
         <button class="btn" id="btn-pend" onclick="checkActivation()">${ic('check',18)} تحديث الحالة</button>
         <button class="btn out" onclick="signOut()">${ic('out',18)} خروج</button>
@@ -882,7 +882,7 @@ async function viewStudent(tab){
   if(S.profile && S.profile.active===false) return viewStudentPending();
   S.tab=tab;
   const p=S.profile;
-  const tabs=[['home','الرئيسية','home'],['att','حضوري','att'],['grades','درجاتي','chart'],['exams','الاختبارات','book'],['hw','الواجبات','clip'],['py','محرر بايثون','code'],['rank','الترتيب والشارات','medal'],['lessons','مسار الدروس','book'],['live','حصص أونلاين','play'],['quiz','مسابقة مباشرة','star'],['oc','مسابقة مفتوحة','medal'],['qb','بنك التدريب','book'],['daily','تحدي اليوم','spark'],['proj','المشاريع','palette'],['cert','شهاداتي','medal'],['idc','بطاقتي','user'],['ask','اسأل المدرس','chat'],['files','الملفات','folder'],['ann','الإعلانات','mega'],['tools','أدوات ذكية','spark'],['extras','إضافات','star']];
+  const tabs=[['home','الرئيسية','home'],['att','حضوري','att'],['grades','درجاتي','chart'],['exams','الاختبارات','book'],['hw','الواجبات','clip'],['py','محرر بايثون','code'],['rank','الترتيب والشارات','medal'],['lessons','مسار الدروس','book'],['live','حصص أونلاين','play'],['quiz','مسابقة مباشرة','star'],['oc','مسابقة مفتوحة','medal'],['qb','بنك التدريب','book'],['daily','تحدي اليوم','spark'],['proj','المشاريع','palette'],['cert','شهاداتي','medal'],['idc','بطاقتي','user'],['ask','اسأل المدرس','chat'],['files','دروس المنهج','folder'],['ann','الإعلانات','mega'],['tools','أدوات ذكية','spark'],['extras','إضافات','star']];
   root.innerHTML=`
   ${heroHTML('أهلًا '+p.name.split(' ')[0]+' · '+(p.group_name?'شعبة '+p.group_name:S.brand.grade), true)}
   <div class="wrap shellwrap mt"><div class="shell">
@@ -1008,10 +1008,11 @@ async function signFiles(list){
 async function studentFiles(body){
   const files = await signFiles(await api(sb.from('files_meta').select('*').order('created_at',{ascending:false})));
   sfCache=files||[];
+  if(sfCache.some(f=>f.kind==='file'&&/\.pdf$/i.test(f.path||''))) setTimeout(()=>{ loadPdfJs().catch(()=>{}); },300);
   body.innerHTML=`
   <div class="card">
-    <div class="sec-title"><span class="tic">${ic('folder',17)}</span><h3>الملفات والفيديوهات</h3></div>
-    ${!sfCache.length?'<div class="empty"><span class="eic">'+ic('folder',24)+'</span>لسه مفيش ملفات منشورة</div>':sfCache.map(f=>{
+    <div class="sec-title"><span class="tic">${ic('folder',17)}</span><h3>دروس المنهج</h3></div>
+    ${!sfCache.length?'<div class="empty"><span class="eic">'+ic('folder',24)+'</span>لسه مفيش دروس منشورة</div>':sfCache.map(f=>{
       const yid=f.kind==='youtube'?ytId(f.url):null;
       const isPdf=f.kind==='file'&&/\.pdf$/i.test(f.path||'');
       return `
@@ -1042,33 +1043,78 @@ function loadPdfJs(){
     document.head.appendChild(s);
   });
 }
+let _pdfDoc=null,_pdfObs=null,_pdfTasks=[];
+function pdfCleanup(){
+  try{ if(_pdfObs) _pdfObs.disconnect(); }catch(e){} _pdfObs=null;
+  _pdfTasks.forEach(t=>{try{t.cancel();}catch(e){}}); _pdfTasks=[];
+  try{ if(_pdfDoc) _pdfDoc.destroy(); }catch(e){} _pdfDoc=null;
+  const g=document.getElementById('viewer-pg'); if(g) g.textContent='';
+}
 async function openPdf(url,title){
+  pdfCleanup();
   document.getElementById('viewer-title').textContent=title||'';
   document.getElementById('viewer-ext').href=url;
   document.getElementById('viewer-ifr').style.display='none';
   const box=document.getElementById('viewer-pdf');
-  box.style.display='block';
-  box.innerHTML='<div style="color:#fff;padding:40px"><span class="spin"></span><p style="margin-top:12px">جاري تحميل الملف...</p></div>';
+  box.style.display='block'; box.scrollTop=0;
+  box.innerHTML='<div style="color:#fff;padding:40px"><span class="spin"></span><p style="margin-top:12px">جاري فتح الملف...</p></div>';
   document.getElementById('viewer').style.display='flex';
   document.body.style.overflow='hidden';
+  const alive=()=>document.getElementById('viewer').style.display!=='none' && document.getElementById('viewer-pdf')===box && box.dataset.k===String(key);
+  const key=(window._pdfKey=(window._pdfKey||0)+1); box.dataset.k=String(key);
   try{
     await loadPdfJs();
-    const pdf=await window.pdfjsLib.getDocument(url).promise;
-    box.innerHTML='';
+    const task=window.pdfjsLib.getDocument({url,rangeChunkSize:131072,disableAutoFetch:true,disableStream:false,isEvalSupported:false});
+    const pdf=await task.promise;
+    if(!alive()){ try{pdf.destroy();}catch(e){} return; }
+    _pdfDoc=pdf;
+    const N=pdf.numPages, dpr=Math.min(window.devicePixelRatio||1,2);
     const w=Math.min(box.clientWidth-16,900);
-    for(let n=1;n<=pdf.numPages;n++){
-      if(document.getElementById('viewer').style.display==='none') return;
-      const page=await pdf.getPage(n);
-      const base=page.getViewport({scale:1});
-      const vp=page.getViewport({scale:w/base.width});
-      const dpr=Math.min(window.devicePixelRatio||1,2);
-      const c=document.createElement('canvas');
-      c.width=Math.floor(vp.width*dpr); c.height=Math.floor(vp.height*dpr);
-      c.style.cssText='width:'+Math.floor(vp.width)+'px;height:'+Math.floor(vp.height)+'px;background:#fff;display:block;margin:0 auto 10px;box-shadow:0 2px 8px rgba(0,0,0,.4)';
-      box.appendChild(c);
-      await page.render({canvasContext:c.getContext('2d'),viewport:vp,transform:dpr!==1?[dpr,0,0,dpr,0,0]:null}).promise;
+    const p1=await pdf.getPage(1); const b1=p1.getViewport({scale:1}); const ratio=b1.height/b1.width;
+    box.innerHTML='';
+    const slots=[];
+    for(let n=1;n<=N;n++){
+      const d=document.createElement('div');
+      d.dataset.n=String(n);
+      d.style.cssText='width:'+w+'px;height:'+Math.round(w*ratio)+'px;background:#fff;margin:0 auto 10px;box-shadow:0 2px 8px rgba(0,0,0,.4);position:relative;overflow:hidden';
+      d.innerHTML='<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:13px">صفحة '+n+'</div>';
+      box.appendChild(d); slots.push(d);
     }
+    const setPg=n=>{ const g=document.getElementById('viewer-pg'); if(g) g.textContent='صفحة '+n+' من '+N; };
+    setPg(1);
+    const done=new Set(); let busy=0; const queue=[];
+    const pump=()=>{
+      while(busy<2 && queue.length){
+        const n=queue.shift(); if(done.has(n)) continue; done.add(n); busy++;
+        (async()=>{
+          try{
+            if(!alive()) return;
+            const page=await pdf.getPage(n);
+            const base=page.getViewport({scale:1}); const vp=page.getViewport({scale:w/base.width});
+            const c=document.createElement('canvas');
+            c.width=Math.floor(vp.width*dpr); c.height=Math.floor(vp.height*dpr);
+            c.style.cssText='width:100%;height:100%;display:block';
+            const rt=page.render({canvasContext:c.getContext('2d'),viewport:vp,transform:dpr!==1?[dpr,0,0,dpr,0,0]:null});
+            _pdfTasks.push(rt);
+            await rt.promise;
+            if(!alive()) return;
+            const d=slots[n-1]; d.style.height=Math.floor(vp.height)+'px'; d.innerHTML=''; d.appendChild(c);
+          }catch(e){ done.delete(n); }
+          finally{ busy--; pump(); }
+        })();
+      }
+    };
+    const want=n=>{ if(n>=1&&n<=N&&!done.has(n)&&!queue.includes(n)) queue.push(n); };
+    _pdfObs=new IntersectionObserver(es=>{
+      let top=null;
+      es.forEach(e=>{ if(e.isIntersecting){ const n=+e.target.dataset.n; want(n); want(n+1); if(top===null||n<top) top=n; } });
+      if(top!==null) setPg(top);
+      pump();
+    },{root:box,rootMargin:'900px 0px 900px 0px',threshold:0});
+    slots.forEach(d=>_pdfObs.observe(d));
+    want(1); pump();
   }catch(e){
+    if(!alive()) return;
     box.innerHTML='<div style="color:#fff;padding:40px">مقدرناش نعرض الملف هنا، افتحه في تبويب جديد أو حمله.<br><br><a class="btn sm" style="background:#fff;color:#131c33" href="'+esc(url)+'" target="_blank" rel="noopener">فتح الملف</a></div>';
   }
 }
@@ -1082,6 +1128,7 @@ function openViewer(src,title,extUrl){
   document.body.style.overflow='hidden';
 }
 function closeViewer(){
+  pdfCleanup();
   document.getElementById('viewer-frame').src='about:blank';
   document.getElementById('viewer-pdf').innerHTML='';
   document.getElementById('viewer').style.display='none';
@@ -1378,7 +1425,7 @@ async function doTeacherLogin(){
 }
 
 /* ================= teacher shell ================= */
-const TTABS=[['home','الرئيسية','home'],['students','الطلاب','users'],['att','الحضور','att'],['grades','الدرجات','chart'],['exams','الاختبارات','book'],['hw','الواجبات','clip'],['rank','الترتيب والشارات','medal'],['rep','تقرير أولياء الأمور','mega'],['an','التحليلات','chart'],['lessons','الدروس','book'],['live','حصص أونلاين','play'],['quiz','مسابقة مباشرة','star'],['oc','مسابقة مفتوحة','medal'],['qbank','بنك الأسئلة','book'],['proj','مشاريع الطلاب','palette'],['qa','الأسئلة','chat'],['files','الملفات','folder'],['ann','الإعلانات','mega'],['settings','الإعدادات','gear'],['extras','إضافات','star']];
+const TTABS=[['home','الرئيسية','home'],['students','الطلاب','users'],['att','الحضور','att'],['grades','الدرجات','chart'],['exams','الاختبارات','book'],['hw','الواجبات','clip'],['rank','الترتيب والشارات','medal'],['rep','تقرير أولياء الأمور','mega'],['an','التحليلات','chart'],['lessons','الدروس','book'],['live','حصص أونلاين','play'],['quiz','مسابقة مباشرة','star'],['oc','مسابقة مفتوحة','medal'],['qbank','بنك الأسئلة','book'],['proj','مشاريع الطلاب','palette'],['qa','الأسئلة','chat'],['files','دروس المنهج','folder'],['ann','الإعلانات','mega'],['settings','الإعدادات','gear'],['extras','إضافات','star']];
 function viewTeacher(tab){
   S.tab=tab;
   root.innerHTML=`
@@ -2110,7 +2157,7 @@ function renderRank(){
 
 /* ---- teacher: files ---- */
 async function tFiles(body){
-  const files=await signFiles(await api(sb.from('files_meta').select('*').order('created_at',{ascending:false})));
+  const files=await signFiles(await api(sb.from('files_meta').select('*').order('created_at',{ascending:false}))); window._tFiles=files||[];
   body.innerHTML=`
   <div class="card">
     <div class="sec-title"><span class="tic">${ic('plus',17)}</span><h3>نشر ملف أو صورة أو فيديو</h3></div>
@@ -2141,11 +2188,13 @@ async function tFiles(body){
       ${f.kind==='image'?`<img class="thumb" loading="lazy" src="${esc(f.url)}" alt="">`:(f.kind==='youtube'?`<div class="fileic ytic">${ic('play',26)}</div>`:`<div class="fileic">${ic('file',26)}</div>`)}
       <div class="grow"><div style="font-weight:700">${esc(f.title)}</div>
         <div class="hint">${f.kind==='youtube'?'فيديو يوتيوب · ':''}${L.fmtDateAr(f.created_at)}${f.kind==='youtube'?'':' · '+L.fmtBytes(f.size_bytes)}</div></div>
-      <a class="btn sm out" href="${esc(f.url)}" target="_blank" rel="noopener">فتح</a>
+      ${f.kind==='file'&&/\.pdf$/i.test(f.path||'')?`<button class="btn sm out" onclick="tOpenPdf(${f.id})">عرض</button>`:''}
+      <a class="btn sm out" href="${esc(f.url)}" target="_blank" rel="noopener">${f.kind==='file'?'تحميل':'فتح'}</a>
       <button class="btn sm dan" onclick="tDelFile(${f.id},'${esc(f.path)}','${f.kind}')">${ic('trash',15)}</button>
     </div>`).join('')}
   </div>`;
 }
+function tOpenPdf(id){ const f=(window._tFiles||[]).find(x=>x.id===id); if(f) openPdf(f.url,f.title); }
 function tUpMode(m){
   document.getElementById('upf-file').style.display=m==='file'?'block':'none';
   document.getElementById('upf-yt').style.display=m==='yt'?'block':'none';
@@ -3091,7 +3140,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f40';
+const BUILD='f41';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
