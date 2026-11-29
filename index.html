@@ -2603,7 +2603,8 @@ async function sHwAuto(h,s,canEdit){
     <div class="row" style="flex-wrap:wrap"><button class="btn sm sec" id="hw-try" onclick="sHwAutoRun(false)">${ic('play',15)} جرّب الاختبارات</button>
       ${locked?'':`<button class="btn sm" id="hw-send" onclick="sHwAutoRun(true)">${ic('check',15)} سلّم وصحّح</button>`}
       <span class="badge b" id="hw-st">جاهز</span></div>
-    <div id="hw-res" class="mt"></div></div>`;
+    <div id="hint-box" class="mt"></div><div id="hw-res" class="mt"></div></div>`;
+  hintInit('hw',h.id);
   el.scrollIntoView({behavior:'smooth'});
 }
 async function sHwAutoRun(submit){
@@ -2612,6 +2613,7 @@ async function sHwAutoRun(submit){
   document.getElementById('hw-try').disabled=true; const sb2=document.getElementById('hw-send'); if(sb2) sb2.disabled=true;
   st.textContent='بيشغّل...'; st.className='badge y';
   try{
+    api(sb.rpc('code_try',{p_kind:'hw',p_ref:id})).then(()=>hintRefresh()).catch(()=>{});
     const res=await pyGrade(code,autoTests,(i,n)=>{st.textContent='اختبار '+(i+1)+' من '+n;});
     const passed=res.filter(r=>r.ok).length;
     document.getElementById('hw-res').innerHTML=`<div class="pendbar" style="background:${passed===res.length?'#f0fdf4':'#fffbeb'}">نجح ${passed} من ${res.length}</div>`+gradeTableHTML(res);
@@ -3089,7 +3091,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f39';
+const BUILD='f40';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
@@ -3529,12 +3531,14 @@ async function sExtras(body){
   if(!exSub){
     body.innerHTML=`<div class="card"><div class="sec-title"><span class="tic">${ic('star',17)}</span><h3>إضافات</h3></div><p class="mut">أدوات مساعدة تذاكر بيها أحسن.</p>
       <button class="btn sec" style="width:100%;margin-bottom:10px;text-align:right" onclick="sExtrasOpen('week')">${ic('spark',15)} هدفي الأسبوعي وسلسلة الأسابيع</button>
-      <button class="btn sec" style="width:100%;text-align:right" onclick="sExtrasOpen('mist')">${ic('book',15)} دفتر أخطائي</button></div>`;
+      <button class="btn sec" style="width:100%;margin-bottom:10px;text-align:right" onclick="sExtrasOpen('mist')">${ic('book',15)} دفتر أخطائي</button>
+      <button class="btn sec" style="width:100%;text-align:right" onclick="sExtrasOpen('skill')">${ic('chart',15)} خريطة مهاراتي</button></div>`;
     return;
   }
   const back=`<button class="btn sm sec mb" onclick="sExtrasOpen(null)">رجوع لـ إضافات</button>`;
   if(exSub==='week') return sWeekly(body,back);
   if(exSub==='mist') return sMist(body,back);
+  if(exSub==='skill') return sSkill(body,back);
 }
 async function sWeekly(body,back){
   const d=await api(sb.rpc('weekly_get')); if(!d) throw new Error('حسابك مش مفعّل');
@@ -3564,6 +3568,20 @@ async function sMist(body,back){
   else h+=`<div class="empty">مفيش أخطاء محفوظة. كمّل تدريب وهتظهر هنا لو غلطت.</div>`;
   body.innerHTML=h+`</div><div id="qb-run"></div><div id="qb-list" style="display:none"></div>`;
 }
+function skBar(pct,att){
+  const c=att===0?'#9ca3af':pct>=80?'#16a34a':pct>=50?'#d97706':'#dc2626';
+  return `<div style="height:12px;border-radius:8px;background:#e5e7eb;overflow:hidden"><div style="height:100%;width:${att?pct:0}%;background:${c}"></div></div>`;
+}
+async function sSkill(body,back){
+  const m=await api(sb.rpc('skill_map')); if(!m) throw new Error('حسابك مش مفعّل');
+  let h=`<div class="card">${back}<div class="sec-title"><span class="tic">${ic('chart',17)}</span><h3>خريطة مهاراتي</h3></div>
+   <p class="mut" style="margin-bottom:12px">النسبة بتتحسب من آخر إجابة ليك على كل سؤال في بنك التدريب. كل ما تجاوب صح تقوى. الأخضر يعني قوي، والأصفر متوسط، والأحمر محتاج مذاكرة.</p>`;
+  const rows=(m||[]).map(t=>({...t,pct:t.attempted?Math.round(100*t.good/t.attempted):0})).sort((a,b)=>(a.attempted===0)-(b.attempted===0)||a.pct-b.pct);
+  if(!rows.length||rows.every(t=>!t.attempted)) h+=`<div class="empty">لسه ماجاوبتش على أسئلة في بنك التدريب. ابدأ تدريب وهتظهر خريطتك هنا.</div>`;
+  h+=rows.map(t=>{ const lv=!t.attempted?'لسه':t.pct>=80?'قوي':t.pct>=50?'متوسط':'محتاج مذاكرة';
+    return `<div style="margin-bottom:14px"><div class="row" style="justify-content:space-between;gap:8px"><b>${esc(t.topic)}</b><span class="badge ${!t.attempted?'b':t.pct>=80?'g':t.pct>=50?'b':'r'}">${t.attempted?t.pct+'% · ':''}${lv}</span></div>${skBar(t.pct,t.attempted)}<div class="hint">جاوبت على ${t.attempted} من ${t.total} سؤال</div></div>`; }).join('');
+  body.innerHTML=h+'</div>';
+}
 async function sMistStart(){
   try{
     const qs=(await api(sb.rpc('mistake_due')))||[]; if(!qs.length) return toast('مفيش مراجعة دلوقتي',true);
@@ -3579,6 +3597,8 @@ async function tExtras(body){
   if(!tExSub){
     body.innerHTML=`<div class="card"><div class="sec-title"><span class="tic">${ic('star',17)}</span><h3>إضافات</h3></div><p class="mut" style="margin-bottom:12px">أدوات إضافية بتساعدك في المتابعة.</p>
       <button class="btn sec" style="width:100%;margin-bottom:10px;text-align:right" onclick="tExtrasOpen('attn')">${ic('alert',15)} محتاجين متابعة</button>
+      <button class="btn sec" style="width:100%;margin-bottom:10px;text-align:right" onclick="tExtrasOpen('hint')">${ic('spark',15)} تلميحات التمارين</button>
+      <button class="btn sec" style="width:100%;margin-bottom:10px;text-align:right" onclick="tExtrasOpen('skill')">${ic('chart',15)} خريطة المهارات</button>
       <button class="btn sec" style="width:100%;margin-bottom:10px;text-align:right" onclick="tExtrasOpen('cls')">${ic('users',15)} أدوات الحصة (اختيار عشوائي وفرق)</button>
       <button class="btn sec" style="width:100%;margin-bottom:10px;text-align:right" onclick="tExtrasOpen('sotw')">${ic('medal',15)} نجم الأسبوع</button>
       <button class="btn sec" style="width:100%;text-align:right" onclick="tExtrasOpen('sim')">${ic('code',15)} تشابه أكواد الواجبات</button></div>`;
@@ -3588,6 +3608,8 @@ async function tExtras(body){
   if(tExSub==='sim') return tSim(body,back);
   if(tExSub==='sotw') return tSotw(body,back);
   if(tExSub==='attn') return tAttn(body,back);
+  if(tExSub==='hint') return tHints(body,back);
+  if(tExSub==='skill') return tSkill(body,back);
   if(tExSub==='cls') return tCls(body,back);
 }
 function simTok(code){
@@ -3750,6 +3772,59 @@ async function clsScore(){
   el.innerHTML=res.map((r,k)=>`<div class="frow"><div class="grow"><b>${k===0&&r.sum>0?'🥇 ':''}فريق ${r.i+1}</b><div class="hint">${r.n} طلاب</div></div><span class="badge ${k===0&&r.sum>0?'g':'b'}">${r.sum} نقطة</span></div>`).join('')+'<p class="hint">مجموع نقط أعضاء كل فريق في المسابقة المباشرة. الفرق بتتسجل في الشاشة دي بس.</p>';
 }
 
+
+/* ===================== تلميحات التمارين ===================== */
+let hintCtx=null;
+async function hintInit(kind,ref){ hintCtx={kind,ref}; hintRefresh(); }
+async function hintRefresh(){
+  const box=document.getElementById('hint-box'); if(!box||!hintCtx) return;
+  let d=null; try{ d=await api(sb.rpc('code_hint_info',{p_kind:hintCtx.kind,p_ref:hintCtx.ref})); }catch(e){}
+  if(!d||(!d.total&&!d.has_solution)){ box.innerHTML=''; return; }
+  const cost=hintCtx.kind==='hw'?'كل تلميح بيخصم 5% من درجة الواجب، والحل بيخصم 15%':'كل تلميح بيخصم نقطتين من نقط نجم الأسبوع بتاعة التحدي، والحل بيخصم 6 نقط';
+  let h=`<div class="card" style="background:var(--bg2,#fffbeb);border:1.5px dashed #f59e0b"><b>محتاج مساعدة؟</b><div class="hint mb">${cost}. الحل بيتفتح بعد 3 محاولات تشغيل.</div>`;
+  h+=(d.hints||[]).map((t,i)=>`<div class="pendbar" style="margin-bottom:6px"><b>تلميح ${i+1}:</b> ${esc(t)}</div>`).join('');
+  const left=d.total-d.used;
+  if(left>0) h+=`<button class="btn sm sec" onclick="hintNext()">${ic('spark',14)} هات تلميح (${d.used}/${d.total})</button> `;
+  if(d.has_solution&&!d.sol_seen){ h+=d.tries>=3?`<button class="btn sm sec" onclick="hintSol()">اعرض الحل</button>`:`<span class="hint">الحل بيتفتح بعد 3 محاولات (جربت ${d.tries})</span>`; }
+  if(d.sol_seen&&d.solution) h+=`<div class="hint mt">الحل:</div><pre style="direction:ltr;text-align:left;white-space:pre-wrap;background:#0f172a;color:#e2e8f0;padding:10px;border-radius:10px;font-size:12px">${esc(d.solution)}</pre>`;
+  box.innerHTML=h+'</div>';
+}
+async function hintNext(){ try{ const r=await api(sb.rpc('code_hint_next',{p_kind:hintCtx.kind,p_ref:hintCtx.ref})); if(!r.ok) throw new Error('مفيش تلميحات تانية'); hintRefresh(); }catch(e){ toast(errMsg(e),true); } }
+async function hintSol(){ if(!confirm('متأكد؟ عرض الحل بيخصم من '+(hintCtx.kind==='hw'?'درجة الواجب':'نقط التحدي')+'.')) return; try{ const r=await api(sb.rpc('code_solution',{p_kind:hintCtx.kind,p_ref:hintCtx.ref})); if(!r.ok) throw new Error(r.error==='need_tries'?'جرّب الكود 3 مرات الأول':'مفيش حل متاح'); hintRefresh(); }catch(e){ toast(errMsg(e),true); } }
+async function tSkill(body,back){
+  const [m,qs]=await Promise.all([ api(sb.rpc('skill_map_class')), api(sb.from('qbank').select('id,question,topic').order('id')) ]);
+  const rows=(m||[]).map(t=>({...t,pct:t.att?Math.round(100*t.good/t.att):0})).sort((a,b)=>(a.att===0)-(b.att===0)||a.pct-b.pct);
+  let h=`<div class="card">${back}<div class="sec-title"><span class="tic">${ic('chart',17)}</span><h3>خريطة المهارات</h3></div>
+   <p class="mut" style="margin-bottom:12px">متوسط مستوى الفصل في كل موضوع، من آخر إجابة لكل طالب على كل سؤال في بنك التدريب. الأضعف في الأول.</p>`;
+  if(!rows.length||rows.every(t=>!t.att)) h+=`<div class="empty">لسه مفيش إجابات من الطلبة في بنك التدريب.</div>`;
+  h+=rows.map(t=>`<div style="margin-bottom:14px"><div class="row" style="justify-content:space-between;gap:8px"><b>${esc(t.topic)}</b><span class="badge ${!t.att?'b':t.pct>=80?'g':t.pct>=50?'b':'r'}">${t.att?t.pct+'%':'لسه'}</span></div>${skBar(t.pct,t.att)}<div class="hint">${t.students} طالب جاوبوا · ${t.total} سؤال في الموضوع</div></div>`).join('');
+  h+=`<hr style="border:0;border-top:1px solid #e5e7eb;margin:14px 0"><h4 style="margin:0 0 6px">موضوع كل سؤال (اختياري)</h4><p class="hint mb">اكتب اسم الموضوع (مثال: الحلقات). لو سبته فاضي بيتحسب باسم الدرس أو "أسئلة عامة".</p>`;
+  h+=(qs||[]).map(q=>`<div class="frow" style="gap:8px;align-items:center;flex-wrap:wrap"><div class="grow" style="min-width:140px">${esc(q.question)}</div><input id="sk-${q.id}" value="${esc(q.topic||'')}" maxlength="40" placeholder="الموضوع" style="width:130px"><button class="btn sm sec" onclick="tSkillSave(${q.id})">حفظ</button></div>`).join('')||'<div class="empty">مفيش أسئلة في البنك.</div>';
+  body.innerHTML=h+'</div>';
+}
+async function tSkillSave(id){
+  try{ const v=(document.getElementById('sk-'+id).value||'').trim().slice(0,40);
+    await api(sb.from('qbank').update({topic:v||null}).eq('id',id)); toast('تم حفظ الموضوع'); }catch(e){ toast(errMsg(e),true); }
+}
+async function tHints(body,back){
+  const [hws,dcs]=await Promise.all([ api(sb.from('hw').select('id,title,auto').eq('auto',true).order('id',{ascending:false})), api(sb.from('daily_code').select('id,title').order('id')) ]);
+  window._hintOpts=[...(hws||[]).map(x=>({k:'hw',id:x.id,t:'واجب: '+x.title})),...(dcs||[]).map(x=>({k:'daily',id:x.id,t:'تحدي يومي: '+x.title}))];
+  body.innerHTML=`<div class="card">${back}<div class="sec-title"><span class="tic">${ic('spark',17)}</span><h3>تلميحات التمارين</h3></div>
+   <p class="mut" style="margin-bottom:12px">تضيف لحد 3 تلميحات وحل لأي واجب كود تلقائي أو تحدي يومي. الطالب بياخد التلميح بخصم صغير، والحل بيتفتح بعد 3 محاولات تشغيل.</p>
+   <div class="field"><label>التمرين</label><select id="hn-sel" onchange="tHintsLoad()"><option value="">اختار تمرين</option>${window._hintOpts.map((o,i)=>`<option value="${i}">${esc(o.t)}</option>`).join('')}</select></div><div id="hn-form"></div></div>`;
+}
+async function tHintsLoad(){
+  const i=document.getElementById('hn-sel').value, f=document.getElementById('hn-form'); if(i===''){ f.innerHTML=''; return; }
+  const o=window._hintOpts[Number(i)]; const r=((await api(sb.from('code_hints').select('*').eq('kind',o.k).eq('ref',o.id)))||[])[0]||{};
+  const ta=(id,l,val,rows)=>`<div class="field"><label>${l}</label><textarea id="${id}" rows="${rows||2}" ${id==='hn-s'?'style="direction:ltr;text-align:left;font-family:Consolas,monospace"':''}>${esc(val||'')}</textarea></div>`;
+  f.innerHTML=ta('hn-1','تلميح 1 (أخف تلميح)',r.h1)+ta('hn-2','تلميح 2',r.h2)+ta('hn-3','تلميح 3 (أوضح تلميح)',r.h3)+ta('hn-s','الحل (كود)',r.solution,6)+`<button class="btn" onclick="tHintsSave()">حفظ</button>`;
+}
+async function tHintsSave(){
+  const o=window._hintOpts[Number(document.getElementById('hn-sel').value)]; if(!o) return;
+  const nz=x=>{x=(x||'').trim();return x||null;};
+  try{ await api(sb.from('code_hints').upsert({kind:o.k,ref:o.id,h1:nz(v('hn-1')),h2:nz(v('hn-2')),h3:nz(v('hn-3')),solution:nz(v('hn-s'))})); toast('اتحفظت التلميحات'); }catch(e){ toast(errMsg(e),true); }
+}
+
 /* ---- تحدي اليوم ---- */
 async function sDaily(body){
   const d=await api(sb.rpc('daily_get')); if(!d) throw new Error('حسابك مش مفعّل');
@@ -3777,13 +3852,15 @@ async function sDailyCode(){
       ${solved?'<div class="pendbar" style="background:#f0fdf4;border-color:#86efac;color:#166534">حليت تحدي النهارده! تعالى بكرة لتحدي جديد.</div>':''}
       <div class="field"><label>كود بايثون</label><textarea id="dc-code" rows="10" ${solved?'readonly':''} spellcheck="false" onkeydown="pyTabKey(event)" style="direction:ltr;text-align:left;font-family:Consolas,monospace">${esc((dn&&dn.code)||d.starter||'')}</textarea></div>
       ${solved?'':`<div class="row" style="flex-wrap:wrap"><button class="btn sm" id="dc-send" onclick="sDailyCodeRun()">${ic('check',15)} جرّب وسلّم</button><span class="badge b" id="dc-st">جاهز</span></div><div class="hint mt">تقدر تجرّب أكتر من مرة. السلسلة بتتحسب لما تحل التحدي كله.</div>`}
-      <div id="dc-res" class="mt"></div></div>`;
+      <div id="hint-box" class="mt"></div><div id="dc-res" class="mt"></div></div>`;
+    hintInit('daily',d.id);
   }catch(e){ box.innerHTML=''; }
 }
 async function sDailyCodeRun(){
   const code=v('dc-code'); if(!code.trim()) return toast('اكتب الكود الأول',true);
   const st=document.getElementById('dc-st'), btn=document.getElementById('dc-send'); btn.disabled=true; st.textContent='بيشغّل...'; st.className='badge y';
   try{
+    api(sb.rpc('code_try',{p_kind:'daily',p_ref:dcCur.id})).then(()=>hintRefresh()).catch(()=>{});
     const res=await pyGrade(code,dcCur.tests,(i,n)=>{st.textContent='اختبار '+(i+1)+' من '+n;});
     const passed=res.filter(r=>r.ok).length;
     document.getElementById('dc-res').innerHTML=`<div class="pendbar" style="background:${passed===res.length?'#f0fdf4':'#fffbeb'}">نجح ${passed} من ${res.length}</div>`+gradeTableHTML(res);
