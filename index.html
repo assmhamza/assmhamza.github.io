@@ -1231,7 +1231,7 @@ function examPick(qid,oi){
   const q=examState.qs.find(x=>x.id===qid);
   const nOpts=q.qtype==='tf'?2:(q.options||[]).length;
   for(let i=0;i<nOpts;i++){const el=document.getElementById('opt-'+qid+'-'+i); if(el) el.classList.toggle('sel',i===oi);}
-  const radios=document.getElementsByName('q-'+qid); if(radios&&radios[oi]) radios[oi].checked=true;
+  for(let i=0;i<nOpts;i++){ const el=document.getElementById('opt-'+qid+'-'+i); const rd=el&&el.querySelector('input[type=radio]'); if(rd) rd.checked=(i===oi); }
 }
 async function examSubmit(auto){
   if(!examState) return;
@@ -2992,7 +2992,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f36';
+const BUILD='f37';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
