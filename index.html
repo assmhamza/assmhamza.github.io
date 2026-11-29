@@ -882,7 +882,7 @@ async function viewStudent(tab){
   if(S.profile && S.profile.active===false) return viewStudentPending();
   S.tab=tab;
   const p=S.profile;
-  const tabs=[['home','الرئيسية','home'],['att','حضوري','att'],['grades','درجاتي','chart'],['exams','الاختبارات','book'],['hw','الواجبات','clip'],['py','محرر بايثون','code'],['rank','الترتيب والشارات','medal'],['lessons','مسار الدروس','book'],['live','حصص أونلاين','play'],['quiz','مسابقة مباشرة','star'],['oc','مسابقة مفتوحة','medal'],['qb','بنك التدريب','book'],['daily','تحدي اليوم','spark'],['proj','المشاريع','palette'],['cert','شهاداتي','medal'],['idc','بطاقتي','user'],['ask','اسأل المدرس','chat'],['files','دروس المنهج','folder'],['ann','الإعلانات','mega'],['tools','أدوات ذكية','spark'],['extras','إضافات','star']];
+  const tabs=[['home','الرئيسية','home'],['att','حضوري','att'],['grades','درجاتي','chart'],['exams','الاختبارات','book'],['hw','الواجبات','clip'],['py','محرر بايثون','code'],['rank','الترتيب والشارات','medal'],['live','حصص أونلاين','play'],['quiz','مسابقة مباشرة','star'],['oc','مسابقة مفتوحة','medal'],['qb','بنك التدريب','book'],['daily','تحدي اليوم','spark'],['proj','المشاريع','palette'],['cert','شهاداتي','medal'],['idc','بطاقتي','user'],['ask','اسأل المدرس','chat'],['files','دروس المنهج','folder'],['ann','الإعلانات','mega'],['tools','أدوات ذكية','spark'],['extras','إضافات','star']];
   root.innerHTML=`
   ${heroHTML('أهلًا '+p.name.split(' ')[0]+' · '+(p.group_name?'شعبة '+p.group_name:S.brand.grade), true)}
   <div class="wrap shellwrap mt"><div class="shell">
@@ -1425,7 +1425,7 @@ async function doTeacherLogin(){
 }
 
 /* ================= teacher shell ================= */
-const TTABS=[['home','الرئيسية','home'],['students','الطلاب','users'],['att','الحضور','att'],['grades','الدرجات','chart'],['exams','الاختبارات','book'],['hw','الواجبات','clip'],['rank','الترتيب والشارات','medal'],['rep','تقرير أولياء الأمور','mega'],['an','التحليلات','chart'],['lessons','الدروس','book'],['live','حصص أونلاين','play'],['quiz','مسابقة مباشرة','star'],['oc','مسابقة مفتوحة','medal'],['qbank','بنك الأسئلة','book'],['proj','مشاريع الطلاب','palette'],['qa','الأسئلة','chat'],['files','دروس المنهج','folder'],['ann','الإعلانات','mega'],['settings','الإعدادات','gear'],['extras','إضافات','star']];
+const TTABS=[['home','الرئيسية','home'],['students','الطلاب','users'],['att','الحضور','att'],['grades','الدرجات','chart'],['exams','الاختبارات','book'],['hw','الواجبات','clip'],['rank','الترتيب والشارات','medal'],['rep','تقرير أولياء الأمور','mega'],['an','التحليلات','chart'],['live','حصص أونلاين','play'],['quiz','مسابقة مباشرة','star'],['oc','مسابقة مفتوحة','medal'],['qbank','بنك الأسئلة','book'],['proj','مشاريع الطلاب','palette'],['qa','الأسئلة','chat'],['files','دروس المنهج','folder'],['ann','الإعلانات','mega'],['settings','الإعدادات','gear'],['extras','إضافات','star']];
 function viewTeacher(tab){
   S.tab=tab;
   root.innerHTML=`
@@ -3140,7 +3140,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f41';
+const BUILD='f42';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
