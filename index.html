@@ -1696,6 +1696,18 @@ async function tExamDelete(id,title){
   if(!confirm('حذف الاختبار "'+title+'" وكل أسئلته ونتايجه؟')) return;
   try{await api(sb.from('exams').delete().eq('id',id)); toast('اتحذف الاختبار'); viewTeacher('exams');}catch(e){toast(errMsg(e),true);}
 }
+async function tExamReset(eid,sid){
+  try{
+    const [ex,st]=await Promise.all([ api(sb.from('exams').select('title,due_at').eq('id',eid)), api(sb.from('students').select('name').eq('id',sid)) ]);
+    const nm=st&&st[0]?st[0].name:'الطالب', e0=ex&&ex[0]||{};
+    let msg='تمسح محاولة '+nm+' في اختبار "'+(e0.title||'')+'"؟\nهيقدر يدخل الاختبار ويحله من الأول. هيتحفظ نسخة احتياطية من المحاولة ودرجتها وممكن ترجع. محاولاته في اختبارات تانية مش هتتأثر.';
+    if(e0.due_at&&new Date(e0.due_at)<new Date()) msg+='\nتنبيه: الاختبار ليه موعد انتهى، فالطالب مش هيقدر يبدأ من جديد إلا لو مدّدت الموعد.';
+    if(!confirm(msg)) return;
+    const r=await api(sb.rpc('exam_reset',{p_exam:eid,p_student:sid}));
+    if(!r||!r.ok) throw new Error(r&&r.err==='none'?'مفيش محاولة تتمسح':'تعذر مسح المحاولة');
+    toast('اتمسحت محاولة '+nm+' واتحفظت نسخة احتياطية'); tExamEdit(eid);
+  }catch(e){ toast(errMsg(e),true); }
+}
 async function tExamEdit(id){
   const [ex,qs,attempts,students,exStarts]=await Promise.all([
     api(sb.from('exams').select('*').eq('id',id)),
@@ -1769,7 +1781,7 @@ async function tExamEdit(id){
   </div>
   <div class="card"><div class="sec-title"><span class="tic">${ic('medal',17)}</span><h3>النتائج (${(attempts||[]).length})</h3></div>
     ${sorted.length?`<div style="overflow-x:auto"><table><tr><th>الطالب</th><th>الدرجة</th><th>%</th><th>خروج من الاختبار</th><th>التاريخ</th><th></th></tr>
-    ${sorted.map((a,i)=>{const pc=Number(a.total)>0?Math.round(a.score/a.total*100):0;return `<tr><td>${i===0?'🥇 ':''}${esc(nameOf2(a.student_id))}</td><td>${a.score}/${a.total}</td><td><span class="badge ${pc>=85?'g':pc>=50?'y':'r'}">${pc}%</span></td><td>${(leavesOf[a.student_id]||0)>0?`<span class="badge ${leavesOf[a.student_id]>=3?'r':'y'}">${leavesOf[a.student_id]} ${leavesOf[a.student_id]===1?'مرة':'مرات'}</span>`:'<span class="hint">لا</span>'}</td><td>${L.fmtDateAr(a.created_at)}</td><td><button class="btn sm out" onclick="tCert('${a.student_id}')">${ic('medal',14)} شهادة</button></td></tr>`}).join('')}
+    ${sorted.map((a,i)=>{const pc=Number(a.total)>0?Math.round(a.score/a.total*100):0;return `<tr><td>${i===0?'🥇 ':''}${esc(nameOf2(a.student_id))}</td><td>${a.score}/${a.total}</td><td><span class="badge ${pc>=85?'g':pc>=50?'y':'r'}">${pc}%</span></td><td>${(leavesOf[a.student_id]||0)>0?`<span class="badge ${leavesOf[a.student_id]>=3?'r':'y'}">${leavesOf[a.student_id]} ${leavesOf[a.student_id]===1?'مرة':'مرات'}</span>`:'<span class="hint">لا</span>'}</td><td>${L.fmtDateAr(a.created_at)}</td><td><div class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn sm out" onclick="tCert('${a.student_id}')">${ic('medal',14)} شهادة</button><button class="btn sm dan" onclick="tExamReset('${id}','${a.student_id}')">${ic('trash',14)} مسح المحاولة</button></div></td></tr>`}).join('')}
     </table></div>`:'<div class="empty">محدش دخل الاختبار لسه</div>'}
   </div>`;
 }
@@ -2992,7 +3004,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f37';
+const BUILD='f38';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
