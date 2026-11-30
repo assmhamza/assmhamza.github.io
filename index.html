@@ -879,6 +879,7 @@ function viewStudentAuth(mode){
     </div>
     <div class="card">
       ${isReg?`
+      <div class="hint" style="background:#fef3c7;border:1.5px solid #fde68a;border-radius:10px;padding:9px 12px;margin-bottom:10px">مهم: احفظ <b>اسمك زي ما بتكتبه بالظبط</b> و<b>الرقم السري</b>، لأنك هتدخل بيهم على المنصة كل مرة ومن أي جهاز.</div>
       <div class="field"><label>الاسم بالكامل</label><input id="f-name" placeholder="مثال: أحمد محمد علي" autocomplete="name"></div>
       <div class="field"><label>الشعبة / المجموعة</label><select id="f-group">${groupOpts}</select></div>
       <div class="field"><label>رقم الموبايل (اختياري)</label><input id="f-phone" inputmode="tel" placeholder="01xxxxxxxxx"></div>
@@ -951,6 +952,7 @@ function viewStudentPending(){
       <div class="pic">${ic('hourglass',38)}</div>
       <h3 style="margin-bottom:6px">حسابك في انتظار التفعيل</h3>
       <p class="mut">بياناتك اتسجلت يا ${esc(p.name.split(' ')[0])}. المدرس هيفعّل حسابك، وأول ما يتفعل هتقدر تدخل على الاختبارات ودروس المنهج والإعلانات ودرجاتك.</p>
+      <div class="hint" style="background:#fef3c7;border:1.5px solid #fde68a;border-radius:10px;padding:8px 10px">اسمك اللي هتدخل بيه: <b>${esc(p.name)}</b><br>احفظه مع الرقم السري عشان تدخل بيهم كل مرة.</div>
       <div class="row mt" style="justify-content:center;flex-wrap:wrap">
         <button class="btn" id="btn-pend" onclick="checkActivation()">${ic('check',18)} تحديث الحالة</button>
         <button class="btn out" onclick="signOut()">${ic('out',18)} خروج</button>
@@ -3278,7 +3280,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f45';
+const BUILD='f46';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
