@@ -3280,7 +3280,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f46';
+const BUILD='f47';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
@@ -3850,7 +3850,7 @@ function sotwHTML(d,forTeacher){
   const sp=`<span class="sp" style="top:14px;right:90px"></span><span class="sp" style="top:42px;left:26px;animation-delay:.8s"></span><span class="sp" style="bottom:18px;right:34px;animation-delay:1.5s"></span>`;
   return w.map((x,idx)=>`<div class="sotw">${sp}
     <div class="row" style="gap:12px;align-items:center"><span class="tr">${TROPHY_SVG}</span><div style="min-width:0"><div style="font-weight:900;font-size:20px">نجم الأسبوع</div><div style="font-size:12px;opacity:.8">${x.manual?'اختيار المدرس':`من ${fmt(ws)} لحد ${fmt(we)}`}</div></div></div>
-    <div class="win ${x.mine?'me':''}"><span style="font-size:22px">${x.mine?'🏆':'⭐'}</span><div class="grow" style="min-width:150px"><b>${esc(x.name)}</b><div style="font-size:12px;opacity:.85">${esc(x.group)}${x.manual?'':` · ${x.points} نقطة · ${x.days} أيام نشاط`}</div>${x.manual&&x.note?`<div style="font-size:13px;margin-top:3px">${esc(x.note)}</div>`:''}</div>${x.mine?'<span class="badge g">ده انت! مبروك</span>':''}</div>
+    <div class="win ${x.mine?'me':''}"><span style="font-size:22px">${x.mine?'🏆':'⭐'}</span><div class="grow" style="min-width:150px;overflow-wrap:anywhere;word-break:break-word"><b style="line-height:1.5">${esc(x.name)}</b><div style="font-size:12px;opacity:.85">${esc(x.group)}${x.manual?'':` · ${x.points} نقطة · ${x.days} أيام نشاط`}</div>${x.manual&&x.note?`<div style="font-size:13px;margin-top:3px">${esc(x.note)}</div>`:''}</div>${x.mine?'<span class="badge g">ده انت! مبروك</span>':''}</div>
     ${forTeacher||!anyAuto||idx!==w.length-1?'':'<div style="font-size:11px;opacity:.75;margin-top:8px">النقط من الأيام النشطة والاختبارات والواجبات وتحدي اليوم، مع بونص لتحقيق هدفك الأسبوعي.</div>'}</div>`).join('');
 }
 async function sotwInject(body){
@@ -4101,7 +4101,7 @@ async function sProjAdd(){
   const b=document.getElementById('pj-send'); b.disabled=true;
   try{
     const r=await api(sb.rpc('add_project',{p_title:t,p_desc:v('pj-d'),p_link:l,p_code:v('pj-c'),p_image:projPic}));
-    if(!r.ok){ const m={too_many:'وصلت للحد الأقصى (5 مشاريع). امسح مشروع قديم.',bad_link:'الرابط غير صالح',bad_image:'الصورة غير صالحة',too_long:'النص طويل',bad_title:'اسم المشروع غير صالح',no_student:'حسابك مش مفعّل'}; throw new Error(m[r.error]||'تعذر الرفع'); }
+    if(!r.ok){ const m={too_many:'وصلت للحد الأقصى (5 مشاريع). امسح مشروع قديم.',bad_link:'الرابط غير صالح',bad_image:'الصورة غير صا��حة',too_long:'النص طويل',bad_title:'اسم المشروع غير صالح',no_student:'حسابك مش مفعّل'}; throw new Error(m[r.error]||'تعذر الرفع'); }
     toast('اترفع المشروع'); viewStudent('proj');
   }catch(e){ toast(errMsg(e),true); b.disabled=false; }
 }
