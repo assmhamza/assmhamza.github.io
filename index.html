@@ -3320,7 +3320,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f51';
+const BUILD='f52';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
@@ -3825,6 +3825,7 @@ function tExtrasOpen(k){ tExSub=k; const b=document.getElementById('tbody'); if(
 async function tExtras(body){
   if(!tExSub){
     body.innerHTML=`<div class="card"><div class="sec-title"><span class="tic">${ic('star',17)}</span><h3>إضافات</h3></div><p class="mut" style="margin-bottom:12px">أدوات إضافية بتساعدك في المتابعة.</p>
+      <button class="btn sec" style="width:100%;margin-bottom:10px;text-align:right" onclick="tExtrasOpen('bak')">${ic('folder',15)} نسخة احتياطية (تنزيل)</button>
       <button class="btn sec" style="width:100%;margin-bottom:10px;text-align:right" onclick="tExtrasOpen('pres')">${ic('users',15)} المتصلين الآن والزيارات</button>
       <button class="btn sec" style="width:100%;margin-bottom:10px;text-align:right" onclick="tExtrasOpen('attn')">${ic('alert',15)} محتاجين متابعة</button>
       <button class="btn sec" style="width:100%;margin-bottom:10px;text-align:right" onclick="tExtrasOpen('hint')">${ic('spark',15)} تلميحات التمارين</button>
@@ -3835,6 +3836,7 @@ async function tExtras(body){
     return;
   }
   const back=`<button class="btn sm sec mb" onclick="tExtrasOpen(null)">رجوع لـ إضافات</button>`;
+  if(tExSub==='bak') return tBak(body,back);
   if(tExSub==='pres') return tPres(body,back);
   if(tExSub==='sim') return tSim(body,back);
   if(tExSub==='sotw') return tSotw(body,back);
@@ -4816,6 +4818,111 @@ async function tPres(body,back){
    <h4 style="margin:6px 0">متصلين الآن (${on.length})</h4>${on.length?on.map(x=>row(x,true)).join(''):'<div class="empty">مفيش حد متصل دلوقتي</div>'}
    <h4 style="margin:14px 0 6px">باقي الطلاب</h4>${rest.map(x=>row(x,false)).join('')}
    <button class="btn sm sec" style="margin-top:12px" onclick="tExtrasOpen('pres')">تحديث</button></div>`;
+}
+
+/* ===== backup (f52): teacher-only export, built in the browser from what the teacher account can read ===== */
+const BAK_T={
+ students:'id,name,group_name,phone,created_at,active',
+ attendance:'id,student_id,day,status', assessments:'id,title,max_score,day,created_at', scores:'id,assessment_id,student_id,score',
+ exams:'id,title,description,duration_minutes,published,created_at,shuffle_options,group_name,due_at,show_review',
+ exam_questions:'id,exam_id,ord,question,options,correct_index,points,qtype,correct_answers,expl',
+ exam_attempts:'id,exam_id,student_id,score,total,answers,created_at',
+ hw:'id,title,description,group_name,due_at,max_score,kind,published,created_at,auto', hw_tests:'id,hw_id,ord,inp,expected,hidden',
+ hw_submissions:'id,hw_id,student_id,content,submitted_at,score,feedback,graded_at,auto,verified,comment,comment_at',
+ announcements:'id,body,created_at', lessons:'id,title,description,ord,video_url,file_id,hw_id,group_name,published,created_at',
+ files_meta:'id,title,description,path,url,kind,size_bytes,created_at',
+ projects:'id,student_id,title,description,link,code,shown,created_at,has_image', questions:'id,student_id,body,group_name,created_at,answer,answered_at,public',
+ certificates:'code,student_id,kind,reason,issued_at',
+ oc_contest:'id,title,group_name,status,pass_pct,time_limit_min,created_at,opened_at,closed_at', oc_q:'id,contest_id,ord,question,options,correct_index',
+ oc_attempt:'contest_id,student_id,started_at,finished_at,answers,score,total,secs',
+ qbank:'id,lesson_id,level,question,options,correct_index,explanation,created_at,topic', qbank_progress:'student_id,q_id,attempts,correct_ever,last_correct,last_at',
+ daily_code:'id,title,description,starter,tests,active,created_at', daily_code_done:'student_id,day,code_id,passed,total,ok,code,at',
+ daily_answers:'student_id,day,q_id,choice,correct,answered_at', activity_days:'student_id,day', lesson_progress:'student_id,lesson_id,done_at',
+ live_sessions:'id,title,url,starts_at,group_name,active,created_at', sotw_manual:'grp,student_id,note,picked_at,slot', weekly_goal:'student_id,days,updated_at'
+};
+async function bakFetch(t){
+  let all=[], from=0;
+  for(;;){
+    const r=await api(sb.from(t).select(BAK_T[t]).range(from,from+999));
+    all=all.concat(r||[]); if(!r||r.length<1000) break; from+=1000;
+  }
+  return all;
+}
+const _crcT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=_crcT[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function zipStore(files){
+  const enc=new TextEncoder(), parts=[], cen=[]; let off=0;
+  const u16=n=>[n&255,(n>>8)&255], u32=n=>[n&255,(n>>8)&255,(n>>16)&255,(n>>>24)&255];
+  files.forEach(f=>{
+    const nm=enc.encode(f.name), d=enc.encode(f.data), crc=crc32(d);
+    const lh=new Uint8Array([0x50,0x4b,3,4,20,0,0,8,0,0,0,0,0,0,...u32(crc),...u32(d.length),...u32(d.length),...u16(nm.length),0,0]);
+    parts.push(lh,nm,d);
+    cen.push(new Uint8Array([0x50,0x4b,1,2,20,0,20,0,0,8,0,0,0,0,0,0,...u32(crc),...u32(d.length),...u32(d.length),...u16(nm.length),0,0,0,0,0,0,0,0,0,0,0,0,...u32(off)]),nm);
+    off+=lh.length+nm.length+d.length;
+  });
+  let cs=0; cen.forEach(x=>cs+=x.length);
+  const end=new Uint8Array([0x50,0x4b,5,6,0,0,0,0,...u16(files.length),...u16(files.length),...u32(cs),...u32(off),0,0]);
+  return new Blob([...parts,...cen,end],{type:'application/octet-stream'});
+}
+function xlsxBlob(sheets){
+  const X=s=>String(s==null?'':s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const col=i=>{let s='';i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26);}return s;};
+  const files=[{name:'[Content_Types].xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+sheets.map((_,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+'</Types>'},
+   {name:'_rels/.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+   {name:'xl/workbook.xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+sheets.map((s,i)=>'<sheet name="'+X(s.name).slice(0,31)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets></workbook>'},
+   {name:'xl/_rels/workbook.xml.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sheets.map((_,i)=>'<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'</Relationships>'}];
+  sheets.forEach((s,si)=>{
+    const rows=[s.head].concat(s.rows).map((r,ri)=>'<row r="'+(ri+1)+'">'+r.map((v,ci)=>{
+      if(typeof v==='number'&&isFinite(v)) return '<c r="'+col(ci)+(ri+1)+'"><v>'+v+'</v></c>';
+      return '<c r="'+col(ci)+(ri+1)+'" t="inlineStr"><is><t xml:space="preserve">'+X(String(v==null?'':v).slice(0,30000))+'</t></is></c>';}).join('')+'</row>').join('');
+    files.push({name:'xl/worksheets/sheet'+(si+1)+'.xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView rightToLeft="1" workbookViewId="0"/></sheetViews><cols><col min="1" max="'+s.head.length+'" width="22" customWidth="1"/></cols><sheetData>'+rows+'</sheetData></worksheet>'});
+  });
+  return zipStore(files).slice(0,undefined,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+}
+function bakSave(blob,name){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000); }
+let _bakData=null;
+async function bakLoad(){
+  const d={}, names=Object.keys(BAK_T);
+  for(let i=0;i<names.length;i++){
+    const st=document.getElementById('bak-st'); if(st) st.textContent='بيجمّع البيانات... '+(i+1)+' من '+names.length;
+    d[names[i]]=await bakFetch(names[i]);
+  }
+  return d;
+}
+function bakDay(){ return new Date(Date.now()+2*3600e3).toISOString().slice(0,10); }
+async function bakRun(kind){
+  const btns=document.querySelectorAll('.bak-b'); btns.forEach(b=>b.disabled=true);
+  try{
+    const d=await bakLoad(); const stu={}; d.students.forEach(s=>stu[s.id]=s);
+    const nm=id=>stu[id]?stu[id].name:'', gr=id=>stu[id]?stu[id].group_name:'';
+    if(kind==='json'){
+      const out={exported_at:new Date().toISOString(),note:'نسخة احتياطية من منصة البرمجة. بدون أكواد الدخول (PIN) وبدون الصور.',tables:d};
+      bakSave(new Blob([JSON.stringify(out)],{type:'application/json'}),'backup-full-'+bakDay()+'.json');
+    }else{
+      const ex={}; d.exams.forEach(e=>ex[e.id]=e.title); const hw={}; d.hw.forEach(h=>hw[h.id]=h.title); const as={}; d.assessments.forEach(a=>as[a.id]=a);
+      const T=t=>t?String(t).replace('T',' ').slice(0,16):'';
+      const sheets=[
+        {name:'الطلاب',head:['الاسم','الشعبة','الموبايل','مفعّل','تاريخ التسجيل'],rows:d.students.map(s=>[s.name,s.group_name,s.phone,s.active?'نعم':'لا',T(s.created_at)])},
+        {name:'الحضور',head:['الطالب','الشعبة','اليوم','الحالة'],rows:d.attendance.map(a=>[nm(a.student_id),gr(a.student_id),a.day,a.status])},
+        {name:'الدرجات',head:['التقييم','التاريخ','الطالب','الشعبة','الدرجة','من'],rows:d.scores.map(s=>{const a=as[s.assessment_id]||{};return [a.title||'',a.day||'',nm(s.student_id),gr(s.student_id),Number(s.score),Number(a.max_score)];})},
+        {name:'الاختبارات',head:['الاختبار','الطالب','الشعبة','الدرجة','من','التاريخ'],rows:d.exam_attempts.map(a=>[ex[a.exam_id]||'',nm(a.student_id),gr(a.student_id),a.score,a.total,T(a.created_at)])},
+        {name:'الواجبات',head:['الواجب','الطالب','الشعبة','وقت التسليم','الدرجة','تعليق المدرس','الحل'],rows:d.hw_submissions.map(s=>[hw[s.hw_id]||'',nm(s.student_id),gr(s.student_id),T(s.submitted_at),s.score==null?'':Number(s.score),s.comment||s.feedback||'',s.content||''])},
+        {name:'أسئلة الطلاب',head:['الطالب','السؤال','الرد','التاريخ'],rows:d.questions.map(q=>[nm(q.student_id),q.body,q.answer||'',T(q.created_at)])},
+        {name:'الشهادات',head:['الطالب','النوع','السبب','التاريخ','الكود'],rows:d.certificates.map(c=>[nm(c.student_id),c.kind,c.reason,T(c.issued_at),c.code])}
+      ];
+      bakSave(xlsxBlob(sheets),'backup-excel-'+bakDay()+'.xlsx');
+    }
+    const st=document.getElementById('bak-st'); if(st) st.innerHTML='<span style="color:#166534">تم التنزيل. اتأكد إن الملف اتفتح عندك واحفظه في مكان آمن.</span>';
+  }catch(e){ const st=document.getElementById('bak-st'); if(st) st.textContent='حصلت مشكلة: '+errMsg(e); }
+  btns.forEach(b=>b.disabled=false);
+}
+async function tBak(body,back){
+  body.innerHTML=`<div class="card">${back}<div class="sec-title"><span class="tic">${ic('folder',17)}</span><h3>نسخة احتياطية</h3></div>
+   <p class="mut" style="margin-bottom:12px">بتنزّل ملف على جهازك فيه بيانات المنصة: الطلاب والحضور والدرجات والاختبارات والواجبات والأسئلة والشهادات. الملف بتاعك إنت بس، فاحفظه في مكان آمن لأنه فيه بيانات طلاب.</p>
+   <button class="btn bak-b" style="width:100%;margin-bottom:10px" onclick="bakRun('xlsx')">تنزيل نسخة Excel (للقراءة والطباعة)</button>
+   <button class="btn sec bak-b" style="width:100%;margin-bottom:10px" onclick="bakRun('json')">تنزيل نسخة كاملة (للحفظ والاستعادة)</button>
+   <div id="bak-st" class="mut" style="font-size:.9em;margin:6px 0 10px"></div>
+   <p class="mut" style="font-size:.8em">مش داخل في الملف: أكواد الدخول (PIN) والصور الشخصية وصور الواجبات وبيانات الإشعارات. الملف بيتجمع من حسابك مباشرة، ومفيش حد غيرك يقدر ينزّله.</p></div>`;
 }
 </script>
 </body></html>
