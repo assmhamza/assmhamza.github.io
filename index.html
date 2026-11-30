@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>منصة البرمجة | مستر عاصم حمزة</title>
 <link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700&family=Amiri:wght@400;700&family=Cairo:wght@400;700&family=Changa:wght@400;700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#4338ca">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -224,6 +227,14 @@ tr:last-child td{border-bottom:0}
 /* ---------- donut & chart ---------- */
 .donut{display:flex;align-items:center;gap:16px;justify-content:center}
 .chart{width:100%;height:auto}
+/* ---------- rich text toolbar (f45) ---------- */
+.rtbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:#eef1fb;border:1.5px solid var(--line);border-radius:12px;padding:6px 8px;margin-bottom:8px}
+.rtbar select{font-size:13px;padding:6px 8px;border:1.5px solid var(--line);border-radius:9px;background:#fff;max-width:110px}
+.rtcol{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--mut,#666);cursor:pointer}
+.rtcol input{width:30px;height:30px;padding:0;border:0;background:none;cursor:pointer}
+.rt-ed{border:1.5px solid var(--line);border-radius:12px;padding:11px;background:#fbfcff;font-size:16px;outline:none;width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+.rt-ed:focus{border-color:var(--pri)}
+.rt-ed:empty::before{content:attr(data-ph);color:#9aa3b2}
 /* ---------- print report ---------- */
 .printdoc{background:#fff;color:#111;max-width:700px;margin:0 auto;padding:24px;font-size:14px;line-height:1.7}
 .printdoc .ph{display:flex;justify-content:space-between;align-items:center;border-bottom:3px double #4338ca;padding-bottom:12px;margin-bottom:16px}
@@ -693,6 +704,87 @@ function footHTML(){
 /* ================= tiny framework ================= */
 const root = document.getElementById('root');
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+/* ===================== f45: لوحة تنسيق نص السؤال والإجابات ===================== */
+const RT_FONTS=[['Cairo','كايرو'],['Tajawal','تجوال'],['Almarai','المعيري'],['Changa','شانجا'],['Amiri','أميري']];
+const RT_SIZES=[14,16,18,20,24,28,32];
+const RT_RE=/<\s*\/?\s*(span|b|strong|i|em|u|br|div|p|font)\b/i;
+function rtSanitize(html){
+  const tpl=document.createElement('template'); tpl.innerHTML=String(html||'');
+  const out=document.createElement('div');
+  const FONT_OK=/^(Cairo|Tajawal|Almarai|Changa|Amiri)$/i, SZ_OK=/^(\d{1,2})(px)?$/i, COL_OK=/^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
+  const walk=(src,dst)=>{
+    src.childNodes.forEach(n=>{
+      if(n.nodeType===3){ dst.appendChild(document.createTextNode(n.nodeValue)); return; }
+      if(n.nodeType!==1) return;
+      const tag=n.tagName;
+      if(tag==='SCRIPT'||tag==='STYLE'||tag==='IFRAME'||tag==='OBJECT'||tag==='LINK'||tag==='META') return;
+      if(tag==='BR'){ dst.appendChild(document.createElement('br')); return; }
+      const block=(tag==='DIV'||tag==='P');
+      if(block&&dst.childNodes.length) dst.appendChild(document.createElement('br'));
+      let el=null;
+      if(tag==='B'||tag==='STRONG') el=document.createElement('b');
+      else if(tag==='I'||tag==='EM') el=document.createElement('i');
+      else if(tag==='U') el=document.createElement('u');
+      else{
+        const sp=document.createElement('span');
+        const st=n.style||{};
+        const ff=String(st.fontFamily||'').replace(/["']/g,'').split(',')[0].trim();
+        if(FONT_OK.test(ff)) sp.style.fontFamily="'"+ff.charAt(0).toUpperCase()+ff.slice(1).toLowerCase()+"'";
+        const m=String(st.fontSize||'').match(SZ_OK); if(m) sp.style.fontSize=Math.min(40,Math.max(10,parseInt(m[1],10)))+'px';
+        const colRaw=String(st.color||'').trim();
+        const hexM=colRaw.match(COL_OK), rgbM=colRaw.match(/^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})/i);
+        if(hexM) sp.style.color='#'+hexM[1].toLowerCase();
+        else if(rgbM) sp.style.color='#'+[rgbM[1],rgbM[2],rgbM[3]].map(x=>Math.min(255,+x).toString(16).padStart(2,'0')).join('');
+        if(sp.style.cssText) el=sp;
+      }
+      if(el) dst.appendChild(el);
+      walk(n,el||dst);
+    });
+  };
+  walk(tpl.content,out);
+  return out.innerHTML.replace(/^(<br>\s*)+/,'').replace(/(<br>\s*)+$/,'').trim();
+}
+function rtPlainHtml(h){ const d=document.createElement('div'); d.innerHTML=String(h||'').replace(/<br\s*\/?>/gi,'\n').replace(/<\/(div|p)>/gi,'\n').replace(/<[^>]+>/g,''); return d.textContent||''; }
+function rich(t){ t=String(t==null?'':t); return RT_RE.test(t)?rtSanitize(t):esc(t); }
+function rtInline(p){ return RT_RE.test(p)?rtSanitize(p):esc(p).replace(/\n/g,'<br>'); }
+function rtText(t){ t=String(t==null?'':t); return RT_RE.test(t)?rtPlainHtml(t):t; }
+function rtInit(raw){ const t=String(raw||''); return RT_RE.test(t)?rtSanitize(t):esc(t).replace(/\n/g,'<br>'); }
+let rtFocus=null, rtRange=null;
+document.addEventListener('selectionchange',()=>{
+  const sel=document.getSelection(); if(!sel||!sel.rangeCount) return;
+  let n=sel.anchorNode; if(!n) return; if(n.nodeType!==1) n=n.parentElement;
+  const ed=n&&n.closest?n.closest('.rt-ed'):null;
+  if(ed){ rtFocus=ed; try{ rtRange=sel.getRangeAt(0).cloneRange(); }catch(e){} }
+});
+document.addEventListener('paste',e=>{
+  const ed=e.target&&e.target.closest?e.target.closest('.rt-ed'):null; if(!ed) return;
+  e.preventDefault(); const t=(e.clipboardData||window.clipboardData).getData('text/plain');
+  document.execCommand('insertText',false,t);
+});
+function rtBarHtml(){ return `<div class="rtbar no-print">
+  <span class="hint">التنسيق:</span>
+  <select onmousedown="event.preventDefault()" onchange="rtFont(this.value);this.selectedIndex=0" title="نوع الخط"><option value="">الخط</option>${RT_FONTS.map(f=>`<option value="${f[0]}">${f[1]}</option>`).join('')}</select>
+  <select onmousedown="event.preventDefault()" onchange="rtSize(this.value);this.selectedIndex=0" title="حجم الخط"><option value="">الحجم</option>${RT_SIZES.map(x=>`<option value="${x}">${x}</option>`).join('')}</select>
+  <label class="rtcol" title="لون الخط"><input type="color" value="#b91c1c" oninput="rtColor(this.value)"> اللون</label>
+  <button type="button" class="btn sm sec" onmousedown="event.preventDefault()" onclick="rtClearAll()">مسح التنسيق</button>
+  <span class="hint">ظلّل النص الأول وبعدين اختار.</span>
+</div>`; }
+function rtEdHtml(id,ph,html,minH){ return `<div id="${id}" class="rt-ed" contenteditable="true" data-ph="${esc(ph||'')}" style="min-height:${minH||46}px">${html||''}</div>`; }
+function rtApply(prop,val){
+  const ed=rtFocus; if(!ed||!document.body.contains(ed)||!rtRange||rtRange.collapsed) return toast('ظلّل النص اللي عايز تنسّقه الأول',true);
+  const sel=window.getSelection(); sel.removeAllRanges(); try{ sel.addRange(rtRange); }catch(e){ return; }
+  const span=document.createElement('span'); span.style[prop]=val;
+  try{ rtRange.surroundContents(span); }
+  catch(e){ try{ const f=rtRange.extractContents(); span.appendChild(f); rtRange.insertNode(span); }catch(_){ return; } }
+  sel.removeAllRanges(); rtRange=null;
+}
+function rtFont(v){ if(v) rtApply('fontFamily',"'"+v+"'"); }
+function rtSize(v){ if(v) rtApply('fontSize',v+'px'); }
+function rtColor(v){ if(v) rtApply('color',v); }
+function rtClearAll(){ const ed=rtFocus; if(!ed||!document.body.contains(ed)) return toast('قف جوه الخانة الأول',true); ed.innerHTML=esc(rtPlainHtml(ed.innerHTML)).replace(/\n/g,'<br>'); toast('اتمسح التنسيق'); }
+function rtVal(id){ const el=document.getElementById(id); if(!el) return ''; const h=rtSanitize(el.innerHTML); return /</.test(h)?h:rtPlainHtml(el.innerHTML).replace(/\u00a0/g,' ').trim(); }
+function rtLen(id){ const el=document.getElementById(id); return el?rtPlainHtml(el.innerHTML).replace(/\u00a0/g,' ').trim().length:0; }
 function toast(msg, isErr){
   const t=document.createElement('div');t.className='toast'+(isErr?' err':'');t.textContent=msg;
   document.getElementById('toastbox').appendChild(t);
@@ -1261,7 +1353,7 @@ async function sExams(body){
   ${(exams&&exams.length)?exams.map(e=>{const a=mine[e.id];const pc=a&&Number(a.total)>0?Math.round(a.score/a.total*100):null;
     return `<div class="frow"><div class="avatar">${ic('book',18)}</div><div class="grow"><b>${esc(e.title)}</b>
     <div class="hint">${esc(e.description||'')}${e.duration_minutes?' · '+e.duration_minutes+' '+arN(e.duration_minutes,'دقيقة','دقيقتين','دقائق','دقيقة'):''}${e.due_at&&!a?' · '+(new Date(e.due_at)>new Date()?'آخر موعد للبدء: ':'انتهى الموعد: ')+esc(exDue(e.due_at)):''}</div></div>
-    ${a?`<span class="badge ${pc>=85?'g':pc>=50?'y':'r'}">${a.score}/${a.total} · ${pc}%</span>`:(e.due_at&&new Date(e.due_at)<new Date()&&!exStartedLocal(e.id)?`<span class="badge r">انتهى الموعد</span>`:`<button class="btn sm" onclick="sExamTake('${e.id}')">${ic('book',14)} ابدأ الاختبار</button>`)}
+    ${a?`<span class="badge ${pc>=85?'g':pc>=50?'y':'r'}">${a.score}/${a.total} · ${pc}%</span>${e.show_review?` <button class="btn sm out" onclick="sExamReview('${e.id}')">${ic('check',14)} راجع إجاباتك</button>`:''}`:(e.due_at&&new Date(e.due_at)<new Date()&&!exStartedLocal(e.id)?`<span class="badge r">انتهى الموعد</span>`:`<button class="btn sm" onclick="sExamTake('${e.id}')">${ic('book',14)} ابدأ الاختبار</button>`)}
   </div>`}).join(''):'<div class="empty"><span class="eic">'+ic('book',24)+'</span>مفيش اختبارات متاحة دلوقتي</div>'}
   </div>`;
 }
@@ -1296,6 +1388,47 @@ async function sExamTake(id){
     document.addEventListener('visibilitychange',examState.leaveFn);
     examTick(); examState.timer=setInterval(examTick,1000);
   }catch(e){toast(errMsg(e),true);}
+}
+async function sExamReview(id){
+  try{
+    const r=await api(sb.rpc('exam_review',{p_exam_id:id}));
+    if(!r||!r.qs) return toast('المراجعة مش متاحة للاختبار ده',true);
+    const ex=(await api(sb.from('exams').select('id,title').eq('id',id)))[0]||{};
+    const pc=r.total>0?Math.round(r.score/r.total*100):0;
+    const body=document.getElementById('sbody');
+    body.innerHTML=`<div class="card"><div class="sec-title"><span class="tic">${ic('book',17)}</span><h3>مراجعة: ${esc(ex.title||'الاختبار')}</h3></div>
+      <div style="display:flex;justify-content:center">${donutSVG(pc, pc>=85?'#15803d':pc>=50?'#b45309':'#b91c1c')}</div>
+      <p class="center mut">درجتك ${r.score}/${r.total}. الأخضر هو الإجابة الصحيحة، والأحمر إجابتك الغلط.</p></div>
+    ${r.qs.map((q,i)=>exRevQ(q,i,r.answers||{})).join('')}
+    <div class="center mt"><button class="btn sec" onclick="viewStudent('exams')">${ic('back',15)} رجوع للاختبارات</button></div>`;
+  }catch(e){ toast(errMsg(e),true); }
+}
+function exRevQ(q,i,answers){
+  const av=answers[q.id];
+  const f=qFrac(q,av);
+  const pts=q.points||1, got=f==null?0:Math.round(f*pts*100)/100;
+  const badge=f==null?'<span class="badge y">مجاوبتش</span>':f===1?`<span class="badge g">${got}/${pts}</span>`:f===0?`<span class="badge r">0/${pts}</span>`:`<span class="badge y">${got}/${pts}</span>`;
+  let b='';
+  if(q.qtype==='mcq'||q.qtype==='tf'){
+    const opts=q.qtype==='tf'?['صح','خطأ']:(q.options||[]);
+    b=opts.map((o,oi)=>{const ok=oi===q.correct_index, mine=Number(av)===oi;
+      return `<div style="padding:10px 14px;margin-bottom:6px;border-radius:12px;border:2px solid ${ok?'#16a34a':mine?'#dc2626':'var(--line)'};${ok?'background:rgba(22,163,74,.16)':mine?'background:rgba(220,38,38,.14)':''}">${'أبجدهو'[oi]||oi+1}. ${rich(o)}${ok?' ✔':''}${mine&&!ok?' (إجابتك)':''}</div>`;}).join('');
+  }else if(q.qtype==='fill'||q.qtype==='out'){
+    b=`<div class="frow" style="border:2px solid ${f===1?'#16a34a':'#dc2626'}"><div class="grow">إجابتك: <b>${esc(av==null||av===''?'—':String(av))}</b></div></div>
+       <div class="hint" style="margin-top:6px">الإجابة الصحيحة: ${(q.correct_answers||[]).map(esc).join(' / ')}</div>`;
+  }else if(q.qtype==='order'){
+    const items=q.options||[]; const my=String(av==null?'':av).split(',').map(x=>parseInt(x,10));
+    b=`<div class="hint">الترتيب الصحيح:</div>`+(q.correct_answers||[]).map((oi,k)=>`<div class="frow" style="padding:6px"><div class="avatar">${k+1}</div><div class="grow">${rich(items[oi]||'')}</div></div>`).join('')
+      +(f===1?'':`<div class="hint" style="margin-top:6px">ترتيبك كان: ${my.map(x=>isNaN(x)?'—':rtText(items[x]||'—')).join(' ← ')}</div>`);
+  }else if(q.qtype==='match'){
+    const L=(q.options&&q.options.left)||[], R=(q.options&&q.options.right)||[]; const my=String(av==null?'':av).split(',');
+    b=L.map((l,li)=>{const ok=(q.correct_answers||[])[li]; const mine=my[li]===''||my[li]==null?null:Number(my[li]); const good=mine===ok;
+      return `<div class="frow" style="border:2px solid ${good?'#16a34a':'#dc2626'};padding:8px"><div class="grow"><b>${rich(l)}</b> ← ${mine==null?'—':esc(R[mine]==null?'—':R[mine])}${good?' ✔':''}</div>${good?'':`<div class="hint">الصح: ${esc(R[ok]==null?'—':R[ok])}</div>`}</div>`;}).join('');
+  }else if(q.qtype==='code'){
+    let o=null; try{ o=typeof av==='object'?av:JSON.parse(av); }catch(e){}
+    b=o&&o.code?`<div class="hint">كودك (نجح ${o.passed} من ${o.total} اختبار):</div><pre class="toolout" style="direction:ltr;text-align:left;max-height:220px">${esc(o.code)}</pre>`:'<div class="hint">مجاوبتش على سؤال الكود</div>';
+  }
+  return `<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px"><p style="margin-bottom:4px;flex:1"><b>س${i+1}:</b> ${qBody(q.question)}</p>${badge}</div>${b}${q.expl?`<div class="hint" style="background:#eff6ff;border-radius:10px;padding:8px 10px;margin-top:8px">💡 ${esc(q.expl)}</div>`:''}</div>`;
 }
 function examTick(){
   if(!examState) return;
@@ -1340,7 +1473,7 @@ async function examSubmit(auto){
 const QT_NAMES={mcq:'اختيارات',tf:'صح وخطأ',fill:'إجابة قصيرة',out:'توقّع الناتج',order:'ترتيب',match:'توصيل',code:'كود بايثون'};
 function qBody(t){
   const parts=String(t||'').split('```');
-  return parts.map((p,i)=>i%2?`<pre class="toolout" style="direction:ltr;text-align:left;margin:8px 0;max-height:260px">${esc(p.replace(/^py(thon)?\n/,'').replace(/^\n|\n$/g,''))}</pre>`:esc(p).replace(/\n/g,'<br>')).join('');
+  return parts.map((p,i)=>i%2?`<pre class="toolout" style="direction:ltr;text-align:left;margin:8px 0;max-height:260px">${esc(p.replace(/^py(thon)?\n/,'').replace(/^\n|\n$/g,''))}</pre>`:rtInline(p)).join('');
 }
 function shuf(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function exPrep(st){
@@ -1357,16 +1490,16 @@ function exQHtml(q,i){
   else if(q.qtype==='out') b=`<div class="field"><textarea id="fill-${q.id}" rows="3" placeholder="اكتب الناتج اللي هيظهر بالظبط" oninput="examFill('${q.id}',this.value)" style="direction:ltr;text-align:left;font-family:Consolas,monospace"></textarea></div>`;
   else if(q.qtype==='order') b=`<div id="ord-${q.id}">${exOrdHtml(q)}</div><div class="hint">رتّب العناصر بالأسهم.</div>`;
   else if(q.qtype==='match'){ const L=(q.options&&q.options.left)||[], R=(q.options&&q.options.right)||[];
-    b=L.map((l,li)=>`<div class="row" style="gap:8px;margin-bottom:8px;align-items:center"><div class="grow"><b>${esc(l)}</b></div><select onchange="exMatch('${q.id}',${li},this.value)" style="flex:1"><option value="">اختار...</option>${R.map((r,ri)=>`<option value="${ri}">${esc(r)}</option>`).join('')}</select></div>`).join('');
+    b=L.map((l,li)=>`<div class="row" style="gap:8px;margin-bottom:8px;align-items:center"><div class="grow"><b>${rich(l)}</b></div><select onchange="exMatch('${q.id}',${li},this.value)" style="flex:1"><option value="">اختار...</option>${R.map((r,ri)=>`<option value="${ri}">${esc(r)}</option>`).join('')}</select></div>`).join('');
   }else if(q.qtype==='code') b=`<div class="field"><textarea id="code-${q.id}" rows="8" spellcheck="false" onkeydown="pyTabKey(event)" oninput="examCode('${q.id}',this.value)" style="direction:ltr;text-align:left;font-family:Consolas,monospace" placeholder="# اكتب الكود هنا"></textarea></div>
       <div class="row" style="flex-wrap:wrap"><button class="btn sm sec" id="cb-${q.id}" onclick="exCodeRun('${q.id}')">${ic('play',15)} جرّب الكود</button><span class="badge b" id="cs-${q.id}">لسه متجرّبش</span></div><div id="cr-${q.id}" class="mt"></div>`;
   else{ const opts=q.qtype==='tf'?['صح','خطأ']:(q.options||[]); const disp=q.qtype==='mcq'&&q._disp?q._disp:opts.map((_,k)=>k);
-    b=disp.map(oi=>`<label class="opt" id="opt-${q.id}-${oi}" onclick="examPick('${q.id}',${oi})"><input type="radio" name="q-${q.id}"> ${esc(opts[oi])}</label>`).join(''); }
+    b=disp.map(oi=>`<label class="opt" id="opt-${q.id}-${oi}" onclick="examPick('${q.id}',${oi})"><input type="radio" name="q-${q.id}"> ${rich(opts[oi])}</label>`).join(''); }
   return `<div style="margin-bottom:16px">${head}${b}</div>`;
 }
 function exOrdHtml(q){
   const o=examState.ord[q.id], items=q.options||[];
-  return o.map((oi,k)=>`<div class="frow" style="padding:8px"><div class="avatar">${k+1}</div><div class="grow">${esc(items[oi])}</div><button class="btn sm sec" ${k===0?'disabled':''} onclick="exMove('${q.id}',${k},-1)">▲</button><button class="btn sm sec" ${k===o.length-1?'disabled':''} onclick="exMove('${q.id}',${k},1)">▼</button></div>`).join('');
+  return o.map((oi,k)=>`<div class="frow" style="padding:8px"><div class="avatar">${k+1}</div><div class="grow">${rich(items[oi])}</div><button class="btn sm sec" ${k===0?'disabled':''} onclick="exMove('${q.id}',${k},-1)">▲</button><button class="btn sm sec" ${k===o.length-1?'disabled':''} onclick="exMove('${q.id}',${k},1)">▼</button></div>`).join('');
 }
 function exMove(qid,k,d){
   if(!examState) return; const o=examState.ord[qid], j=k+d; if(j<0||j>=o.length) return;
@@ -1808,6 +1941,7 @@ async function tExamEdit(id){
     <span class="badge ${exam.published?'g':'y'}">${exam.published?'منشور':'مسودة'}</span></div>
     <div style="margin-top:8px">${exSchedFields(exam)}<button class="btn sm sec" onclick="tExamSched('${id}')">حفظ الشعبة والموعد</button></div>
     <label class="row" style="gap:8px;margin:8px 0"><input type="checkbox" ${exam.shuffle_options?'checked':''} onchange="tExamShuf('${id}',this.checked)" style="width:auto"> اخلط ترتيب الاختيارات لكل طالب</label>
+    <label class="row" style="gap:8px;margin:8px 0"><input type="checkbox" ${exam.show_review?'checked':''} onchange="tExamRev('${id}',this.checked)" style="width:auto"> بعد التسليم، الطالب يشوف إجاباته والإجابات الصحيحة (مراجعة الامتحان)</label>
     <div class="hint">${esc(exam.description||'')} · ${exam.duration_minutes||10} ${arN(exam.duration_minutes||10,'دقيقة','دقيقتين','دقائق','دقيقة')} · ${(qs||[]).length} ${arN((qs||[]).length,'سؤال','سؤالين','أسئلة','سؤال')}</div>
   </div>
   <div class="card"><div class="sec-title"><span class="tic">${ic('plus',17)}</span><h3>إضافة سؤال</h3></div>
@@ -1820,9 +1954,11 @@ async function tExamEdit(id){
       <option value="match">وصّل (مطابقة)</option>
       <option value="code">اكتب كود بايثون (تصحيح تلقائي)</option>
     </select></div>
-    <div class="field"><input id="q-text" placeholder="نص السؤال"></div>
+    ${rtBarHtml()}
+    <div class="field"><label>نص السؤال</label>${rtEdHtml('q-text','اكتب نص السؤال هنا','',70)}</div>
+    <div class="field"><label>سطر شرح يظهر للطالب في مراجعة الإجابات (اختياري)</label><input id="q-expl" maxlength="300" placeholder="مثال: الضرب بيتحسب قبل الجمع"></div>
     <div class="field"><label>كود يظهر مع السؤال (اختياري)</label><textarea id="q-code" rows="3" style="direction:ltr;text-align:left;font-family:Consolas,monospace"></textarea></div>
-    <div id="q-opts-mcq">${[0,1,2,3].map(i=>`<div class="field" style="display:flex;align-items:center;gap:8px"><input type="radio" name="q-correct" id="q-correct-${i}" style="width:auto"><input id="q-opt-${i}" placeholder="الاختيار ${['أ','ب','ج','د'][i]}" style="flex:1"></div>`).join('')}</div>
+    <div id="q-opts-mcq">${[0,1,2,3].map(i=>`<div class="field" style="display:flex;align-items:center;gap:8px"><input type="radio" name="q-correct" id="q-correct-${i}" style="width:auto"><div style="flex:1">${rtEdHtml('q-opt-'+i,'الاختيار '+['أ','ب','ج','د'][i])}</div></div>`).join('')}</div>
     <div id="q-opts-tf" style="display:none">
       <div class="row">
         <label class="opt" style="flex:1"><input type="radio" name="q-tf" id="q-tf-0"> صح</label>
@@ -1846,14 +1982,14 @@ async function tExamEdit(id){
       const pts=q.points||1;
       const tname=QT_NAMES[q.qtype]||'اختيارات';
       const qdesc=q.qtype==='out'?`✅ الناتج: ${(q.correct_answers||[]).map(esc).join(' / ')}`
-        :q.qtype==='order'?'✅ الترتيب: '+(q.correct_answers||[]).map(i=>esc((q.options||[])[i])).join(' ← ')
-        :q.qtype==='match'?'✅ '+(q.options&&q.options.left||[]).map((l,k)=>esc(l)+' = '+esc(((q.options||{}).right||[])[(q.correct_answers||[])[k]])).join(' · ')
+        :q.qtype==='order'?'✅ الترتيب: '+(q.correct_answers||[]).map(i=>rtText((q.options||[])[i]||'')).join(' ← ')
+        :q.qtype==='match'?'✅ '+(q.options&&q.options.left||[]).map((l,k)=>rich(l)+' = '+esc(((q.options||{}).right||[])[(q.correct_answers||[])[k]])).join(' · ')
         :q.qtype==='code'?`${(q.options||[]).length} حالة اختبار`
         :q.qtype==='tf'
         ?`${q.correct_index===0?'✅':'▫️'} صح · ${q.correct_index===1?'✅':'▫️'} خطأ`
         :q.qtype==='fill'
         ?`✅ الإجابة: ${(q.correct_answers||[]).map(esc).join(' / ')}`
-        :(q.options||[]).map((o,oi)=>`${oi===q.correct_index?'✅':'▫️'} ${esc(o)}`).join(' · ');
+        :(q.options||[]).map((o,oi)=>`${oi===q.correct_index?'✅':'▫️'} ${rich(o)}`).join(' · ');
       return `<div class="frow"><div class="grow"><b>س${i+1}:</b> ${qBody(q.question)} <span class="badge sec" style="font-size:11px">${tname}</span> <span class="hint">(${pts} ${arN(pts,'درجة','درجتين','درجات','درجة')})</span>
       <div class="hint">${qdesc}</div></div>
       ${attempts&&attempts.length?`<span class="badge ${c/attempts.length>=0.6?'g':'r'}">${c}/${attempts.length} صح</span>`:''}
@@ -1868,6 +2004,7 @@ async function tExamEdit(id){
 }
 async function tExamSched(id){ try{ await api(sb.from('exams').update(exSchedRead()).eq('id',id)); toast('اتحفظت الشعبة والموعد'); tExamEdit(id); }catch(e){ toast(errMsg(e),true); } }
 async function tExamShuf(id,on){ try{ await api(sb.from('exams').update({shuffle_options:on}).eq('id',id)); toast(on?'هيتخلط ترتيب الاختيارات':'ترتيب الاختيارات ثابت'); }catch(e){ toast(errMsg(e),true); } }
+async function tExamRev(id,on){ try{ await api(sb.from('exams').update({show_review:on}).eq('id',id)); toast(on?'الطلبة هيشوفوا مراجعة الإجابات بعد التسليم':'اتقفلت مراجعة الإجابات'); }catch(e){ toast(errMsg(e),true); } }
 function tQTypeUI(){
   const t=(document.getElementById('q-type')||{}).value||'mcq';
   document.getElementById('q-opts-mcq').style.display=t==='mcq'?'':'none';
@@ -1879,12 +2016,13 @@ function tQTypeUI(){
 }
 function normAns(t){return String(t||'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').toLowerCase().replace(/\s+/g,' ').trim();}
 async function tQuestionAdd(examId){
-  let question=v('q-text').trim(); if(!question) return toast('اكتب نص السؤال',true);
+  let question=rtVal('q-text'); if(!question) return toast('اكتب نص السؤال',true);
+  if(rtLen('q-text')>500) return toast('نص السؤال طويل، خلّيه أقل من 500 حرف',true);
   const qcode=v('q-code').replace(/```/g,'').trim(); if(qcode) question+='\n```\n'+qcode+'\n```';
   const qtype=(document.getElementById('q-type')||{}).value||'mcq';
-  const row={exam_id:examId,question,qtype,points:Number(v('q-points'))||1};
+  const row={exam_id:examId,question,qtype,points:Number(v('q-points'))||1,expl:v('q-expl').trim()};
   if(qtype==='mcq'){
-    const options=[0,1,2,3].map(i=>v('q-opt-'+i).trim());
+    const options=[0,1,2,3].map(i=>rtVal('q-opt-'+i));
     if(options.some(o=>!o)) return toast('اكتب الاختيارات الأربعة',true);
     let correct=-1; for(let i=0;i<4;i++){const r=document.getElementById('q-correct-'+i); if(r&&r.checked) correct=i;}
     if(correct<0) return toast('علّم الإجابة الصحيحة جنب الاختيار الصح',true);
@@ -2744,7 +2882,7 @@ async function tAnalytics(body){
   // متوسط التقييمات
   const asmAvg=asm.map(a=>{const sc=scores.filter(s=>s.assessment_id===a.id&&s.score!=null);const avg=sc.length?sc.reduce((x,y)=>x+Number(y.score),0)/sc.length:null;return {t:a.title,n:sc.length,avg,max:Number(a.max_score),pct:avg==null?null:avg*100/Number(a.max_score)};}).filter(x=>x.n).slice(-8);
   // أضعف أسئلة الاختبارات
-  const qStat=qs.map(q=>{let n=0,c=0;attempts.filter(a=>a.exam_id===q.exam_id&&a.answers).forEach(a=>{const av=a.answers[q.id];if(av==null||av==='')return;n++;if(qFrac(q,av)===1)c++;});return {q:q.question,ex:(exams.find(e=>e.id===q.exam_id)||{}).title||'',n,pct:n?c*100/n:null};}).filter(x=>x.n>=1).sort((a,b)=>a.pct-b.pct).slice(0,6);
+  const qStat=qs.map(q=>{let n=0,c=0;attempts.filter(a=>a.exam_id===q.exam_id&&a.answers).forEach(a=>{const av=a.answers[q.id];if(av==null||av==='')return;n++;if(qFrac(q,av)===1)c++;});return {q:rtText(q.question),ex:(exams.find(e=>e.id===q.exam_id)||{}).title||'',n,pct:n?c*100/n:null};}).filter(x=>x.n>=1).sort((a,b)=>a.pct-b.pct).slice(0,6);
   const card=(ti,ic2,inner)=>`<div class="card"><div class="sec-title"><span class="tic">${ic(ic2,17)}</span><h3>${ti}</h3></div>${inner}</div>`;
   const empty='<p class="mut">لسه مفيش بيانات كفاية.</p>';
   body.innerHTML=`<div class="card"><div class="sec-title"><span class="tic">${ic('chart',17)}</span><h3>التحليلات</h3></div>
@@ -3140,7 +3278,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f44';
+const BUILD='f45';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
@@ -4457,15 +4595,17 @@ async function qeOpen(kind,id,parent,affected){
     const r=await api(sb.from(cfg.t).select('*').eq('id',id)); const q=r&&r[0]; if(!q) return toast('السؤال مش موجود',true);
     const qt=kind==='exam'?(q.qtype||'mcq'):'mcq';
     const opts=(q.options||[]).slice(); while(opts.length<(kind==='exam'?4:Math.max(4,opts.length))) opts.push('');
-    let body=`<div class="field"><label>نص السؤال</label><textarea id="qe-q" rows="3" maxlength="500">${esc(q.question)}</textarea></div>`;
+    let body=kind==='exam'
+      ?`${rtBarHtml()}<div class="field"><label>نص السؤال</label>${rtEdHtml('qe-q','',rtInit(q.question),70)}</div>`
+      :`<div class="field"><label>نص السؤال</label><textarea id="qe-q" rows="3" maxlength="500">${esc(q.question)}</textarea></div>`;
     if(qt==='mcq'){
-      body+=`<label class="hint">الاختيارات (علّم الدائرة جنب الصحيح، والفاضي بيتتجاهل)</label>`+opts.map((o,i)=>`<div class="field" style="display:flex;align-items:center;gap:8px"><input type="radio" name="qe-c" id="qe-c${i}" style="width:auto" ${i===q.correct_index?'checked':''}><input id="qe-o${i}" value="${esc(o)}" maxlength="200" style="flex:1" placeholder="الاختيار ${i+1}"></div>`).join('');
+      body+=`<label class="hint">الاختيارات (علّم الدائرة جنب الصحيح، والفاضي بيتتجاهل)</label>`+opts.map((o,i)=>`<div class="field" style="display:flex;align-items:center;gap:8px"><input type="radio" name="qe-c" id="qe-c${i}" style="width:auto" ${i===q.correct_index?'checked':''}>${kind==='exam'?`<div style="flex:1">${rtEdHtml('qe-o'+i,'الاختيار '+(i+1),rtInit(o))}</div>`:`<input id="qe-o${i}" value="${esc(o)}" maxlength="200" style="flex:1" placeholder="الاختيار ${i+1}">`}</div>`).join('');
     }else if(qt==='tf'){
       body+=`<div class="row"><label class="opt" style="flex:1"><input type="radio" name="qe-c" id="qe-c0" ${q.correct_index===0?'checked':''}> صح</label><label class="opt" style="flex:1"><input type="radio" name="qe-c" id="qe-c1" ${q.correct_index===1?'checked':''}> خطأ</label></div>`;
     }else{
       body+=`<div class="field"><label>الإجابات المقبولة (افصل بينها بفاصلة)</label><input id="qe-a" value="${esc((q.correct_answers||[]).join(', '))}"></div>`;
     }
-    if(kind==='exam') body+=`<div class="field"><label>درجة السؤال</label><input id="qe-p" type="number" min="1" value="${q.points||1}" style="max-width:100px"></div>`;
+    if(kind==='exam') body+=`<div class="field"><label>سطر الشرح في المراجعة (اختياري)</label><input id="qe-x" maxlength="300" value="${esc(q.expl||'')}"></div><div class="field"><label>درجة السؤال</label><input id="qe-p" type="number" min="1" value="${q.points||1}" style="max-width:100px"></div>`;
     if(cfg.secs) body+=`<div class="field"><label>وقت السؤال (ثواني)</label><input id="qe-s" type="number" min="5" max="120" value="${q.secs||20}" style="max-width:100px"></div>`;
     if(cfg.expl) body+=`<div class="field"><label>شرح الإجابة (اختياري)</label><input id="qe-e" maxlength="1000" value="${esc(q.explanation||'')}"></div>`;
     body+=`<p class="hint" style="background:#eff6ff;border-radius:10px;padding:8px 10px">درجات الطلبة اللي جاوبوا قبل كده بتفضل زي ما هي. التعديل بيأثر على الطلبة اللي هيجاوبوا بعد كده بس.${affected?` <b>(${affected})</b>`:''}</p>
@@ -4480,11 +4620,12 @@ async function qeOpen(kind,id,parent,affected){
 }
 async function qeSave(kind,id,parent,affected){
   const cfg=QE[kind], m=document.getElementById('qe-m'); if(!m) return; const q=m._q, qt=m._qt;
-  const question=v('qe-q').trim(); if(!question) return toast('اكتب نص السؤال',true);
+  const question=kind==='exam'?rtVal('qe-q'):v('qe-q').trim(); if(!question) return toast('اكتب نص السؤال',true);
+  if(kind==='exam'&&rtLen('qe-q')>500) return toast('نص السؤال طويل، خلّيه أقل من 500 حرف',true);
   const row={question};
   if(qt==='mcq'){
     const o=[]; let ci=-1;
-    for(let i=0;i<cfg.max+2;i++){ const e=document.getElementById('qe-o'+i); if(!e) break; const t=e.value.trim(); if(t){ if(document.getElementById('qe-c'+i).checked) ci=o.length; o.push(t); } }
+    for(let i=0;i<cfg.max+2;i++){ const e=document.getElementById('qe-o'+i); if(!e) break; const t=e.classList&&e.classList.contains('rt-ed')?rtVal('qe-o'+i):e.value.trim(); if(t){ if(document.getElementById('qe-c'+i).checked) ci=o.length; o.push(t); } }
     if(kind==='exam'&&o.length!==4) return toast('اكتب الاختيارات الأربعة',true);
     if(o.length<2) return toast('اكتب اختيارين على الأقل',true);
     if(ci<0) return toast('علّم الإجابة الصحيحة',true);
@@ -4495,7 +4636,7 @@ async function qeSave(kind,id,parent,affected){
   }else{
     const a=v('qe-a').split(/[,،]/).map(x=>x.trim()).filter(Boolean); if(!a.length) return toast('اكتب إجابة صحيحة واحدة على الأقل',true); row.correct_answers=a;
   }
-  if(kind==='exam') row.points=Math.max(1,Math.round(Number(v('qe-p'))||1));
+  if(kind==='exam'){ row.points=Math.max(1,Math.round(Number(v('qe-p'))||1)); row.expl=v('qe-x').trim(); }
   if(cfg.secs) row.secs=Math.min(120,Math.max(5,Math.round(Number(v('qe-s'))||20)));
   if(cfg.expl) row.explanation=v('qe-e').trim();
   const keyChanged=JSON.stringify(q.options||null)!==JSON.stringify(row.options||q.options||null)||(row.correct_index!=null&&row.correct_index!==q.correct_index)||(row.correct_answers&&JSON.stringify(row.correct_answers)!==JSON.stringify(q.correct_answers));
