@@ -4101,7 +4101,7 @@ async function sProjAdd(){
   const b=document.getElementById('pj-send'); b.disabled=true;
   try{
     const r=await api(sb.rpc('add_project',{p_title:t,p_desc:v('pj-d'),p_link:l,p_code:v('pj-c'),p_image:projPic}));
-    if(!r.ok){ const m={too_many:'وصلت للحد الأقصى (5 مشاريع). امسح مشروع قديم.',bad_link:'الرابط غير صالح',bad_image:'الصورة غير صا��حة',too_long:'النص طويل',bad_title:'اسم المشروع غير صالح',no_student:'حسابك مش مفعّل'}; throw new Error(m[r.error]||'تعذر الرفع'); }
+    if(!r.ok){ const m={too_many:'وصلت للحد الأقصى (5 مشاريع). امسح مشروع قديم.',bad_link:'الرابط غير صالح',bad_image:'الصورة غير صالحة',too_long:'النص طويل',bad_title:'اسم المشروع غير صالح',no_student:'حسابك مش مفعّل'}; throw new Error(m[r.error]||'تعذر الرفع'); }
     toast('اترفع المشروع'); viewStudent('proj');
   }catch(e){ toast(errMsg(e),true); b.disabled=false; }
 }
