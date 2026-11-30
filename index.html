@@ -3320,7 +3320,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f49';
+const BUILD='f50';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
@@ -3825,6 +3825,7 @@ function tExtrasOpen(k){ tExSub=k; const b=document.getElementById('tbody'); if(
 async function tExtras(body){
   if(!tExSub){
     body.innerHTML=`<div class="card"><div class="sec-title"><span class="tic">${ic('star',17)}</span><h3>إضافات</h3></div><p class="mut" style="margin-bottom:12px">أدوات إضافية بتساعدك في المتابعة.</p>
+      <button class="btn sec" style="width:100%;margin-bottom:10px;text-align:right" onclick="tExtrasOpen('pres')">${ic('users',15)} المتصلين الآن والزيارات</button>
       <button class="btn sec" style="width:100%;margin-bottom:10px;text-align:right" onclick="tExtrasOpen('attn')">${ic('alert',15)} محتاجين متابعة</button>
       <button class="btn sec" style="width:100%;margin-bottom:10px;text-align:right" onclick="tExtrasOpen('hint')">${ic('spark',15)} تلميحات التمارين</button>
       <button class="btn sec" style="width:100%;margin-bottom:10px;text-align:right" onclick="tExtrasOpen('skill')">${ic('chart',15)} خريطة المهارات</button>
@@ -3834,6 +3835,7 @@ async function tExtras(body){
     return;
   }
   const back=`<button class="btn sm sec mb" onclick="tExtrasOpen(null)">رجوع لـ إضافات</button>`;
+  if(tExSub==='pres') return tPres(body,back);
   if(tExSub==='sim') return tSim(body,back);
   if(tExSub==='sotw') return tSotw(body,back);
   if(tExSub==='attn') return tAttn(body,back);
@@ -4761,5 +4763,49 @@ tHwOpen=async function(id){
 };
 
 </script>
-<script>boot();</script>
+<script>boot();
+/* ===== presence (f50): students ping, teacher reads ===== */
+let _presFirst=true, _presOn=true;
+function presAct(){
+  try{ if(typeof examState!=='undefined'&&examState&&examState.qs) return 'exam_take'; }catch(e){}
+  return S.tab||'home';
+}
+async function presPing(){
+  if(S.role!=='student'||!S.profile||S.tab==='pending'||document.hidden||!_presOn) return;
+  try{ const r=await sb.rpc('presence_ping',{p_act:presAct(),p_new:_presFirst}); if(r&&r.error){ _presOn=false; return; } _presFirst=false; }catch(e){ _presOn=false; }
+}
+setInterval(presPing,60000);
+setTimeout(presPing,4000);
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) presPing(); });
+const PRES_ACT={home:'الرئيسية',att:'حضوري',grades:'درجاتي',exams:'قايمة الاختبارات',exam_take:'بيحل اختبار',hw:'الواجبات',py:'محرر بايثون',rank:'الترتيب والشارات',live:'حصص أونلاين',quiz:'مسابقة مباشرة',oc:'مسابقة مفتوحة',qb:'بنك التدريب',daily:'تحدي اليوم',proj:'المشاريع',cert:'شهاداتي',idc:'بطاقتي',ask:'اسأل المدرس',files:'دروس المنهج',lessons:'دروس المنهج',ann:'الإعلانات',tools:'الأدوات',extras:'إضافات',other:'بيتصفح المنصة'};
+function presAgo(t){
+  if(!t) return 'لسه ما دخلش';
+  const m=Math.max(0,Math.round((Date.now()-Date.parse(t))/60000));
+  if(m<1) return 'دلوقتي'; if(m<60) return 'من '+m+' دقيقة'; const h=Math.round(m/60); if(h<24) return 'من '+h+' ساعة';
+  const d=Math.round(h/24); return 'من '+d+' يوم';
+}
+async function tPres(body,back){
+  body.innerHTML=`<div class="card">${back}<div class="center" style="padding:20px"><div class="spin" style="border-color:var(--pri);border-top-color:transparent"></div></div></div>`;
+  let r; try{ r=await api(sb.rpc('teacher_presence')); }catch(e){ body.innerHTML=`<div class="card">${back}<div class="empty">${esc(errMsg(e))}</div></div>`; return; }
+  if(!r){ body.innerHTML=`<div class="card">${back}<div class="empty">غير متاح</div></div>`; return; }
+  const now=Date.parse(r.now), st=r.students||[];
+  const on=st.filter(x=>x.last_seen&&now-Date.parse(x.last_seen)<150000);
+  const rest=st.filter(x=>!on.includes(x));
+  const row=(x,live)=>`<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #eef0f4">
+    <span style="width:11px;height:11px;border-radius:50%;flex:none;background:${live?'#22c55e':'#cbd5e1'}"></span>
+    <div style="flex:1;min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.name)}</b>
+    <span class="mut" style="font-size:.85em">${live?esc(PRES_ACT[x.act]||'بيتصفح المنصة'):('آخر ظهور '+presAgo(x.last_seen)+(x.last_seen?' · '+esc(PRES_ACT[x.act]||''):''))}</span></div></div>`;
+  const box=(n,l)=>`<div style="flex:1;text-align:center;background:#f5f7ff;border-radius:12px;padding:10px 4px"><div style="font-size:1.6em;font-weight:800;color:var(--pri)">${n}</div><div class="mut" style="font-size:.78em">${l}</div></div>`;
+  const mx=Math.max(1,...(r.days||[]).map(d=>d.n));
+  const DN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  const bars=(r.days||[]).map(d=>{ const w=new Date(d.day+'T12:00:00'); return `<div style="flex:1;text-align:center"><div style="height:60px;display:flex;align-items:flex-end;justify-content:center"><div style="width:70%;background:var(--pri);border-radius:4px 4px 0 0;height:${Math.round(d.n/mx*100)}%;min-height:${d.n?3:0}px"></div></div><div style="font-size:.72em;font-weight:700">${d.n}</div><div class="mut" style="font-size:.66em">${DN[w.getDay()]}</div></div>`; }).join('');
+  body.innerHTML=`<div class="card">${back}<div class="sec-title"><span class="tic">${ic('users',17)}</span><h3>المتصلين الآن والزيارات</h3></div>
+   <div style="display:flex;gap:8px;margin-bottom:12px">${box(on.length,'متصل الآن')}${box(r.today,'زاروا النهارده')}${box(r.week,'زاروا الأسبوع ده')}</div>
+   <p class="mut" style="font-size:.82em;margin-bottom:10px">الأسبوع من السبت للجمعة. الأرقام بعدد الطلاب المسجلين اللي دخلوا (من أصل ${r.total}). المتصل = ظهر في آخر دقيقتين ونص.</p>
+   <div style="display:flex;gap:4px;margin-bottom:14px">${bars}</div>
+   <h4 style="margin:6px 0">متصلين الآن (${on.length})</h4>${on.length?on.map(x=>row(x,true)).join(''):'<div class="empty">مفيش حد متصل دلوقتي</div>'}
+   <h4 style="margin:14px 0 6px">باقي الطلاب</h4>${rest.map(x=>row(x,false)).join('')}
+   <button class="btn sm sec" style="margin-top:12px" onclick="tExtrasOpen('pres')">تحديث</button></div>`;
+}
+</script>
 </body></html>
