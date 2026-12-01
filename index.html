@@ -190,6 +190,42 @@ html:not([data-theme]) .tab.x-fc:not(.on){background:#fdf2f8;border-color:#f472b
 html:not([data-theme]) .tab.x-ex:not(.on){background:#eef2ff;border-color:#a5b4fc;color:#3730a3}
 html:not([data-theme]) .tab.x-fl:not(.on){background:#ecfdf5;border-color:#6ee7b7;color:#065f46}
 html:not([data-theme]) .tab.x-oc:not(.on){background:#fff7ed;border-color:#fdba74;color:#9a3412}
+
+.fcx{perspective:1100px;position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fci{display:grid;transition:transform .6s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d;will-change:transform}
+.fcx.fl .fci{transform:rotateY(180deg)}
+.fcf,.fcb{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:22px;padding:26px 20px;min-height:320px;display:flex;flex-direction:column;justify-content:center;gap:12px;border:2px solid #f9a8d4;background:linear-gradient(160deg,#fff 0%,#fdf2f8 100%)}
+.fcb{transform:rotateY(180deg);border-color:#86efac;background:linear-gradient(160deg,#fff 0%,#f0fdf4 100%)}
+.fctag{align-self:flex-start;background:linear-gradient(135deg,#ec4899,#be185d);color:#fff;border-radius:999px;padding:4px 14px;font-size:13px;font-weight:800}
+.fctag.g{background:linear-gradient(135deg,#22c55e,#15803d)}
+.fctxt{font-size:20px;font-weight:800;line-height:1.9;white-space:pre-wrap;color:#131c33}
+.fcans{font-size:18px;font-weight:700}
+.fctap{font-size:13px;color:#9d174d;opacity:.8}
+.fcq{font-size:13px;color:#5b6b8c;border-top:1px dashed #cbd5e1;padding-top:8px}
+.fcin{animation:fcin .4s ease-out}
+@keyframes fcin{from{opacity:0;transform:translateX(34px) scale(.97)}to{opacity:1;transform:none}}
+.fcx.fcgood{animation:fcgood .5s ease-in forwards}
+.fcx.fcbad{animation:fcbad .5s ease-in forwards}
+@keyframes fcgood{0%{transform:none}35%{transform:scale(1.04)}100%{transform:translateX(-60%) rotate(-5deg);opacity:0}}
+@keyframes fcbad{0%,100%{transform:none}15%{transform:translateX(-9px)}30%{transform:translateX(9px)}45%{transform:translateX(-6px)}60%{transform:translateX(6px)}100%{transform:translateX(0);opacity:.15}}
+.fcfx{position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center}
+.fcpop{font-size:76px;line-height:1;color:#16a34a;animation:fcpop .5s ease-out forwards;opacity:0}
+.fcpop.rv{color:#d97706}
+@keyframes fcpop{0%{transform:scale(.3);opacity:0}40%{transform:scale(1.25);opacity:1}100%{transform:scale(1);opacity:.9}}
+.fcpt{position:absolute;font-size:22px;opacity:0;animation:fcpt .75s ease-out forwards}
+@keyframes fcpt{0%{transform:translate(0,0) scale(.4);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.1);opacity:0}}
+.fcbar{height:9px;border-radius:99px;background:#fce7f3;overflow:hidden}
+.fcbar i{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#ec4899,#f59e0b);transform-origin:right;transition:transform .5s ease}
+.fcgo{background:linear-gradient(135deg,#ec4899,#be185d);border-color:transparent;font-size:17px;padding-top:14px;padding-bottom:14px}
+.fcok{background:linear-gradient(135deg,#22c55e,#15803d);border-color:transparent;color:#fff;font-size:17px;padding-top:14px;padding-bottom:14px}
+.btn.sec.fcrv{font-size:15px;border:2px solid #fbbf24;color:#92400e;background:#fffbeb;padding-left:6px;padding-right:6px;white-space:nowrap}
+.fcok:active,.fcgo:active,.fcrv:active{transform:scale(.96)}
+.fcstk{animation:fcpop2 .4s ease-out}
+@keyframes fcpop2{from{transform:scale(.6)}to{transform:scale(1)}}
+.fcend{animation:fcin .45s ease-out}
+.fcbig{font-size:64px;line-height:1;animation:fcbounce 1s ease-out}
+@keyframes fcbounce{0%{transform:scale(.3)}50%{transform:scale(1.3) rotate(-8deg)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.fci{transition:none}.fcin,.fcend,.fcbig,.fcstk,.fcpt{animation:none}.fcx.fcgood,.fcx.fcbad{animation:none}.fcbar i{transition:none}}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .chip{background:#f1f4fb;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;color:var(--mut);font-weight:600}
 .chip.on{background:#e0e7ff;border-color:var(--pri);color:var(--pri-d);font-weight:800}
@@ -3392,7 +3428,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f62';
+const BUILD='f63';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
@@ -3928,23 +3964,40 @@ async function fcStart(u){
 }
 function fcCard(){
   const body=document.getElementById('sbody'), r=fcRun;
-  if(r.i>=r.D.length){ body.innerHTML=`<div class="card" style="text-align:center"><h3>خلصت الكروت 🎉</h3><p>عرفت ${r.known} من ${r.D.length}.</p><div class="row" style="gap:8px;justify-content:center"><button class="btn" onclick="fcStart(${r.u})">جولة جديدة</button><button class="btn sec" onclick="viewStudent('fc')">رجوع</button></div></div>`; return; }
-  const c=r.D[r.i];
-  body.innerHTML=`<div class="card"><div class="row mb"><b class="grow">فلاش كاردز</b><span class="badge b">${r.i+1} / ${r.D.length}</span></div>
-    <div id="fc-c" class="card" style="margin:0 0 10px;padding:16px;min-height:170px"><div class="hint">السؤال</div><div style="font-weight:700;line-height:1.9;white-space:pre-wrap">${esc(c.front)}</div></div>
-    <div id="fc-r" class="row" style="gap:8px"><button class="btn" id="fc-flip" onclick="fcFlip()">اقلب الكارت</button><button class="btn sec" onclick="viewStudent('fc')">إنهاء</button></div></div>`;
+  if(r.i>=r.D.length){
+    const pc=r.D.length?Math.round(r.known/r.D.length*100):0;
+    body.innerHTML=`<div class="card fcend" style="text-align:center;padding:26px 16px"><div class="fcbig">🎉</div><h3 style="font-size:22px;margin:8px 0">خلصت الكروت!</h3><p style="font-size:17px;margin:0 0 6px">عرفت <b>${r.known}</b> من ${r.D.length}</p><div class="fcbar" style="margin:10px auto 16px;max-width:260px"><i style="transform:scaleX(${pc/100})"></i></div><div class="row" style="gap:8px;justify-content:center"><button class="btn fcgo" onclick="fcStart(${r.u})">جولة جديدة</button><button class="btn sec" onclick="viewStudent('fc')">رجوع</button></div></div>`; return; }
+  const c=r.D[r.i]; r.flipped=false; r.busy=false;
+  body.innerHTML=`<div class="card fcwrap"><div class="row mb" style="gap:8px"><b class="grow" style="font-size:16px">فلاش كاردز</b>${r.streak>=2?`<span class="badge y fcstk">🔥 ${r.streak} ورا بعض</span>`:''}<span class="badge b">${r.i+1} / ${r.D.length}</span></div>
+    <div class="fcbar mb"><i style="transform:scaleX(${r.i/r.D.length})"></i></div>
+    <div class="fcx fcin" id="fc-x" onclick="fcFlip()"><div class="fci" id="fc-i">
+      <div class="fcf"><span class="fctag">السؤال</span><div class="fctxt">${esc(c.front)}</div><div class="fctap">اضغط على الكارت عشان تقلبه ↻</div></div>
+      <div class="fcb"><span class="fctag g">الإجابة</span><div class="fctxt fcans" id="fc-ans"></div><div class="fcq">السؤال: ${esc(c.front.length>90?c.front.slice(0,90)+'...':c.front)}</div></div>
+    </div><div class="fcfx" id="fc-fx"></div></div>
+    <div id="fc-r" class="row" style="gap:8px;margin-top:12px"><button class="btn fcgo" style="flex:1" id="fc-flip" onclick="fcFlip()">اقلب الكارت</button><button class="btn sec" onclick="viewStudent('fc')">إنهاء</button></div></div>`;
 }
 async function fcFlip(){
-  const c=fcRun.D[fcRun.i], b=document.getElementById('fc-flip'); b.disabled=true;
+  const r=fcRun; if(!r||r.flipped||r.busy) return; r.busy=true;
+  const c=r.D[r.i], b=document.getElementById('fc-flip'); if(b) b.disabled=true;
   try{ const x=await api(sb.rpc('fc_flip',{p_card:c.id})); if(!x.ok) throw new Error('تعذر عرض الإجابة');
-    const el=document.getElementById('fc-c'); el.style.borderColor='#86efac'; el.style.background='#f0fdf4';
-    el.innerHTML=`<div class="hint">الإجابة</div><div style="line-height:1.9;white-space:pre-wrap">${esc(x.back)}</div><div class="hint mt">السؤال: ${esc(c.front.length>90?c.front.slice(0,90)+'...':c.front)}</div>`;
-    document.getElementById('fc-r').innerHTML=`<button class="btn" style="background:#16a34a;border-color:#16a34a" onclick="fcRate(true)">عرفتها ✓</button><button class="btn sec" onclick="fcRate(false)">محتاج أراجعها</button>`;
-  }catch(e){ toast(errMsg(e),true); b.disabled=false; }
+    document.getElementById('fc-ans').textContent=x.back;
+    document.getElementById('fc-x').classList.add('fl'); r.flipped=true;
+    document.getElementById('fc-r').innerHTML=`<button class="btn fcok" style="flex:1" onclick="fcRate(true)">عرفتها ✓</button><button class="btn sec fcrv" style="flex:1" onclick="fcRate(false)">محتاج أراجعها</button>`;
+  }catch(e){ toast(errMsg(e),true); if(b) b.disabled=false; }
+  r.busy=false;
 }
 async function fcRate(k){
-  const c=fcRun.D[fcRun.i];
-  try{ await api(sb.rpc('fc_rate',{p_card:c.id,p_known:k})); if(k) fcRun.known++; fcRun.i++; fcCard(); }catch(e){ toast(errMsg(e),true); }
+  const r=fcRun; if(!r||r.busy) return; r.busy=true;
+  const c=r.D[r.i], x=document.getElementById('fc-x'), fx=document.getElementById('fc-fx');
+  document.querySelectorAll('#fc-r button').forEach(z=>z.disabled=true);
+  try{
+    const p=api(sb.rpc('fc_rate',{p_card:c.id,p_known:k}));
+    if(k){ fx.innerHTML='<b class="fcpop">✓</b>'+['✨','⭐','🎉','✨','⭐','🎉'].map((e,j)=>`<span class="fcpt" style="--dx:${(j-2.5)*34}px;--dy:${-50-(j%3)*22}px;animation-delay:${j*30}ms">${e}</span>`).join(''); x.classList.add('fcgood'); }
+    else { fx.innerHTML='<b class="fcpop rv">↻</b>'; x.classList.add('fcbad'); }
+    await Promise.all([p,new Promise(z=>setTimeout(z,520))]);
+    if(k){ r.known++; r.streak=(r.streak||0)+1; } else r.streak=0;
+    r.i++; fcCard();
+  }catch(e){ r.busy=false; document.querySelectorAll('#fc-r button').forEach(z=>z.disabled=false); x.classList.remove('fcgood','fcbad'); fx.innerHTML=''; toast(errMsg(e),true); }
 }
 /* ---- بنك الوحدات: أسئلة مرتبة بالوحدة والدرس بنتيجة فورية ---- */
 let bankUL=[], bankCur=null, bankQs=[];
