@@ -183,6 +183,10 @@ input[type=range]{width:100%}
 .tab.x-ex .ic.xc{background:linear-gradient(135deg,#6366f1,#4338ca)}
 .tab.x-fl .ic.xc{background:linear-gradient(135deg,#10b981,#047857)}
 .tab.x-oc .ic.xc{background:linear-gradient(135deg,#fb923c,#c2410c)}
+.tab.x-fc .ic.xc{background:linear-gradient(135deg,#f472b6,#be185d)}
+.tab.x-fc.on{background:linear-gradient(135deg,#ec4899,#be185d);box-shadow:0 3px 12px rgba(190,24,93,.4)}
+.tab.x-fc.on .ic.xc{background:rgba(255,255,255,.22)}
+html:not([data-theme]) .tab.x-fc:not(.on){background:#fdf2f8;border-color:#f472b6;color:#9d174d;box-shadow:0 2px 8px rgba(236,72,153,.2)}
 html:not([data-theme]) .tab.x-ex:not(.on){background:#eef2ff;border-color:#a5b4fc;color:#3730a3}
 html:not([data-theme]) .tab.x-fl:not(.on){background:#ecfdf5;border-color:#6ee7b7;color:#065f46}
 html:not([data-theme]) .tab.x-oc:not(.on){background:#fff7ed;border-color:#fdba74;color:#9a3412}
@@ -662,7 +666,7 @@ book:'<path d="M2 4h5a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-5a4 4 
 };
 function ic(n,s){return '<span class="ic"><svg width="'+(s||20)+'" height="'+(s||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+(ICONS[n]||'')+'</svg></span>'}
 
-const XTAB={exams:'x-ex',files:'x-fl',oc:'x-oc'};
+const XTAB={exams:'x-ex',files:'x-fl',oc:'x-oc',fc:'x-fc'};
 function tabBtn(t,fn,tab){const x=XTAB[t[0]]||'';const icn=t[0]==='oc'?'trophy':t[2];const i=ic(icn,16);return `<button class="tab ${x} ${tab===t[0]?'on':''}" onclick="${fn}('${t[0]}')">${x?i.replace('class="ic"','class="ic xc"'):i} ${t[1]}</button>`;}
 
 /* ================= branding ================= */
@@ -1045,14 +1049,14 @@ async function checkActivation(silent){
 async function viewStudent(tab){
   if(S.profile && S.profile.active===false) return viewStudentPending();
   await loadFeat(); const HID=S.feat||[];
-  const LAB=[['py','محرر بايثون','code'],['qb','بنك التدريب','book'],['bank','بنك الوحدات','clip'],['fc','فلاش كاردز','spark'],['proj','المشاريع','palette'],['tools','أدوات ذكية','spark'],['extras','إضافات','star']].filter(x=>!HID.includes(x[0])&&!(x[0]==='bank'&&HID.includes('qb'))&&!(x[0]==='extras'&&HID.includes('lab')));
+  const LAB=[['py','محرر بايثون','code'],['qb','بنك التدريب','book'],['bank','بنك الوحدات','clip'],['proj','المشاريع','palette'],['tools','أدوات ذكية','spark'],['extras','إضافات','star']].filter(x=>!HID.includes(x[0])&&!(x[0]==='bank'&&HID.includes('qb'))&&!(x[0]==='extras'&&HID.includes('lab')));
   if(tab==='lab') tab=(S.labLast&&LAB.some(x=>x[0]===S.labLast))?S.labLast:(LAB[0]?LAB[0][0]:'home');
   if(tab!=='home'&&HID.includes(tab)){ tab='home'; toast('الخاصية دي مقفولة حاليًا'); }
   const inLab=LAB.some(x=>x[0]===tab); if(inLab) S.labLast=tab;
   const navTab=inLab?'lab':tab;
   S.tab=tab;
   const p=S.profile;
-  let tabs=[['home','الرئيسية','home'],['att','حضوري','att'],['grades','درجاتي','chart'],['exams','الاختبارات','book'],['hw','الواجبات','clip'],['lab','ورشة البرمجة','code'],['rank','الترتيب والشارات','medal'],['live','حصص أونلاين','play'],['quiz','مسابقة مباشرة','star'],['oc','مسابقة مفتوحة','medal'],['daily','تحدي اليوم','spark'],['cert','شهاداتي','medal'],['idc','بطاقتي','user'],['ask','اسأل المدرس','chat'],['files','دروس المنهج','folder'],['ann','الإعلانات','mega']];
+  let tabs=[['home','الرئيسية','home'],['att','حضوري','att'],['grades','درجاتي','chart'],['exams','الاختبارات','book'],['hw','الواجبات','clip'],['lab','ورشة البرمجة','code'],['fc','فلاش كاردز','spark'],['rank','الترتيب والشارات','medal'],['live','حصص أونلاين','play'],['quiz','مسابقة مباشرة','star'],['oc','مسابقة مفتوحة','medal'],['daily','تحدي اليوم','spark'],['cert','شهاداتي','medal'],['idc','بطاقتي','user'],['ask','اسأل المدرس','chat'],['files','دروس المنهج','folder'],['ann','الإعلانات','mega']];
   tabs=tabs.filter(t=>t[0]==='home'||(t[0]==='lab'?LAB.length>0:!HID.includes(t[0])));
   root.innerHTML=`
   ${heroHTML('أهلًا '+p.name.split(' ')[0]+' · '+(p.group_name?'شعبة '+p.group_name:S.brand.grade), true)}
@@ -3388,7 +3392,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f61';
+const BUILD='f62';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
