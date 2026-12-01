@@ -2780,7 +2780,7 @@ async function sRank(body){
       return `<div class="bdg ${ok?'on':''}"><div class="bic">${ic('medal',26)}</div><b>${b[0]}</b><div class="hint">${b[1]}</div></div>`;}).join('')}</div></div>
   ${s.board_on&&s.board?`<div class="card"><div class="sec-title"><span class="tic">${ic('chart',17)}</span><h3>لوحة الشرف</h3></div>
     <div class="chips mb"><button class="chip on" id="bd-t0" onclick="sBoardTab(0)">الإجمالي</button><button class="chip" id="bd-t1" onclick="sBoardTab(1)">الأسبوع ده</button></div>
-    <div id="bd-body"></div><div class="hint mt" id="bd-hint">بتظهر الأسماء كاملة. أول 10 في شعبتك.</div></div>`:''}`;
+    <div id="bd-body"></div><div class="hint mt" id="bd-hint">بتشوف اسمك وترتيبك ونقاطك بس. أسماء باقي الطلاب مخفية للخصوصية.</div></div>`:''}`;
   sBoardData=[s.board_on&&s.board?s.board:null, null]; sBoardTab(0);
   try{ api(sb.rpc('my_week_board')).then(w=>{ sBoardData[1]=w&&w.board?w:null; }).catch(()=>{}); }catch(e){}
 }
@@ -2790,8 +2790,8 @@ function sBoardTab(i){
   document.getElementById('bd-t0').className='chip'+(i===0?' on':''); document.getElementById('bd-t1').className='chip'+(i===1?' on':'');
   const rows=i===0?sBoardData[0]:(sBoardData[1]&&sBoardData[1].board);
   if(i===1&&!sBoardData[1]){ b.innerHTML='<div class="hint">بيحمّل...</div>'; setTimeout(()=>{ const t=document.getElementById('bd-t1'); if(t&&t.classList.contains('on')) sBoardTab(1); },700); return; }
-  document.getElementById('bd-hint').textContent=i===1?'النقاط اللي جمعتها من السبت لحد دلوقتي، بتبدأ من الأول كل سبت.':'بتظهر الأسماء كاملة. أول 10 في شعبتك.';
-  b.innerHTML=(rows||[]).map((r,k)=>`<div class="frow ${r.me?'me':''}"><div class="avatar">${k+1}</div><div class="grow"><b>${esc(r.n)}</b>${r.me?' <span class="badge b">إنت</span>':''}</div><span class="badge ${k===0&&r.pts>0?'y':'g'}">${r.pts} نقطة</span></div>`).join('');
+  document.getElementById('bd-hint').textContent=i===1?'النقاط اللي جمعتها من السبت لحد دلوقتي، بتبدأ من الأول كل سبت.':'بتشوف اسمك وترتيبك ونقاطك بس. أسماء باقي الطلاب مخفية للخصوصية.';
+  b.innerHTML=(rows||[]).map((r,k)=>`<div class="frow ${r.me?'me':''}"><div class="avatar">${r.rank||k+1}</div><div class="grow"><b>${esc(r.n)}</b>${r.me?' <span class="badge b">إنت</span>':''}<div class="hint">ترتيبك ${r.rank||k+1} في شعبتك</div></div><span class="badge ${k===0&&r.pts>0?'y':'g'}">${r.pts} نقطة</span></div>`).join('');
 }
 
 /* ===================== تصحيح تلقائي لتمارين بايثون ===================== */
@@ -3129,7 +3129,7 @@ tSettings=async function(body){
   await _tSettingsBase(body);
   let on=true; try{ const r=await api(sb.from('settings').select('value').eq('key','leaderboard')); if(r&&r[0]&&r[0].value) on=r[0].value.on!==false; }catch(e){}
   body.insertAdjacentHTML('beforeend',`<div class="card"><div class="sec-title"><span class="tic">${ic('medal',17)}</span><h3>لوحة الشرف</h3></div>
-    <p class="mut">لوحة الشرف بتظهر للطلاب أول 10 في شعبتهم بالاسم الكامل. تقدر توقفها وتفضل النقاط والشارات ظاهرة لكل طالب لنفسه.</p>
+    <p class="mut">لوحة الشرف بتظهر لكل طالب اسمه وترتيبه في شعبته ونقاطه بس، من غير أسماء الطلاب التانيين. تقدر توقفها وتفضل النقاط والشارات ظاهرة لكل طالب لنفسه.</p>
     <label class="row" style="gap:8px"><input type="checkbox" id="set-lb" ${on?'checked':''} style="width:auto"> إظهار لوحة الشرف للطلاب</label>
     <button class="btn sm mt" onclick="tSaveLb()">${ic('check',16)} حفظ</button></div>`);
 };
@@ -3324,7 +3324,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f54';
+const BUILD='f55';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
