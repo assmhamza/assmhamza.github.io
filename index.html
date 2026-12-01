@@ -3388,7 +3388,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f60';
+const BUILD='f61';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
@@ -4031,7 +4031,6 @@ function sExtrasOpen(k){ exSub=k; const b=document.getElementById('sbody'); if(b
 async function sExtras(body){
   if(!exSub){
     body.innerHTML=`<div class="card"><div class="sec-title"><span class="tic">${ic('star',17)}</span><h3>إضافات</h3></div><p class="mut">أدوات مساعدة تذاكر بيها أحسن.</p>
-      <button class="btn sec" style="width:100%;margin-bottom:10px;text-align:right" onclick="tExtrasOpen('cp')">${ic('gear',15)} لوحة التحكم (أرقام، مفاتيح، روابط)</button>
       <button class="btn sec" style="width:100%;margin-bottom:10px;text-align:right" onclick="sExtrasOpen('week')">${ic('spark',15)} هدفي الأسبوعي وسلسلة الأسابيع</button>
       <button class="btn sec" style="width:100%;margin-bottom:10px;text-align:right" onclick="sExtrasOpen('mist')">${ic('book',15)} دفتر أخطائي</button>
       <button class="btn sec" style="width:100%;text-align:right" onclick="sExtrasOpen('skill')">${ic('chart',15)} خريطة مهاراتي</button></div>`;
@@ -4098,6 +4097,7 @@ function tExtrasOpen(k){ tExSub=k; const b=document.getElementById('tbody'); if(
 async function tExtras(body){
   if(!tExSub){
     body.innerHTML=`<div class="card"><div class="sec-title"><span class="tic">${ic('star',17)}</span><h3>إضافات</h3></div><p class="mut" style="margin-bottom:12px">أدوات إضافية بتساعدك في المتابعة.</p>
+      <button class="btn sec" style="width:100%;margin-bottom:10px;text-align:right" onclick="tExtrasOpen('cp')">${ic('gear',15)} لوحة التحكم (أرقام، مفاتيح، روابط)</button>
       <button class="btn sec" style="width:100%;margin-bottom:10px;text-align:right" onclick="tExtrasOpen('lab')">${ic('code',15)} معاينة ورشة الطالب</button>
       <button class="btn sec" style="width:100%;margin-bottom:10px;text-align:right" onclick="tExtrasOpen('bak')">${ic('folder',15)} نسخة احتياطية (تنزيل)</button>
       <button class="btn sec" style="width:100%;margin-bottom:10px;text-align:right" onclick="tExtrasOpen('pres')">${ic('users',15)} المتصلين الآن والزيارات</button>
@@ -4164,6 +4164,9 @@ function cpRender(){
    ${row('التسجيل الجديد',c.reg,"cpToggle('reg')",c.reg?'الطلاب الجداد يقدروا يسجلوا (وبتفعّلهم إنت).':'الطلاب الجداد مش هيقدروا يسجلوا. اللي عندهم حساب بيدخلوا عادي.')}
    ${row('قبول مبدئي للطلاب الجدد',c.auto,"cpToggle('auto')",c.auto?'الطالب الجديد بيتفعّل لوحده أول ما يسجل، من غير ما تضغط تفعيل. أي حد معاه اللينك يدخل.':'مقفول: الطالب الجديد بيستنى وإنت اللي بتفعّله من قايمة الطلاب.')}
    ${row('لوحة الشرف',c.board,"cpToggle('board')",'كل طالب بيشوف اسمه وترتيبه ونقاطه بس.')}</div>
+  <div class="card"><div class="sec-title"><span class="tic">${ic('gear',17)}</span><h3>نسخة المنصة</h3></div>
+   <p class="mut" style="margin-bottom:8px">النسخة على جهازك الآن: <b dir="ltr">${BUILD}</b>. لو فيه حاجة جديدة مش ظاهرة عندك اضغط الزر.</p>
+   <button class="btn sec" style="width:100%;text-align:right" onclick="cpForceRefresh()">${ic('gear',15)} تحديث المنصة على الجهاز ده</button></div>
   <div class="card"><div class="sec-title"><span class="tic">${ic('users',17)}</span><h3>اللي بيظهر للطلاب</h3></div>
    <p class="mut" style="font-size:.85em;margin-bottom:6px">اقفل أي قسم وهيختفي من قايمة الطالب. الرئيسية والخروج دايمًا ظاهرين. القفل بيخفي القسم من الشاشة، والبيانات نفسها ما بتتمسحش.</p>
    ${CP_FEATS.map(f=>row(f[1],!c.hid.includes(f[0]),"cpToggle('f:"+f[0]+"')")).join('')}</div>
@@ -4175,6 +4178,10 @@ function cpRender(){
   <div class="card"><div class="sec-title"><span class="tic">${ic('folder',17)}</span><h3>روابط الاستضافة وقاعدة البيانات</h3></div>
    <p class="mut" style="font-size:.85em;margin-bottom:8px">الروابط دي بتفتح بحسابك إنت. محدش يقدر يدخلها من غير بياناتك، ومتبعتش كلمات السر لأي حد.</p>
    ${CP_LINKS.map(l=>`<a class="btn sec" style="display:block;margin-bottom:8px;text-align:right;text-decoration:none" href="${l[1]}" target="_blank" rel="noopener">${esc(l[0])}</a>`).join('')}</div>`;
+}
+async function cpForceRefresh(){
+  try{ if('serviceWorker' in navigator){ const rs=await navigator.serviceWorker.getRegistrations(); for(const r of rs) await r.unregister(); } if(window.caches){ const ks=await caches.keys(); for(const k of ks) await caches.delete(k); } }catch(e){}
+  location.href=location.pathname+'?v='+Date.now();
 }
 async function cpToggle(k){
   const c=window._cp; if(!c) return;
