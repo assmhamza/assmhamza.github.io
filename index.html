@@ -897,7 +897,7 @@ function viewAbout(){
         <li>عمل بمدارس مصر والسعودية</li><li>خبرة في مجال التدريب أكثر من عشر سنوات</li>
         <li>حائز على شهادات وأوسمة من الدرجة الأولى</li><li>شغل منصب مدير إدارة التدريب بالمراكز التعليمية</li>
       </ul>
-      <p class="mut" style="font-size:.9em;margin:8px 0 12px">عن المنصة: مكان واحد لطلاب البرمجة فيه الحضور والدرجات والواجبات والاختبارات والمسابقات والشهادات.</p>
+      <p class="mut" style="font-size:.9em;margin:8px 0 12px">منصة تعليمية لطلاب البرمجة، تجمع الدروس والواجبات والاختبارات والمسابقات ومتابعة الحضور والدرجات في مكان واحد.</p>
       <a class="btn" href="https://wa.me/201114982069" target="_blank" rel="noopener" style="background:#16a34a;text-decoration:none;display:block">راسلني على واتساب</a>
     </div>
     <p class="center mt"><button class="btn" onclick="viewLanding()" style="width:80%;max-width:300px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;font-weight:800;box-shadow:0 4px 12px #d9770655">→ رجوع للشاشة الرئيسية</button></p>
@@ -2906,6 +2906,7 @@ function tTestAdd(){ document.getElementById('tt-list').insertAdjacentHTML('befo
 function tAutoToggle(){
   const on=v('hw-k')==='python';
   document.getElementById('hw-auto-wrap').style.display=on?'block':'none';
+  const qz=v('hw-k')==='quiz'; document.getElementById('hw-quiz-wrap').style.display=qz?'block':'none'; if(qz&&!qzQs.length) qzAdd('mcq'); else if(qz) qzDraw();
   const a=document.getElementById('hw-auto'); if(!on) a.checked=false; tAutoShow();
 }
 function tAutoShow(){ const on=document.getElementById('hw-auto').checked; document.getElementById('tt-wrap').style.display=on?'block':'none'; if(on&&!document.querySelector('#tt-list .trow2')) tTestAdd(); }
@@ -3074,21 +3075,46 @@ async function tHw(body){
     <div class="field"><label>عنوان الواجب</label><input id="hw-t" maxlength="200"></div>
     <div class="field"><label>الوصف / المطلوب</label><textarea id="hw-d" rows="3"></textarea></div>
     <div class="row mb"><div class="field grow"><label>الشعبة</label><select id="hw-g"><option value="">كل الشعب</option>${S.groups.map(g=>`<option value="${esc(g)}">${esc(g)}</option>`).join('')}</select></div>
-      <div class="field grow"><label>نوع التسليم</label><select id="hw-k" onchange="tAutoToggle()"><option value="text">نص</option><option value="python">كود بايثون (مع زر تجربة)</option></select></div></div>
+      <div class="field grow"><label>نوع التسليم</label><select id="hw-k" onchange="tAutoToggle()"><option value="text">نص</option><option value="python">كود بايثون (مع زر تجربة)</option><option value="quiz">أسئلة اختيار من متعدد / صح وخطأ</option></select></div></div>
     <div id="hw-auto-wrap" style="display:none" class="mb"><label class="row" style="gap:8px"><input type="checkbox" id="hw-auto" style="width:auto" onchange="tAutoShow()"> تصحيح تلقائي بحالات اختبار (المدخلات والناتج المتوقع)</label>
       <div id="tt-wrap" style="display:none" class="mt"><div class="hint mb">الطالب بيشغّل كوده على الاختبارات ويشوف نجح ولا لأ، والدرجة بتتسجل لوحدها بنسبة الاختبارات الناجحة. الاختبار المخفي بيتشغّل من غير ما الطالب يشوف مدخلاته ولا ناتجه.</div>
         <div id="tt-list"></div><button class="btn sm sec mt" type="button" onclick="tTestAdd()">${ic('plus',14)} إضافة حالة اختبار</button></div></div>
+    <div id="hw-quiz-wrap" style="display:none" class="mb"></div>
     <div class="row mb"><div class="field grow"><label>آخر موعد</label><input type="datetime-local" id="hw-due"></div>
       <div class="field grow"><label>الدرجة الكاملة</label><input type="number" id="hw-max" value="10" min="1"></div></div>
     <button class="btn sm" onclick="tHwCreate()">${ic('check',16)} نشر الواجب</button></div>
   <div class="card"><div class="sec-title"><span class="tic">${ic('clip',17)}</span><h3>الواجبات</h3></div>
-  ${(hws&&hws.length)?hws.map(h=>`<div class="frow"><div class="avatar">${ic('clip',18)}</div><div class="grow"><b>${esc(h.title)}</b>${h.auto?' <span class="badge b">تصحيح تلقائي</span>':''}
+  ${(hws&&hws.length)?hws.map(h=>`<div class="frow"><div class="avatar">${ic('clip',18)}</div><div class="grow"><b>${esc(h.title)}</b>${h.auto?' <span class="badge b">تصحيح تلقائي</span>':''}${h.kind==='quiz'?' <span class="badge b">أسئلة</span>':''}
     <div class="hint">آخر موعد: ${esc(fmtDT(h.due_at))}${h.group_name?' · '+esc(h.group_name):' · كل الشعب'} · تسليمات: ${cnt[h.id]||0} · متصحح: ${gr[h.id]||0}</div></div>
     <button class="btn sm" onclick="tHwOpen(${h.id})">التسليمات</button>
     <button class="btn sm dan" onclick="tHwDel(${h.id})">${ic('trash',14)}</button></div>`).join(''):'<div class="empty"><span class="eic">'+ic('clip',24)+'</span>مفيش واجبات لسه</div>'}
   </div>`;
   const d=new Date(Date.now()+7*864e5); d.setHours(23,59,0,0);
   const pad=n=>String(n).padStart(2,'0'); document.getElementById('hw-due').value=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
+}
+let qzQs=[];
+function qzAdd(t){ qzQs.push({t,q:'',o:t==='tf'?[]:['','','',''],c:0}); qzDraw(); }
+function qzDel(i){ qzQs.splice(i,1); qzDraw(); }
+function qzSet(i,k,val){ qzQs[i][k]=val; }
+function qzOpt(i,j,val){ qzQs[i].o[j]=val; }
+function qzDraw(){
+  const el=document.getElementById('hw-quiz-wrap'); if(!el) return;
+  el.innerHTML=`<div class="hint mb">الطالب بيجاوب والدرجة بتتحسب لوحدها: الدرجة الكاملة × (الإجابات الصح ÷ عدد الأسئلة). الطالب بيشوف صح وغلط لكل سؤال من غير ما يشوف الإجابة الصح. محاولة واحدة.</div>`+
+  qzQs.map((x,i)=>`<div class="card" style="margin:0 0 10px;padding:12px"><div class="row mb"><b class="grow">سؤال ${i+1} · ${x.t==='tf'?'صح / خطأ':'اختيار من متعدد'}</b><button class="btn sm dan" type="button" onclick="qzDel(${i})">${ic('trash',14)}</button></div>
+    <div class="field"><textarea rows="2" maxlength="1000" placeholder="نص السؤال" oninput="qzSet(${i},'q',this.value)">${esc(x.q)}</textarea></div>
+    ${x.t==='tf'?['صح','خطأ'].map((l,j)=>`<label class="row" style="gap:8px;margin:6px 0"><input type="radio" name="qzc${i}" style="width:auto" ${x.c===j?'checked':''} onchange="qzSet(${i},'c',${j})"> ${l} <span class="hint">(الإجابة الصح)</span></label>`).join(''):
+      x.o.map((o,j)=>`<div class="row" style="gap:8px;margin:6px 0"><input type="radio" name="qzc${i}" style="width:auto" title="الإجابة الصح" ${x.c===j?'checked':''} onchange="qzSet(${i},'c',${j})"><input class="grow" maxlength="200" placeholder="اختيار ${j+1}" value="${esc(o)}" oninput="qzOpt(${i},${j},this.value)"></div>`).join('')+'<div class="hint">الدايرة جنب الاختيار الصح</div>'}
+  </div>`).join('')+
+  `<div class="row" style="gap:8px"><button class="btn sm sec" type="button" onclick="qzAdd('mcq')">${ic('plus',14)} سؤال اختيار من متعدد</button><button class="btn sm sec" type="button" onclick="qzAdd('tf')">${ic('plus',14)} سؤال صح وخطأ</button></div>`;
+}
+function qzCollect(){
+  if(!qzQs.length) throw new Error('أضف سؤال واحد على الأقل');
+  return qzQs.map((x,i)=>{
+    const q=(x.q||'').trim(); if(!q) throw new Error('سؤال '+(i+1)+': اكتب نص السؤال');
+    if(x.t==='tf') return {qtype:'tf',question:q,options:[],correct:x.c===1?1:0};
+    const o=x.o.map(a=>(a||'').trim()); if(o.some(a=>!a)) throw new Error('سؤال '+(i+1)+': املأ الأربع اختيارات');
+    return {qtype:'mcq',question:q,options:o,correct:x.c};
+  });
 }
 async function tHwCreate(){
   const t=v('hw-t').trim(), due=v('hw-due'), max=Number(v('hw-max'));
@@ -3097,8 +3123,11 @@ async function tHwCreate(){
   if(!(max>0)) return toast('الدرجة لازم تكون أكبر من صفر',true);
   const auto=!!(document.getElementById('hw-auto')&&document.getElementById('hw-auto').checked&&v('hw-k')==='python');
   const tests=auto?tCollectTests():[];
+  const isQz=v('hw-k')==='quiz'; let qrows=[];
+  if(isQz){ try{ qrows=qzCollect(); }catch(e){ return toast(e.message,true); } }
   if(auto&&!tests.length) return toast('أضف حالة اختبار واحدة على الأقل بناتج متوقع',true);
   try{ const r=await api(sb.from('hw').insert({title:t,description:v('hw-d').trim(),group_name:v('hw-g'),kind:v('hw-k'),due_at:new Date(due).toISOString(),max_score:max,auto}).select('id'));
+    if(isQz){ const id=r[0].id; try{ await api(sb.from('hw_questions').insert(qrows.map((x,i)=>({...x,hw_id:id,ord:i+1})))); }catch(e2){ await sb.from('hw').delete().eq('id',id); throw e2; } qzQs=[]; }
     if(auto){ const id=r[0].id; try{ await api(sb.from('hw_tests').insert(tests.map(x=>({...x,hw_id:id})))); }catch(e2){ await sb.from('hw').delete().eq('id',id); throw e2; } }
     tPushSend('hw','واجب جديد: '+t,'افتح المنصة وسلّم قبل الموعد',v('hw-g')); toast('اتنشر الواجب'); viewTeacher('hw'); }catch(e){ toast(errMsg(e),true); }
 }
@@ -3357,7 +3386,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f57';
+const BUILD='f58';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
@@ -3380,8 +3409,8 @@ function download(name,content,mime){
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name;
   document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},800);
 }
-const BK_TABLES=['push_subs','daily_code','daily_code_done','students','attendance','attendance_codes','assessments','scores','exams','exam_questions','exam_attempts','hw','hw_tests','hw_submissions','lessons','lesson_progress','announcements','questions','live_sessions','live_quiz','live_quiz_q','live_quiz_a','oc_contest','oc_q','oc_attempt','qbank','qbank_progress','daily_answers','files_meta','projects','certificates','settings'];
-const BK_IMG=['student_photos','hw_images'];
+const BK_TABLES=['push_subs','daily_code','daily_code_done','students','attendance','attendance_codes','assessments','scores','exams','exam_questions','exam_attempts','hw','hw_tests','hw_questions','hw_submissions','lessons','lesson_progress','announcements','questions','live_sessions','live_quiz','live_quiz_q','live_quiz_a','oc_contest','oc_q','oc_attempt','qbank','qbank_progress','daily_answers','files_meta','projects','certificates','settings'];
+const BK_IMG=['student_photos','hw_images','hw_files'];
 async function bkTable(t){
   const out=[]; for(let from=0;;from+=500){
     const r=await sb.from(t).select('*').range(from,from+499);
@@ -3511,6 +3540,77 @@ async function sHwSubmit(id){
     hwPics=[]; toast(bad?'اتسلّم الواجب لكن بعض الصور متحفظتش':'اتسلّم الواجب'); studentHwReload();
   }catch(e){ toast(errMsg(e),true); b.disabled=false; }
 }
+/* ---- واجب أسئلة + ملفات PDF ---- */
+let hwPdfs=[], hwPdfSaved=[];
+const _sHwOpenB5=sHwOpen;
+sHwOpen=function(id){
+  hwPdfs=[]; hwPdfSaved=[];
+  const h0=hwStu.hws.find(x=>x.id===id);
+  if(h0&&h0.kind==='quiz'){ hwStu.cur=id; return sHwQuiz(h0,id).catch(e=>toast(errMsg(e),true)); }
+  const r=_sHwOpenB5(id);
+  const h=h0; if(!h||h.auto) return r;
+  const s=hwStu.subs[id], closed=new Date(h.due_at).getTime()<Date.now(), graded=s&&s.graded_at!=null, canEdit=!closed&&!graded;
+  const card=document.querySelector('#hw-detail .card'); if(!card) return r;
+  const box=`<div class="field" id="hw-pdffield"><label>ملفات PDF مع الإجابة (اختياري، لحد 2 ملف)</label><div id="hw-pdfs"></div>
+    ${canEdit?`<input type="file" id="hw-pdf" accept="application/pdf" onchange="hwPdfPick(this)"><div class="hint">كل ملف لحد حوالي 1.4 ميجا. لازم تضغط "تسليم" عشان الملفات تتحفظ.</div>`:''}</div>`;
+  const hasBtn=card.querySelector('#hw-send');
+  if(hasBtn) hasBtn.insertAdjacentHTML('beforebegin',box); else card.insertAdjacentHTML('beforeend',box);
+  (async()=>{ if(s){ try{ hwPdfSaved=(await api(sb.from('hw_files').select('id,name').eq('submission_id',s.id).order('id')))||[]; }catch(e){} } hwPdfDraw(canEdit); })();
+  return r;
+};
+function hwPdfDraw(canEdit){
+  const el=document.getElementById('hw-pdfs'); if(!el) return;
+  const row=(n,del)=>`<div class="row" style="gap:8px;margin:4px 0"><span class="badge b" style="direction:ltr">PDF</span><span class="grow" style="direction:ltr;text-align:left;overflow:hidden;text-overflow:ellipsis">${esc(n)}</span>${del?`<button class="btn sm dan" type="button" onclick="${del}">×</button>`:''}</div>`;
+  el.innerHTML=hwPdfSaved.map(x=>row(x.name,canEdit?`hwPdfDelSaved(${x.id})`:'')).join('')+hwPdfs.map((x,i)=>row(x.name,`hwPdfUnpick(${i})`)).join('')||'<span class="hint">مفيش ملفات</span>';
+}
+function hwPdfPick(inp){
+  const f=inp.files[0]; inp.value=''; if(!f) return;
+  if(hwPdfSaved.length+hwPdfs.length>=2) return toast('أقصى حاجة ملفين',true);
+  if(f.type!=='application/pdf'&&!/\.pdf$/i.test(f.name)) return toast('الملف لازم يكون PDF',true);
+  if(f.size>1400000) return toast('الملف كبير. الحد حوالي 1.4 ميجا',true);
+  const fr=new FileReader(); fr.onload=()=>{ const d=String(fr.result||''); if(!d.startsWith('data:application/pdf;base64,')) return toast('الملف لازم يكون PDF',true); hwPdfs.push({name:(f.name||'file.pdf').slice(0,120),data:d}); hwPdfDraw(true); };
+  fr.onerror=()=>toast('تعذر قراءة الملف',true); fr.readAsDataURL(f);
+}
+function hwPdfUnpick(i){ hwPdfs.splice(i,1); hwPdfDraw(true); }
+async function hwPdfDelSaved(id){
+  try{ const r=await api(sb.rpc('del_hw_file',{p_id:id})); if(!r.ok) throw new Error('تعذر الحذف'); hwPdfSaved=hwPdfSaved.filter(x=>x.id!==id); hwPdfDraw(true); }catch(e){ toast(errMsg(e),true); }
+}
+const _sHwSubmitB4=sHwSubmit;
+sHwSubmit=async function(id){
+  const pd=hwPdfs.slice(), had=hwPdfSaved.length;
+  if(pd.length&&!v('hw-ans').trim()&&!hwPics.length&&!hwSaved.length){ const a=document.getElementById('hw-ans'); if(a) a.value='(الإجابة في الملفات المرفقة)'; }
+  await _sHwSubmitB4(id);
+  if(!pd.length) return;
+  try{ let bad=0; for(const f of pd){ const x=await api(sb.rpc('add_hw_file',{p_hw:id,p_name:f.name,p_data:f.data})); if(!x.ok) bad++; }
+    hwPdfs=[]; if(bad) toast('بعض ملفات PDF متحفظتش',true); }catch(e){ toast(errMsg(e),true); }
+};
+async function sHwQuiz(h,id){
+  const el=document.getElementById('hw-detail');
+  const r=await api(sb.rpc('get_hw_quiz',{p_hw:id}));
+  if(!r){ el.innerHTML='<div class="card"><div class="empty">الواجب مش متاح</div></div>'; return; }
+  const done=r.done, closed=r.closed, qs=r.questions||[], ans=r.answers||{}, mk={}; (r.marks||[]).forEach(m=>mk[m.id]=m.ok);
+  const right=(r.marks||[]).filter(m=>m.ok).length;
+  el.innerHTML=`<div class="card"><div class="sec-title"><span class="tic">${ic('clip',17)}</span><h3>${esc(h.title)}</h3></div>
+    <p style="white-space:pre-wrap">${esc(h.description||'')}</p>
+    <div class="hint mb">آخر موعد: ${esc(fmtDT(h.due_at))}${closed?' (انتهى)':''} · محاولة واحدة</div>
+    ${done?`<div class="pendbar" style="background:#f0fdf4;border-color:#86efac;color:#166534">درجتك: ${r.score}/${h.max_score} · إجابات صح: ${right} من ${qs.length}</div>`:''}
+    ${qs.map((q,i)=>`<div class="card" style="margin:0 0 10px;padding:12px"><b>${i+1}. ${esc(q.question)}</b>
+      ${(q.options||[]).map((o,j)=>`<label class="row" style="gap:8px;margin:8px 0"><input type="radio" name="qz-${q.id}" value="${j}" style="width:auto" ${done||closed?'disabled':''} ${String(ans[q.id])===String(j)?'checked':''}> ${esc(o)}</label>`).join('')}
+      ${done?`<div class="badge ${mk[q.id]?'g':'r'}">${mk[q.id]?'✓ إجابة صح':'✗ إجابة غلط'}</div>`:''}</div>`).join('')}
+    ${(!done&&!closed)?`<button class="btn" id="hw-send" onclick="sHwQuizSend(${id},[${qs.map(q=>q.id)}])">${ic('check',16)} تسليم الإجابات</button><div class="hint mt">لازم تجاوب على كل الأسئلة. مش هتقدر تعدّل بعد التسليم.</div>`:''}
+    ${(!done&&closed)?'<div class="hint">الموعد انتهى.</div>':''}
+  </div>`;
+  el.scrollIntoView({behavior:'smooth'});
+}
+async function sHwQuizSend(id,ids){
+  const a={}; for(const q of ids){ const c=document.querySelector('input[name="qz-'+q+'"]:checked'); if(!c) return toast('جاوب على كل الأسئلة الأول',true); a[q]=Number(c.value); }
+  if(!confirm('تسليم الإجابات؟ مش هتقدر تعدّلها بعد كده.')) return;
+  const b=document.getElementById('hw-send'); b.disabled=true;
+  try{ const r=await api(sb.rpc('submit_hw_quiz',{p_hw:id,p_answers:a}));
+    if(!r.ok){ const m={closed:'الموعد انتهى',done:'انت سلّمت الواجب قبل كده',not_found:'الواجب مش موجود',missing:'جاوب على كل الأسئلة',bad_answers:'إجابات غير صالحة',no_student:'حسابك مش مفعّل'}; throw new Error(m[r.error]||'تعذر التسليم'); }
+    toast('اتسلّم الواجب. درجتك '+r.score); studentHwReload();
+  }catch(e){ toast(errMsg(e),true); b.disabled=false; }
+}
 const _sHwB4=sHw;
 sHw=async function(body){
   await _sHwB4(body);
@@ -3536,6 +3636,23 @@ tHwOpen=async function(id){
     });
   }catch(e){}
 };
+const _tHwOpenB5=tHwOpen;
+tHwOpen=async function(id){
+  await _tHwOpenB5(id);
+  try{
+    const subs=(await api(sb.from('hw_submissions').select('id').eq('hw_id',id)))||[]; const ids=subs.map(x=>x.id); if(!ids.length) return;
+    const fl=(await api(sb.from('hw_files').select('id,submission_id,name').in('submission_id',ids).order('id')))||[];
+    const by={}; fl.forEach(x=>(by[x.submission_id]=by[x.submission_id]||[]).push(x));
+    subs.forEach(x=>{ if(!by[x.id]) return; const inp=document.getElementById('hs-'+x.id); if(!inp) return; const row=inp.closest('.row'); if(!row) return;
+      row.insertAdjacentHTML('beforebegin',`<div class="row" style="width:100%;gap:8px;flex-wrap:wrap">${by[x.id].map(f=>`<button class="btn sm sec" onclick="tHwPdf(${f.id})">عرض ملف PDF: ${esc((f.name||'').slice(0,30))}</button>`).join('')}</div>`); });
+  }catch(e){}
+};
+async function tHwPdf(fid){
+  try{ const r=(await api(sb.from('hw_files').select('data').eq('id',fid)))||[]; if(!r[0]) throw new Error('الملف مش موجود');
+    const bin=atob(r[0].data.split(',')[1]), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i);
+    window.open(URL.createObjectURL(new Blob([u],{type:'application/pdf'})),'_blank');
+  }catch(e){ toast(errMsg(e),true); }
+}
 async function tHwImgs(subId,btn){
   try{
     const rows=(await api(sb.from('hw_images').select('id,data').eq('submission_id',subId).order('id')))||[];
@@ -4918,7 +5035,7 @@ const BAK_T={
  exam_questions:'id,exam_id,ord,question,options,correct_index,points,qtype,correct_answers,expl',
  exam_attempts:'id,exam_id,student_id,score,total,answers,created_at',
  hw:'id,title,description,group_name,due_at,max_score,kind,published,created_at,auto', hw_tests:'id,hw_id,ord,inp,expected,hidden',
- hw_submissions:'id,hw_id,student_id,content,submitted_at,score,feedback,graded_at,auto,verified,comment,comment_at',
+ hw_submissions:'id,hw_id,student_id,content,submitted_at,score,feedback,graded_at,auto,verified,comment,comment_at,answers', hw_questions:'id,hw_id,ord,qtype,question,options,correct',
  announcements:'id,body,created_at', lessons:'id,title,description,ord,video_url,file_id,hw_id,group_name,published,created_at',
  files_meta:'id,title,description,path,url,kind,size_bytes,created_at',
  projects:'id,student_id,title,description,link,code,shown,created_at,has_image', questions:'id,student_id,body,group_name,created_at,answer,answered_at,public',
