@@ -1014,15 +1014,19 @@ async function checkActivation(silent){
 }
 async function viewStudent(tab){
   if(S.profile && S.profile.active===false) return viewStudentPending();
+  const LAB=[['py','محرر بايثون','code'],['qb','بنك التدريب','book'],['proj','المشاريع','palette'],['tools','أدوات ذكية','spark'],['extras','إضافات','star']];
+  if(tab==='lab') tab=S.labLast||'py';
+  const inLab=LAB.some(x=>x[0]===tab); if(inLab) S.labLast=tab;
+  const navTab=inLab?'lab':tab;
   S.tab=tab;
   const p=S.profile;
-  const tabs=[['home','الرئيسية','home'],['att','حضوري','att'],['grades','درجاتي','chart'],['exams','الاختبارات','book'],['hw','الواجبات','clip'],['py','محرر بايثون','code'],['rank','الترتيب والشارات','medal'],['live','حصص أونلاين','play'],['quiz','مسابقة مباشرة','star'],['oc','مسابقة مفتوحة','medal'],['qb','بنك التدريب','book'],['daily','تحدي اليوم','spark'],['proj','المشاريع','palette'],['cert','شهاداتي','medal'],['idc','بطاقتي','user'],['ask','اسأل المدرس','chat'],['files','دروس المنهج','folder'],['ann','الإعلانات','mega'],['tools','أدوات ذكية','spark'],['extras','إضافات','star']];
+  const tabs=[['home','الرئيسية','home'],['att','حضوري','att'],['grades','درجاتي','chart'],['exams','الاختبارات','book'],['hw','الواجبات','clip'],['lab','ورشة البرمجة','code'],['rank','الترتيب والشارات','medal'],['live','حصص أونلاين','play'],['quiz','مسابقة مباشرة','star'],['oc','مسابقة مفتوحة','medal'],['daily','تحدي اليوم','spark'],['cert','شهاداتي','medal'],['idc','بطاقتي','user'],['ask','اسأل المدرس','chat'],['files','دروس المنهج','folder'],['ann','الإعلانات','mega']];
   root.innerHTML=`
   ${heroHTML('أهلًا '+p.name.split(' ')[0]+' · '+(p.group_name?'شعبة '+p.group_name:S.brand.grade), true)}
   <div class="wrap shellwrap mt"><div class="shell">
-    <nav class="tabs side">${tabs.map(t=>tabBtn(t,'viewStudent',tab)).join('')}
+    <nav class="tabs side">${tabs.map(t=>tabBtn(t,'viewStudent',navTab)).join('')}
       <button class="tab" onclick="signOut()">${ic('out',16)} خروج</button></nav>
-    <div class="shbody"><div id="sbody"><div class="center" style="padding:30px"><div class="spin" style="border-color:var(--pri);border-top-color:transparent"></div></div></div>
+    <div class="shbody">${inLab?`<div class="tabs labtabs" style="padding:2px 0 12px;flex-wrap:wrap;overflow:visible">${LAB.map(t=>`<button class="tab ${t[0]===tab?'on':''}" onclick="viewStudent('${t[0]}')">${ic(t[2],16)} ${t[1]}</button>`).join('')}</div>`:''}<div id="sbody"><div class="center" style="padding:30px"><div class="spin" style="border-color:var(--pri);border-top-color:transparent"></div></div></div>
     ${footHTML()}</div>
   </div></div>`;
   const body=document.getElementById('sbody');
@@ -3320,7 +3324,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f52';
+const BUILD='f53';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
