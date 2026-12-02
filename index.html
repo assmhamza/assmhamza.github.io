@@ -193,6 +193,9 @@ input[type=range]{width:100%}
 .pwacard .pic{width:54px;height:54px;border-radius:16px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;flex:none}
 .pwacard h3{margin:0 0 3px;font-size:18px;font-weight:900;color:#fff}
 .pwacard p{margin:0;font-size:13px;opacity:.95;line-height:1.5}
+.pwamini{padding:8px 10px;border-radius:14px;margin-bottom:12px;gap:10px;flex-wrap:nowrap;box-shadow:0 4px 12px rgba(13,148,136,.25)}.pwamini .pic{display:none}.pwamini b{font-size:14px;line-height:1.4;font-weight:800;color:#fff}.pwamini .pbtn{padding:7px 12px;font-size:13px;animation:none}.pwamini .pclose{background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:50%;width:26px;height:26px;font-size:16px;line-height:1;cursor:pointer;flex:none}
+.statrow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}.statrow>div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 2px;text-align:center;box-shadow:var(--sh)}.statrow .big{font-size:18px;font-weight:900;line-height:1.2}.statrow .lbl{font-size:11px;color:var(--mut);margin-top:2px;font-weight:600;line-height:1.3}
+.sotwd{margin-bottom:16px}.sotwd>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-radius:14px;font-weight:800;background:linear-gradient(135deg,#fff7d6,#fcd34d);border:2px solid #f59e0b;color:#4a2c00}.sotwd>summary::-webkit-details-marker{display:none}.sotwd>summary::after{content:'▾';font-size:14px}.sotwd[open]>summary::after{content:'▴'}.sotwd[open]>summary{margin-bottom:10px}
 .pwacard .pbtn{background:#fff;color:#0f766e;border:0;border-radius:14px;padding:11px 18px;font-weight:900;font-size:15px;display:inline-flex;align-items:center;gap:7px;box-shadow:0 4px 12px rgba(0,0,0,.18);animation:pwapulse 2.4s ease-in-out infinite;font-family:inherit}
 @keyframes pwapulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
 @media (prefers-reduced-motion:reduce){.pwacard .pbtn{animation:none}}
@@ -798,9 +801,11 @@ async function pwaInstall(){
   if(pwaEv){ const ev=pwaEv; ev.prompt(); try{await ev.userChoice;}catch(e){} pwaEv=null; pwaRefresh(); return; }
   pwaSteps_show();
 }
+function pwaDismiss(){ try{localStorage.setItem('pwa_dis','1');}catch(e){} const c=document.getElementById('pwa-card'); if(c) c.remove(); }
 function pwaCardHTML(){
   if(pwaStandalone()) return '';
-  return `<div class="pwacard" id="pwa-card"><span class="pic">${ic('mobile',30)}</span><div class="grow" style="min-width:160px"><h3>ثبّت المنصة على موبايلك</h3><p>أيقونة على الشاشة تفتحها بدوسة واحدة، من غير متجر تطبيقات.</p></div><button class="pbtn" onclick="pwaInstall()">${ic('dl',18)} ثبّت دلوقتي</button></div>`;
+  try{ if(localStorage.getItem('pwa_dis')==='1') return ''; }catch(e){}
+  return `<div class="pwacard pwamini" id="pwa-card"><span class="pic">${ic('mobile',20)}</span><div class="grow" style="min-width:0"><b>ثبّت المنصة على موبايلك</b></div><button class="pbtn" onclick="pwaInstall()">${ic('dl',15)} ثبّت</button><button class="pclose" aria-label="إغلاق" onclick="pwaDismiss()">×</button></div>`;
 }
 function pwaInject(body){ try{ if(!body||!body.isConnected||document.getElementById('pwa-card')) return; const h=pwaCardHTML(); if(h) body.insertAdjacentHTML('afterbegin',h); }catch(e){} }
 if('serviceWorker' in navigator && /\.github\.io$/.test(location.hostname)) window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
@@ -1175,18 +1180,14 @@ async function studentHome(body){
   let tp=0,tm=0;
   (asm||[]).forEach(a=>{const s=byAsm[a.id]; if(s){tp+=Number(s.score); tm+=Number(a.max_score);}});
   const gp = tm? L.pct(tp,tm) : null;
-  const ann = await api(sb.from('announcements').select('*').order('created_at',{ascending:false}).limit(3));
   body.innerHTML=`
-  <div class="grid4 mb">
-    <div class="stat"><span class="sic" style="background:#dcfce7;color:#15803d">${ic('att',20)}</span><div class="big" style="color:${pctv==null?'var(--ink)':pctv>=85?'var(--ok)':pctv>=60?'var(--warn)':'var(--dan)'}">${pctv==null?'—':pctv+'%'}</div><div class="lbl">نسبة الحضور</div></div>
-    <div class="stat"><span class="sic" style="background:#e0e7ff;color:#4338ca">${ic('chart',20)}</span><div class="big" style="color:${gp==null?'var(--ink)':gp>=85?'var(--ok)':gp>=50?'var(--warn)':'var(--dan)'}">${gp==null?'—':gp+'%'}</div><div class="lbl">متوسط الدرجات</div></div>
-    <div class="stat"><span class="sic" style="background:#ccfbf1;color:#0f766e">${ic('cal',20)}</span><div class="big">${total}</div><div class="lbl">يوم مسجل</div></div>
-    <div class="stat"><span class="sic" style="background:#fef3c7;color:#b45309">${ic('book',20)}</span><div class="big">${(asm||[]).length}</div><div class="lbl">تقييم</div></div>
+  <div class="statrow">
+    <div><div class="big" style="color:${pctv==null?'var(--ink)':pctv>=85?'var(--ok)':pctv>=60?'var(--warn)':'var(--dan)'}">${pctv==null?'—':pctv+'%'}</div><div class="lbl">نسبة الحضور</div></div>
+    <div><div class="big" style="color:${gp==null?'var(--ink)':gp>=85?'var(--ok)':gp>=50?'var(--warn)':'var(--dan)'}">${gp==null?'—':gp+'%'}</div><div class="lbl">متوسط الدرجات</div></div>
+    <div><div class="big">${total}</div><div class="lbl">يوم مسجل</div></div>
+    <div><div class="big">${(asm||[]).length}</div><div class="lbl">تقييم</div></div>
   </div>
-  <div class="card">
-    <div class="sec-title"><span class="tic">${ic('mega',17)}</span><h3>آخر الإعلانات</h3></div>
-    ${ann&&ann.length? ann.map(a=>`<div class="frow"><span class="tic" style="width:30px;height:30px;border-radius:9px;background:#fef3c7;color:#b45309;display:flex;align-items:center;justify-content:center;flex-shrink:0">${ic('mega',16)}</span><div class="grow"><div>${esc(a.body)}</div><div class="hint">${L.fmtDateAr(a.created_at)}</div></div></div>`).join('') : '<div class="empty"><span class="eic">'+ic('mega',24)+'</span>مفيش إعلانات لسه</div>'}
-  </div>`;
+`;
 }
 async function studentAtt(body){
   const att = await api(sb.from('attendance').select('*').order('day',{ascending:false}));
@@ -3402,7 +3403,7 @@ studentHome=async function(body){
     const took=new Set((ats||[]).map(x=>x.exam_id)); const pe=(exs||[]).filter(e=>!took.has(e.id));
     if(pe.length) items.push(`<div class="anrow"><span>${ic('book',15)} عندك ${pe.length} ${pe.length===1?'اختبار':'اختبارات'} لسه محلولة</span><button class="btn sm" onclick="viewStudent('exams')">افتح</button></div>`);
     (live||[]).filter(s=>!s.starts_at||(Date.parse(s.starts_at)>now-3*3600e3&&Date.parse(s.starts_at)<now+24*3600e3)).slice(0,2).forEach(s=>{ items.push(`<div class="anrow"><span>${ic('play',15)} حصة أونلاين: ${esc(s.title)}${s.starts_at?' · '+esc(fmtDT(s.starts_at)):''}</span><button class="btn sm" onclick="viewStudent('live')">ادخل</button></div>`);});
-    if(items.length) body.insertAdjacentHTML('afterbegin',`<div class="card"><div class="sec-title"><span class="tic">${ic('alert',17)}</span><h3>تذكيرات ليك</h3></div>${items.join('')}</div>`);
+    if(items.length){ const more=items.slice(2); body.insertAdjacentHTML('afterbegin',`<div class="card"><div class="sec-title"><span class="tic">${ic('alert',17)}</span><h3>تذكيرات ليك</h3></div>${items.slice(0,2).join('')}${more.length?`<div style="display:none">${more.join('')}</div><button class="btn sm sec mt" onclick="this.previousElementSibling.style.display='block';this.remove()">المزيد (${more.length})</button>`:''}</div>`); }
   }catch(e){}
 };
 /* ---- واتساب للمتأخرين (المدرس) ---- */
@@ -3454,7 +3455,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f76';
+const BUILD='f78';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
@@ -5304,10 +5305,9 @@ studentHome=async function(body){
     }
     if(s&&s.me){
       const x=xpInfo(s.me.total);
-      h=`<div class="card"><div class="sec-title"><span class="tic">${ic('medal',17)}</span><h3>مستواك</h3></div>
-        <div class="row" style="justify-content:space-between;align-items:baseline"><b style="font-size:20px;color:var(--pri)">المستوى ${x.i+1} · ${x.name}</b><span class="mut">${x.t} نقطة</span></div>
-        <div style="height:12px;background:#e5e7eb;border-radius:99px;overflow:hidden;margin:10px 0 6px"><div style="height:100%;width:${x.pct}%;background:linear-gradient(90deg,#f59e0b,#16a34a);border-radius:99px"></div></div>
-        <div class="hint">${x.next!=null?`باقي ${x.next-x.t} نقطة على المستوى الجاي: ${x.nname}`:'وصلت لأعلى مستوى، مبروك'}</div></div>`+h;
+      h=`<div class="card" style="padding:10px 14px"><div class="row" style="justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:16px;color:var(--pri)">المستوى ${x.i+1} · ${x.name}</b><span class="mut" style="font-size:13px">${x.t} نقطة</span></div>
+        <div style="height:8px;background:#e5e7eb;border-radius:99px;overflow:hidden;margin:7px 0 4px"><div style="height:100%;width:${x.pct}%;background:linear-gradient(90deg,#f59e0b,#16a34a);border-radius:99px"></div></div>
+        <div class="hint" style="font-size:12px">${x.next!=null?`باقي ${x.next-x.t} نقطة على المستوى الجاي: ${x.nname}`:'وصلت لأعلى مستوى، مبروك'}</div></div>`+h;
     }
     if(h) body.insertAdjacentHTML('afterbegin',h);
   }catch(e){}
