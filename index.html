@@ -3433,7 +3433,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f68';
+const BUILD='f69';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
@@ -4046,8 +4046,38 @@ async function sBank(body){
       return `<div style="margin:16px 0 6px"><div class="row"><b class="grow" style="font-size:16px">الوحدة ${RV_ON[U.u-1]}: ${esc(U.t)}</b>${tot?`<span class="badge b">${rt}/${tot}</span>`:'<span class="badge y">قريبًا</span>'}</div></div>
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px">${ls.map(x=>{ const d=x.d; if(!d) return `<div class="card" style="margin:0;padding:12px;opacity:.6"><div class="hint">الدرس ${x.k}</div><b style="display:block;margin:4px 0 8px;line-height:1.5">${esc(x.t)}</b><span class="badge y">قريبًا</span></div>`;
         const p=d.total?Math.round(d.answered*100/d.total):0;
-        return `<div class="card" style="margin:0;padding:12px"><div class="hint">الدرس ${x.k}</div><b style="display:block;margin:4px 0 6px;line-height:1.5">${esc(x.t)}</b><div class="hint">${d.total} سؤال</div>${rvBar(p)}<div class="hint" style="margin:6px 0 10px">${d.answered?('اتجاوب '+d.answered+' · صح '+d.right):'لسه ما بدأتش'}</div><button class="btn sm" style="width:100%" onclick="sBankOpen(${U.u},${x.k})">${d.answered?(d.answered>=d.total?'إعادة الدرس':'كمّل'):'ابدأ'}</button></div>`; }).join('')}</div>`; }).join('')}
+        return `<div class="card" style="margin:0;padding:12px"><div class="hint">الدرس ${x.k}</div><b style="display:block;margin:4px 0 6px;line-height:1.5">${esc(x.t)}</b><div class="hint">${d.total} سؤال</div>${rvBar(p)}<div class="hint" style="margin:6px 0 10px">${d.answered?('اتجاوب '+d.answered+' · صح '+d.right):'لسه ما بدأتش'}</div><button class="btn sm" style="width:100%" onclick="sBankOpen(${U.u},${x.k})">${d.answered?(d.answered>=d.total?'إعادة الدرس':'كمّل'):'ابدأ'}</button>${d.answered>=d.total?`<button class="btn sm sec" style="width:100%;margin-top:6px" onclick="sBankReview(${U.u},${x.k})">مراجعة إجاباتك</button>`:''}</div>`; }).join('')}</div>`; }).join('')}
   </div>`;
+}
+
+async function sBankReview(u,l){
+  const body=document.getElementById('sbody');
+  body.innerHTML='<div class="card"><div class="empty">جاري التحميل...</div></div>';
+  let qs=[]; try{ qs=(await api(sb.rpc('get_bank_review',{p_unit:u,p_lesson:l})))||[]; }catch(e){ toast(errMsg(e),true); return sBank(body); }
+  const info=(bankUL||[]).find(x=>x.unit===u&&x.lesson===l)||{}; const title=info.lesson_title||('الدرس '+l);
+  const AB='أبجد'; const G='background:#dcfce7;border:2px solid #16a34a;color:#166534', R='background:#fee2e2;border:2px solid #dc2626;color:#991b1b';
+  const okN=qs.filter(q=>q.last_correct).length;
+  const card=(q,i)=>{
+    const has=q.choice!==null&&q.choice!==undefined; let inner='';
+    if(q.qtype==='match'){
+      const L=q.options.L,Rr=q.options.R;
+      inner=`<div class="hint" style="margin:8px 0 4px">الاختيارات:</div>${Rr.map((o,j)=>`<div style="margin:3px 0"><b>${AB[j]})</b> ${esc(o)}</div>`).join('')}
+        <div style="margin-top:10px">${L.map((o,k)=>{ const c=q.correct[k], m=has?q.choice[k]:null, good=has&&m===c;
+          return `<div style="margin:6px 0;padding:8px 10px;border-radius:10px;${has?(good?G:R):'background:#f1f5f9;border:1px solid #cbd5e1'}"><b>${k+1})</b> ${esc(o)}<div style="margin-top:4px">${has?`إجابتك: <b>${AB[m]})</b> ${good?'✓':'✗'}`:''}${has&&!good?' · ':''}${(!has||!good)?`الصح: <b>${AB[c]})</b>`:''}</div></div>`; }).join('')}</div>`;
+    } else {
+      inner=(q.options||[]).map((o,j)=>{ const isC=j===q.correct, isM=has&&j===q.choice; let st='background:#f8fafc;border:1px solid #e2e8f0', tag='';
+        if(isC){ st=G; tag=isM?'إجابتك · صح ✓':'الإجابة الصح'; } else if(isM){ st=R; tag='إجابتك ✗'; }
+        return `<div style="margin:6px 0;padding:9px 12px;border-radius:10px;${st}">${q.qtype==='tf'?'':((j+1)+'. ')}${esc(o)}${tag?`<div style="font-size:13px;margin-top:3px"><b>${tag}</b></div>`:''}</div>`; }).join('');
+      if(!has) inner+=q.last_correct?'<div class="hint" style="margin-top:6px">آخر إجابة ليك كانت صح.</div>':'<div class="hint" style="margin-top:6px">آخر إجابة ليك كانت غلط. (الإجابة اللي اخترتها وقتها ما اتحفظتش).</div>';
+    }
+    return `<div class="card" style="margin:0 0 10px;padding:12px"><div class="row" style="gap:6px;margin-bottom:6px"><span class="badge b">${i+1}</span>${q.last_correct?'<span class="badge g">إجابتك صح</span>':'<span class="badge y">إجابتك غلط</span>'}</div><div class="rvq" style="line-height:1.8;margin-bottom:6px">${esc(q.question)}</div>${inner}</div>`;
+  };
+  body.innerHTML=`<div class="card"><div class="row mb"><button class="btn sm sec" onclick="sBank(document.getElementById('sbody'))">${ic('back',15)} رجوع للدروس</button></div>
+    <div class="sec-title"><span class="tic">${ic('clip',17)}</span><h3>${esc(title)}</h3></div>
+    <div class="hint mb">مراجعة إجاباتك. الأخضر هو الإجابة الصح، والأحمر هو إجابتك لو كانت غلط.</div>
+    <div class="row mb" style="gap:8px;flex-wrap:wrap"><span class="badge b">اتجاوب: ${qs.length}</span><span class="badge g">صح: ${okN}</span><span class="badge y">غلط: ${qs.length-okN}</span></div>
+    ${qs.length?qs.map(card).join(''):'<div class="empty">لسه ما جاوبتش على أسئلة في الدرس ده.</div>'}</div>`;
+  window.scrollTo(0,0);
 }
 async function sBankOpen(u,l,fresh){
   const body=document.getElementById('sbody');
@@ -4071,7 +4101,7 @@ function bkShow(){
   const qs=bk.qs;
   if(bk.i>=qs.length){
     body.innerHTML=`<div class="card">${bkHead('')}<div class="center" style="padding:18px 0"><h3 style="margin:0 0 8px">خلصت الدرس</h3><p style="margin:0 0 14px">إجاباتك الصح في الجولة دي: <b>${bk.ok} من ${bk.n}</b></p>
-      <div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" onclick="bkRestart()">ابدأ الدرس من الأول</button><button class="btn sec" onclick="bkBack()">رجوع للدروس</button></div></div></div>`;
+      <div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" onclick="bkRestart()">ابدأ الدرس من الأول</button>${bk.t?'':`<button class="btn sec" onclick="sBankReview(${bk.u},${bk.l})">${ic('check',15)} راجع إجاباتك</button>`}<button class="btn sec" onclick="bkBack()">رجوع للدروس</button></div></div></div>`;
     return;
   }
   const q=qs[bk.i]; bk.lock=false; bk.cur=q;
