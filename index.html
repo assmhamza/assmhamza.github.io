@@ -294,6 +294,7 @@ tr:last-child td{border-bottom:0}
 .sotw .tr{display:inline-flex;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff9d9,#fbbf24 60%,#d97706);align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(180,83,9,.45);animation:sotwfloat 3s ease-in-out infinite;flex:none}
 .sotw .sp{position:absolute;width:8px;height:8px;border-radius:50%;background:#fff;opacity:.8;animation:sotwtw 2.6s ease-in-out infinite}
 .sotw>*{position:relative;z-index:1}.sotw>.sp{z-index:0}.sotw .win{flex-wrap:wrap;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.55);border-radius:14px;padding:8px 12px;margin-top:8px}
+.sotw{padding:9px 12px;margin-bottom:10px;border-radius:16px}.sotw .tr{width:38px;height:38px}.sotw .tr svg{width:24px;height:24px}.sotw>.row>div>div:first-child{font-size:16px!important}.sotw .win{padding:5px 10px;margin-top:6px;gap:8px}.sotw>div[style*='font-size:11px']{display:none}
 .sotw .win.me{background:#fff;border:2px solid #b45309}
 @keyframes sotwshine{0%,55%{left:-60%}100%{left:130%}}
 @keyframes sotwfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
@@ -3455,7 +3456,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f78';
+const BUILD='f79';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
@@ -4747,18 +4748,9 @@ async function tProjDel(id){ if(!confirm('تحذف المشروع؟')) return; t
 
 /* ---- الرئيسية: تحدي اليوم والمسابقة ---- */
 const _studentHomeB4=studentHome;
-studentHome=async function(body){
-  await _studentHomeB4(body);
-  try{
-    const [d,q]=await Promise.all([ api(sb.rpc('daily_get')), api(sb.rpc('quiz_state')) ]);
-    const items=[];
-    if(q&&q.running) items.push(`<div class="anrow"><span>${ic('star',15)} فيه مسابقة مباشرة شغالة دلوقتي: ${esc(q.title)}</span><button class="btn sm" onclick="viewStudent('quiz')">ادخل</button></div>`);
-    if(d&&d.has) items.push(`<div class="anrow"><span>${ic('spark',15)} ${d.answered?'خلصت تحدي النهارده':'تحدي النهارده مستنيك'} · سلسلتك ${d.stats.streak} ${d.stats.streak===1?'يوم':'أيام'}</span>${d.answered?'':`<button class="btn sm" onclick="viewStudent('daily')">جاوب</button>`}</div>`);
-    if(items.length) body.insertAdjacentHTML('afterbegin',`<div class="card"><div class="sec-title"><span class="tic">${ic('spark',17)}</span><h3>النهارده</h3></div>${items.join('')}</div>`);
-  }catch(e){}
-};
+studentHome=async function(body){ await _studentHomeB4(body); };
 const _studentHomeB9=studentHome;
-studentHome=async function(body){ await _studentHomeB9(body); await sPushCard(body); };
+studentHome=async function(body){ await _studentHomeB9(body); };
 
 /* ===================== إشعارات الموبايل (Web Push) ===================== */
 const VAPID_PUB='BED5sRwpPLbTJ1hZh272WXVXYOFwRgXapSqSoywTJbbR6i8zYB7U8NKI4KTDH7TlFT4jHJUjOp2mrrR4YicGUHw';
@@ -5139,13 +5131,7 @@ sCert=async function(body){
   }catch(e){}
 };
 const _studentHomeB6=studentHome;
-studentHome=async function(body){
-  await _studentHomeB6(body);
-  try{
-    const l=await api(sb.rpc('oc_list')); const open=(l||[]).filter(c=>c.status==='open'&&c.state!=='done');
-    if(open.length) body.insertAdjacentHTML('afterbegin',`<div class="card"><div class="sec-title"><span class="tic">${ic('medal',17)}</span><h3>مسابقة مفتوحة</h3></div>${open.map(c=>`<div class="anrow"><span>${ic('star',15)} ${esc(c.title)} · ${c.total} سؤال · حلها في أي وقت</span><button class="btn sm" onclick="viewStudent('oc')">${c.state==='running'?'كمّل':'ادخل'}</button></div>`).join('')}</div>`);
-  }catch(e){}
-};
+studentHome=async function(body){ await _studentHomeB6(body); };
 /* ---- مسابقة مفتوحة: المدرس ---- */
 async function tOc(body){
   ocClear(); await loadGroups();
