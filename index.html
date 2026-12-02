@@ -3454,7 +3454,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f75';
+const BUILD='f76';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
@@ -4825,7 +4825,7 @@ function qrSvg(text,px){
 function verifyUrl(code){ const o=location.origin, base=/supabase\.co$/.test(location.hostname)?'https://assmhamza.github.io/':o+location.pathname; return base+'?cert='+code; }
 function idCardHTML(p,photo,token){
   const d=safeImg(photo);
-  return `<div class="idc"><div class="idc-top"><span>${esc(S.brand.school)}</span><b style="display:flex;align-items:center;gap:8px"><img src="${LOGO_URI}" alt="" width="34" height="34" style="border-radius:50%;border:1.5px solid #fff">منصة البرمجة</b></div>
+  return `<div class="idc"><div class="idc-top"><span>بطاقة مهندس</span><b style="display:flex;align-items:center;gap:8px"><img src="${LOGO_URI}" alt="" width="34" height="34" style="border-radius:50%;border:1.5px solid #fff">منصة البرمجة</b></div>
   <div class="idc-body"><div class="idc-ph">${d?`<img src="${d}" alt="">`:esc((p.name||'؟')[0])}</div>
   <div class="idc-info"><div class="idc-name">${esc(p.name)}</div><div class="idc-grp">${p.group_name?'شعبة '+esc(p.group_name):esc(S.brand.grade)}</div><div class="idc-t">${esc(S.brand.name)} · ${esc(S.brand.title)}</div></div>
   <div class="idc-qr">${qrSvg('sq1:'+token,124)}</div></div>
@@ -4843,7 +4843,7 @@ async function idCardPng(p,photo,token,fname){
   x.direction='rtl'; x.textAlign='right'; x.textBaseline='middle';
   try{ const li=new Image(); li.src=LOGO_URI; await li.decode(); x.save(); x.beginPath(); x.arc(W-50-40,70,40,0,Math.PI*2); x.clip(); x.drawImage(li,W-50-80,30,80,80); x.restore(); x.beginPath(); x.arc(W-50-40,70,40,0,Math.PI*2); x.lineWidth=3; x.strokeStyle='#fff'; x.stroke(); }catch(e){}
   x.fillStyle='#fff'; x.font='700 40px '+ff; x.fillText('منصة البرمجة',W-50-100,70);
-  x.font='500 30px '+ff; x.textAlign='left'; x.fillText(S.brand.school,50,70); x.textAlign='right';
+  x.font='500 30px '+ff; x.textAlign='left'; x.fillText('بطاقة مهندس',50,70); x.textAlign='right';
   const ps=270, px=W-50-ps, py=170;
   x.save(); _rr(x,px,py,ps,ps,36); x.clip(); x.fillStyle='#c7d2fe'; x.fillRect(px,py,ps,ps);
   const d=safeImg(photo);
