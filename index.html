@@ -3457,7 +3457,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f80';
+const BUILD='f81';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
@@ -5294,14 +5294,8 @@ const _studentHomeB44=studentHome;
 studentHome=async function(body){
   await _studentHomeB44(body);
   try{
-    const [s,tc]=await Promise.all([ api(sb.rpc('my_stats')), api(sb.rpc('track_challenge')).catch(()=>null) ]);
+    const s=await api(sb.rpc('my_stats'));
     let h='';
-    if(tc&&tc.tracks&&tc.tracks.length){
-      const tr=tc.tracks, many=tr.length>1;
-      h+=`<div class="card"><div class="sec-title"><span class="tic">${ic('chart',17)}</span><h3>تحدي المسارات الأسبوعي</h3></div>
-        ${tr.map((x,k)=>`<div class="anrow" style="${x.mine?'background:#fef3c7;border-radius:10px;padding:6px 8px':''}"><span>${many?(k+1)+'. ':''}<b>${esc(x.g)}</b>${x.mine?' (مسارك)':''}</span><span class="badge b">${x.avg} نقطة للطالب</span></div>`).join('')}
-        <div class="hint mt">${many?'الترتيب بمتوسط نقاط الطالب في كل مسار من السبت لحد دلوقتي، فمفيش فرق لو عدد الطلبة مختلف.':'لسه فيه مسار واحد بس، والتحدي هيبدأ لما يبقى فيه مسار تاني.'}</div></div>`;
-    }
     if(s&&s.me){
       const x=xpInfo(s.me.total);
       h=`<div class="card" style="padding:10px 14px;display:flex;gap:12px;align-items:center">${lvBadge(x.i,40)}<div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:2px 8px;flex-wrap:wrap"><b style="font-size:14px;color:var(--pri)">المستوى ${x.i+1} · ${x.name}</b><span class="mut" style="font-size:12px">${x.t} نقطة</span></div>
