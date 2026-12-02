@@ -34,7 +34,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 <style>
 :root{--bg:#eef1f8;--card:#fff;--ink:#131c33;--mut:#5b6b8c;--pri:#4f46e5;--pri-d:#4338ca;--teal:#0d9488;--gold:#d97706;--dan:#dc2626;--warn:#d97706;--ok:#16a34a;--line:#e3e8f4;--r:18px;--sh:0 2px 10px rgba(19,28,51,.06),0 12px 32px rgba(19,28,51,.07)}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+body{font-family:'RubikX','Segoe UI',Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
 button{font-family:inherit;cursor:pointer;border:0}
 input,select,textarea{font-family:inherit;font-size:16px}
 .wrap{max-width:680px;margin:0 auto;padding:16px 14px 40px}
@@ -3454,7 +3454,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f71';
+const BUILD='f72';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
