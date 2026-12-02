@@ -186,6 +186,10 @@ input[type=range]{width:100%}
 .tab.x-oc .ic.xc{background:linear-gradient(135deg,#fb923c,#c2410c)}
 .tab.x-fc .ic.xc{background:linear-gradient(135deg,#f472b6,#be185d)}
 .tab.x-fc.on{background:linear-gradient(135deg,#ec4899,#be185d);box-shadow:0 3px 12px rgba(190,24,93,.4)}
+.tab.x-bk .ic.xc{background:linear-gradient(135deg,#22d3ee,#0e7490)}
+.tab.x-bk.on{background:linear-gradient(135deg,#06b6d4,#0e7490);box-shadow:0 3px 12px rgba(14,116,144,.4)}
+.tab.x-bk.on .ic.xc{background:rgba(255,255,255,.22)}
+html:not([data-theme]) .tab.x-bk:not(.on){background:#ecfeff;border-color:#67e8f9;color:#155e75;box-shadow:0 2px 8px rgba(6,182,212,.2)}
 .tab.x-fc.on .ic.xc{background:rgba(255,255,255,.22)}
 html:not([data-theme]) .tab.x-fc:not(.on){background:#fdf2f8;border-color:#f472b6;color:#9d174d;box-shadow:0 2px 8px rgba(236,72,153,.2)}
 html:not([data-theme]) .tab.x-ex:not(.on){background:#eef2ff;border-color:#a5b4fc;color:#3730a3}
@@ -703,7 +707,7 @@ book:'<path d="M2 4h5a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-5a4 4 
 };
 function ic(n,s){return '<span class="ic"><svg width="'+(s||20)+'" height="'+(s||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+(ICONS[n]||'')+'</svg></span>'}
 
-const XTAB={exams:'x-ex',files:'x-fl',oc:'x-oc',fc:'x-fc'};
+const XTAB={exams:'x-ex',files:'x-fl',oc:'x-oc',fc:'x-fc',bank:'x-bk',rv:'x-bk'};
 function tabBtn(t,fn,tab){const x=XTAB[t[0]]||'';const icn=t[0]==='oc'?'trophy':t[2];const i=ic(icn,16);return `<button class="tab ${x} ${tab===t[0]?'on':''}" onclick="${fn}('${t[0]}')">${x?i.replace('class="ic"','class="ic xc"'):i} ${t[1]}</button>`;}
 
 /* ================= branding ================= */
@@ -1093,7 +1097,7 @@ async function viewStudent(tab){
   const navTab=inLab?'lab':tab;
   S.tab=tab;
   const p=S.profile;
-  let tabs=[['home','الرئيسية','home'],['att','حضوري','att'],['grades','درجاتي','chart'],['exams','الاختبارات','book'],['hw','الواجبات','clip'],['lab','ورشة البرمجة','code'],['bank','بنك الأسئلة','book'],['fc','فلاش كاردز','spark'],['rank','الترتيب والشارات','medal'],['live','حصص أونلاين','play'],['quiz','مسابقة مباشرة','star'],['oc','مسابقة مفتوحة','medal'],['daily','تحدي اليوم','spark'],['cert','شهاداتي','medal'],['idc','بطاقتي','user'],['ask','اسأل المدرس','chat'],['files','دروس المنهج','folder'],['ann','الإعلانات','mega']];
+  let tabs=[['home','الرئيسية','home'],['att','حضوري','att'],['grades','درجاتي','chart'],['exams','الاختبارات','book'],['hw','الواجبات','clip'],['bank','بنك الأسئلة','book'],['fc','فلاش كاردز','spark'],['rank','الترتيب والشارات','medal'],['live','حصص أونلاين','play'],['lab','ورشة البرمجة','code'],['quiz','مسابقة مباشرة','star'],['oc','مسابقة مفتوحة','medal'],['daily','تحدي اليوم','spark'],['cert','شهاداتي','medal'],['idc','بطاقتي','user'],['ask','اسأل المدرس','chat'],['files','دروس المنهج','folder'],['ann','الإعلانات','mega']];
   tabs=tabs.filter(t=>t[0]==='home'||(t[0]==='lab'?LAB.length>0:!HID.includes(t[0])&&!(t[0]==='bank'&&HID.includes('qb'))));
   root.innerHTML=`
   ${heroHTML('أهلًا '+p.name.split(' ')[0]+' · '+(p.group_name?'شعبة '+p.group_name:S.brand.grade), true)}
@@ -3429,7 +3433,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f67';
+const BUILD='f68';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
