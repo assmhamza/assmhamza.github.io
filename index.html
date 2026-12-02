@@ -876,7 +876,7 @@ function rtBarHtml(){ return `<div class="rtbar no-print">
   <span class="hint">التنسيق:</span>
   <select onmousedown="event.preventDefault()" onchange="rtFont(this.value);this.selectedIndex=0" title="نوع الخط"><option value="">الخط</option>${RT_FONTS.map(f=>`<option value="${f[0]}">${f[1]}</option>`).join('')}</select>
   <select onmousedown="event.preventDefault()" onchange="rtSize(this.value);this.selectedIndex=0" title="حجم الخط"><option value="">الحجم</option>${RT_SIZES.map(x=>`<option value="${x}">${x}</option>`).join('')}</select>
-  <label class="rtcol" title="لون الخ��"><input type="color" value="#b91c1c" oninput="rtColor(this.value)"> اللون</label>
+  <label class="rtcol" title="لون الخط"><input type="color" value="#b91c1c" oninput="rtColor(this.value)"> اللون</label>
   <button type="button" class="btn sm sec" onmousedown="event.preventDefault()" onclick="rtClearAll()">مسح التنسيق</button>
   <span class="hint">ظلّل النص الأول وبعدين اختار.</span>
 </div>`; }
@@ -3315,7 +3315,7 @@ tSettings=async function(body){
   let min=85; try{ const r=await api(sb.from('settings').select('value').eq('key','cert_min')); if(r&&r[0]&&r[0].value&&r[0].value.min) min=Number(r[0].value.min); }catch(e){}
   body.insertAdjacentHTML('beforeend',`<div class="card"><div class="sec-title"><span class="tic">${ic('dl',17)}</span><h3>Excel كامل بضغطة واحدة</h3></div>
     <p class="mut">ملف Excel فيه شيتات: الطلاب، الحضور، الدرجات، الاختبارات، الواجبات.</p>
-    <button class="btn" id="xl-btn" onclick="tXlsx()">${ic('dl',17)} تحميل Excel ل��ل البيانات</button></div>
+    <button class="btn" id="xl-btn" onclick="tXlsx()">${ic('dl',17)} تحميل Excel لكل البيانات</button></div>
   <div class="card"><div class="sec-title"><span class="tic">${ic('medal',17)}</span><h3>الشهادات التلقائية</h3></div>
     <p class="mut">الطالب بيطلع شهادته بنفسه من تبويب "شهاداتي" لما يخلّص كل دروس المسار، أو لما نسبته في التقييمات والاختبارات توصل للحد اللي تحدده.</p>
     <div class="row mb" style="align-items:flex-end;gap:8px"><div class="field grow" style="margin:0"><label>الحد الأدنى لشهادة التفوق (%)</label><input id="cert-min" type="number" min="1" max="100" value="${min}"></div><button class="btn sm" onclick="tCertMinSave()">${ic('check',15)} حفظ</button></div>
