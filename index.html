@@ -2875,6 +2875,7 @@ async function sRank(body){
   const earned=BADGES.filter(b=>{try{return b[2](s);}catch(e){return false;}}).length;
   body.innerHTML=`
   <div class="card center"><div class="sec-title" style="justify-content:center"><span class="tic">${ic('medal',17)}</span><h3>نقاطك</h3></div>
+    <div style="display:flex;justify-content:center;margin-bottom:4px">${lvBadge(xpInfo(s.me.total).i,64)}</div><div style="font-weight:800">${xpInfo(s.me.total).name}</div>
     <div style="font-size:44px;font-weight:900;color:var(--pri)">${s.me.total}</div>
     <div class="mut">${s.rank?'ترتيبك '+s.rank.rank+' من '+s.rank.size+' في شعبتك':''}</div>
     <div class="hint mt">الحضور 3 نقاط، التأخير نقطة، وكل تقييم أو اختبار أو واجب بيدّي لحد 20 نقطة على حسب درجتك. تسليم الواجب قبل ما يتصحح بنقطتين.</div></div>
@@ -2894,7 +2895,7 @@ function sBoardTab(i){
   const rows=i===0?sBoardData[0]:(sBoardData[1]&&sBoardData[1].board);
   if(i===1&&!sBoardData[1]){ b.innerHTML='<div class="hint">بيحمّل...</div>'; setTimeout(()=>{ const t=document.getElementById('bd-t1'); if(t&&t.classList.contains('on')) sBoardTab(1); },700); return; }
   document.getElementById('bd-hint').textContent=i===1?'النقاط اللي جمعتها من السبت لحد دلوقتي، بتبدأ من الأول كل سبت.':'بتشوف اسمك وترتيبك ونقاطك بس. أسماء باقي الطلاب مخفية للخصوصية.';
-  b.innerHTML=(rows||[]).map((r,k)=>`<div class="frow ${r.me?'me':''}"><div class="avatar">${r.rank||k+1}</div><div class="grow"><b>${esc(r.n)}</b>${r.me?' <span class="badge b">إنت</span>':''}<div class="hint">ترتيبك ${r.rank||k+1} في شعبتك</div></div><span class="badge ${k===0&&r.pts>0?'y':'g'}">${r.pts} نقطة</span></div>`).join('');
+  b.innerHTML=(rows||[]).map((r,k)=>`<div class="frow ${r.me?'me':''}"><div class="avatar">${r.rank||k+1}</div>${i===0?lvBadge(xpInfo(r.pts).i,26):''}<div class="grow"><b>${esc(r.n)}</b>${r.me?' <span class="badge b">إنت</span>':''}<div class="hint">ترتيبك ${r.rank||k+1} في شعبتك</div></div><span class="badge ${k===0&&r.pts>0?'y':'g'}">${r.pts} نقطة</span></div>`).join('');
 }
 
 /* ===================== تصحيح تلقائي لتمارين بايثون ===================== */
@@ -3456,7 +3457,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f79';
+const BUILD='f80';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
@@ -5276,6 +5277,18 @@ function cycleTheme(){ const c=document.documentElement.getAttribute('data-theme
 
 /* ---- f44: المستويات، تحدي المسارات، تذكير اللي ما سلّموش ---- */
 const XP_LV=[[0,'مبتدئ'],[20,'متعلم'],[50,'مبرمج صغير'],[100,'مبرمج'],[180,'مبرمج محترف'],[300,'خبير برمجة'],[500,'أسطورة البرمجة']];
+const LV_COL=[['#4ade80','#15803d'],['#60a5fa','#1d4ed8'],['#c084fc','#7e22ce'],['#2dd4bf','#0f766e'],['#fb923c','#c2410c'],['#f472b6','#be185d'],['#fde047','#b45309']];
+const LV_GLYPH=[
+ '<rect x="11" y="11" width="2" height="10" rx="1"/><path d="M12 13C12 8 8.5 5.5 4 5.5c0 5 3 8 8 7.5z"/><path d="M12 15c0-4.5 3-7.5 8-7.5 0 5-3 8-8 7.5z"/>',
+ '<path d="M2.5 5.5c3.2-1.2 6.5-1 9.5 1v13.5c-3-2-6.3-2.2-9.5-1z"/><path d="M21.5 5.5c-3.2-1.2-6.5-1-9.5 1v13.5c3-2 6.3-2.2 9.5-1z"/>',
+ '<ellipse cx="11.5" cy="15" rx="7" ry="5.8"/><circle cx="12.5" cy="8.2" r="4.6"/><path d="M16.6 7.4l3.6 1.4-3.6 1.6z" fill="#fde047"/><circle cx="13.8" cy="7.4" r="1" fill="#6b21a8"/><path d="M9 20.5v2M13.5 20.5v2" stroke="#fde047" stroke-width="1.4" stroke-linecap="round"/>',
+ '<rect x="4" y="4.5" width="16" height="11.5" rx="1.8"/><path d="M2 18h20l-1.6 2.6H3.6z"/><path d="M8.6 8.2l3 2.2-3 2.2M12.8 12.8h3.2" fill="none" stroke="#0f766e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>',
+ '<path d="M13.8 1.5L5 13.4h5.6L9.4 22.5 19 10h-5.9z"/>',
+ '<path d="M11.4 4.2C9.6 2.6 6.6 3 5.8 5.2 3.8 5.6 3 8 4.2 9.4 2.8 10.8 3.2 13 4.8 13.8c-.3 2.2 1.2 4 3.2 4 .5 1.7 2.2 2.6 3.4 2.2z"/><path d="M12.6 4.2c1.8-1.6 4.8-1.2 5.6 1 2 .4 2.8 2.8 1.6 4.2 1.4 1.4 1 3.6-.6 4.4.3 2.2-1.2 4-3.2 4-.5 1.7-2.2 2.6-3.4 2.2z"/>',
+ '<path d="M2.8 7.5l4.7 4.3L12 4.5l4.5 7.3 4.7-4.3-2 11.5H4.8z"/><circle cx="12" cy="3.8" r="1.4"/><circle cx="2.6" cy="6.5" r="1.3"/><circle cx="21.4" cy="6.5" r="1.3"/><rect x="5" y="20" width="14" height="2" rx="1"/>'
+];
+function lvBadge(i,sz){ i=Math.max(0,Math.min(6,i|0)); sz=sz||44; const c=LV_COL[i];
+  return `<svg class="lvb" width="${sz}" height="${Math.round(sz*1.125)}" viewBox="0 0 64 72" role="img" aria-label="${XP_LV[i][1]}" style="flex:none"><defs><linearGradient id="lvg${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient></defs><path d="M32 3L58 12v24c0 17-12 28-26 33C18 64 6 53 6 36V12z" fill="url(#lvg${i})" stroke="${c[1]}" stroke-width="3" stroke-linejoin="round"/><path d="M32 8L53 15v21c0 14-9.5 23.5-21 28.5z" fill="#fff" opacity=".14"/><g transform="translate(18.4 18) scale(1.2)" fill="#fff"${i===5?' ':''}>${LV_GLYPH[i]}</g></svg>`; }
 function xpInfo(t){ t=Math.max(0,Number(t)||0); let i=0; XP_LV.forEach((l,k)=>{ if(t>=l[0]) i=k; }); const nx=XP_LV[i+1]; return {i,t,name:XP_LV[i][1],lo:XP_LV[i][0],next:nx?nx[0]:null,nname:nx?nx[1]:null,pct:nx?Math.min(100,Math.round((t-XP_LV[i][0])/(nx[0]-XP_LV[i][0])*100)):100}; }
 const _studentHomeB44=studentHome;
 studentHome=async function(body){
@@ -5291,9 +5304,9 @@ studentHome=async function(body){
     }
     if(s&&s.me){
       const x=xpInfo(s.me.total);
-      h=`<div class="card" style="padding:10px 14px"><div class="row" style="justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:16px;color:var(--pri)">المستوى ${x.i+1} · ${x.name}</b><span class="mut" style="font-size:13px">${x.t} نقطة</span></div>
+      h=`<div class="card" style="padding:10px 14px;display:flex;gap:12px;align-items:center">${lvBadge(x.i,40)}<div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:2px 8px;flex-wrap:wrap"><b style="font-size:14px;color:var(--pri)">المستوى ${x.i+1} · ${x.name}</b><span class="mut" style="font-size:12px">${x.t} نقطة</span></div>
         <div style="height:8px;background:#e5e7eb;border-radius:99px;overflow:hidden;margin:7px 0 4px"><div style="height:100%;width:${x.pct}%;background:linear-gradient(90deg,#f59e0b,#16a34a);border-radius:99px"></div></div>
-        <div class="hint" style="font-size:12px">${x.next!=null?`باقي ${x.next-x.t} نقطة على المستوى الجاي: ${x.nname}`:'وصلت لأعلى مستوى، مبروك'}</div></div>`+h;
+        <div class="hint" style="font-size:12px">${x.next!=null?`باقي ${x.next-x.t} نقطة على المستوى الجاي: ${x.nname}`:'وصلت لأعلى مستوى، مبروك'}</div></div></div>`+h;
     }
     if(h) body.insertAdjacentHTML('afterbegin',h);
   }catch(e){}
