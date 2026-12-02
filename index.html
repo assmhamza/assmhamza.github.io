@@ -176,6 +176,16 @@ input[type=range]{width:100%}
 .gtab{display:grid;gap:8px}.grow2{border:1.5px solid var(--line);border-radius:12px;padding:10px}.grow2.ok{border-color:#86efac;background:#f0fdf4}.grow2.bad{border-color:#fca5a5;background:#fef2f2}.trow2{border:1.5px dashed var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
 .anbar{margin:10px 0}.anl{display:flex;justify-content:space-between;gap:8px;font-size:.9rem;margin-bottom:4px}.ant{height:10px;background:#e8ebf5;border-radius:99px;overflow:hidden}.anf{height:100%;border-radius:99px}.anrow{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .lnum{width:34px;height:34px;border-radius:50%;background:#e0e7ff;color:#4338ca;display:inline-flex;align-items:center;justify-content:center;font-weight:800;flex:none}.lnum.dn{background:#dcfce7;color:#15803d}.lsn.lk{opacity:.65}.qitem{border:1.5px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}.qans{background:#f0fdf4;border-radius:10px;padding:10px;margin-top:8px}
+.bflist{display:grid;gap:10px}
+.bf{border:1.5px solid var(--line);border-radius:14px;padding:12px}
+.bf.on{border-color:#fcd34d;background:#fffbeb}
+.bf-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}
+.bf-row{display:flex;justify-content:space-around;margin-bottom:8px}
+.bf-t{text-align:center}
+.bf-bar{height:7px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:4px}
+.bf-bar i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#fbbf24)}
+html[data-theme] .bf{background:var(--card2);border-color:var(--line)}
+html[data-theme] .bf.on{background:rgba(251,191,36,.1);border-color:rgba(251,191,36,.5)}
 .bdgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .bdg{border:1.5px solid var(--line);border-radius:14px;padding:12px;text-align:center;opacity:.5;filter:grayscale(1)}
 .bdg.on{opacity:1;filter:none;border-color:#fcd34d;background:#fffbeb}
@@ -2860,28 +2870,48 @@ function sHwOpen(id){
 function studentHwReload(){ viewStudent('hw'); }
 
 /* ===================== الترتيب والشارات ===================== */
-const BADGES=[
- ['أول خطوة','سجّل أي نشاط على المنصة',s=>s.me.total>0],
- ['مواظب','حضور 5 حصص',s=>s.me.att_present>=5],
- ['متفوق','درجة 90% أو أكتر في تقييم',s=>s.me.asm_top>=1],
- ['نجم الاختبارات','درجة 90% أو أكتر في اختبار إلكتروني',s=>s.me.exam_top>=1],
- ['منجز الواجبات','تسليم 3 واجبات',s=>s.me.hw_n>=3],
- ['مبرمج بايثون','شغّل 5 أكواد في محرر بايثون',s=>(+localStorage.getItem('py_runs')||0)>=5],
- ['مية نقطة','اجمع 100 نقطة',s=>s.me.total>=100],
- ['في الصدارة','المركز الأول في شعبتك',s=>s.rank&&s.rank.rank===1&&s.rank.size>1]
+const BT=[['برونزية','#e0a066','#9a5a1c'],['فضية','#dbe3ee','#6b7a90'],['ذهبية','#fde047','#c2790a']];
+const BG={
+ att:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16M8.5 15l2.5 2.5 4.5-5"/>',
+ star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+ cup:'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 20h8"/>',
+ fire:'<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.2 2-4.2.2 1.3.8 2 1.6 2.4C10.2 8 10.6 5.4 12 3z"/>',
+ qst:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 1 1 3.6 2.4c-.7.4-1.1.9-1.1 1.8M12 17h.01"/>',
+ exm:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"/>',
+ hw:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM9 10l2 2 4-4"/>'
+};
+const BFAM=[
+ {k:'att',g:'att',n:'مواظب',d:'حضور حصص',u:'حصة',t:[5,15,30],v:(s,x)=>s.me.att_present||0},
+ {k:'asm',g:'star',n:'متفوق',d:'درجة 90% أو أكتر في تقييم',u:'تقييم',t:[1,3,6],v:(s,x)=>s.me.asm_top||0},
+ {k:'exq',g:'cup',n:'نجم الاختبارات',d:'درجة 90% أو أكتر في اختبار إلكتروني',u:'اختبار',t:[1,3,6],v:(s,x)=>s.me.exam_top||0},
+ {k:'dly',g:'fire',n:'شعلة التحدي',d:'أيام متتالية في التحدي اليومي',u:'يوم',t:[3,7,14],v:(s,x)=>x.best||0},
+ {k:'ans',g:'qst',n:'خبير الأسئلة',d:'أسئلة جاوبت عليها في بنك الأسئلة',u:'سؤال',t:[25,100,300],v:(s,x)=>x.ans||0},
+ {k:'exn',g:'exm',n:'مجتهد في الاختبارات',d:'اختبارات إلكترونية دخلتها',u:'اختبار',t:[1,3,6],v:(s,x)=>s.me.exam_n||0},
+ {k:'hwk',g:'hw',n:'منجز الواجبات',d:'واجبات سلّمتها',u:'واجب',t:[3,10,20],v:(s,x)=>s.me.hw_n||0}
 ];
+const BADGES=BFAM.map(f=>[f.n,f.d,s=>f.v(s,{})>=f.t[0]]);
+function bfTier(f,v){ let i=-1; f.t.forEach((x,j)=>{ if(v>=x) i=j; }); return i; }
+function bfEmblem(g,ti,on,sz){ const c=BT[ti]; sz=sz||56; const id='bg'+g+ti+(on?'a':'b');
+  return `<svg width="${sz}" height="${sz}" viewBox="0 0 64 64" role="img" aria-label="${c[0]}" style="flex:none;${on?'':'filter:grayscale(1);opacity:.38'}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></linearGradient></defs><circle cx="32" cy="32" r="29" fill="url(#${id})" stroke="${c[2]}" stroke-width="2.5"/><circle cx="32" cy="32" r="23" fill="${c[2]}" opacity=".9"/><circle cx="32" cy="32" r="23" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.2"/><g transform="translate(17 15) scale(1.25)" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${BG[g]}</g>${[0,1,2].map(j=>j<=ti?`<path d="M${32+(j-ti/2)*9} 49.5l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z" fill="#fff"/>`:'').join('')}</svg>`; }
+function bfCard(f,v){ const ti=bfTier(f,v), nx=ti<2?f.t[ti+1]:null;
+  const pct=nx?Math.min(100,Math.round((v-(ti>=0?f.t[ti]:0))/(nx-(ti>=0?f.t[ti]:0))*100)):100;
+  return `<div class="bf ${ti>=0?'on':''}"><div class="bf-h"><div><b>${f.n}</b><div class="hint">${f.d}</div></div><span class="badge ${ti>=0?'y':'g'}">${ti>=0?'شارة '+BT[ti][0]:'لسه'}</span></div>
+   <div class="bf-row">${[0,1,2].map(j=>`<div class="bf-t">${bfEmblem(f.g,j,v>=f.t[j],54)}<div class="hint">${f.t[j]} ${f.u}</div></div>`).join('')}</div>
+   <div class="bf-bar"><i style="width:${pct}%"></i></div>
+   <div class="hint">${nx?`${v} من ${nx} للشارة ${BT[ti+1][0]}`:`وصلت لأعلى شارة · ${v} ${f.u}`}</div></div>`; }
 async function sRank(body){
   const s=await api(sb.rpc('my_stats')); if(!s) throw new Error('حسابك مش مفعّل');
-  const earned=BADGES.filter(b=>{try{return b[2](s);}catch(e){return false;}}).length;
+  const bx={}; try{ const [c,d]=await Promise.all([sb.rpc('my_badge_counts').then(r=>r.data).catch(()=>null), sb.rpc('daily_get').then(r=>r.data).catch(()=>null)]);
+    bx.ans=Math.max(0,((c&&c.bank_n)|0)+((c&&c.qb_n)|0)); bx.best=Math.max((d&&d.stats&&d.stats.best)|0,(d&&d.stats&&d.stats.streak)|0); }catch(e){}
+  const earned=BFAM.reduce((n,f)=>n+bfTier(f,f.v(s,bx))+1,0);
   body.innerHTML=`
   <div class="card center"><div class="sec-title" style="justify-content:center"><span class="tic">${ic('medal',17)}</span><h3>نقاطك</h3></div>
     <div style="display:flex;justify-content:center;margin-bottom:4px">${lvBadge(xpInfo(s.me.total).i,64)}</div><div style="font-weight:800">${xpInfo(s.me.total).name}</div>
     <div style="font-size:44px;font-weight:900;color:var(--pri)">${s.me.total}</div>
     <div class="mut">${s.rank?'ترتيبك '+s.rank.rank+' من '+s.rank.size+' في شعبتك':''}</div>
     <div class="hint mt">الحضور 3 نقاط، التأخير نقطة، وكل تقييم أو اختبار أو واجب بيدّي لحد 20 نقطة على حسب درجتك. تسليم الواجب قبل ما يتصحح بنقطتين.</div></div>
-  <div class="card"><div class="sec-title"><span class="tic">${ic('medal',17)}</span><h3>شاراتك (${earned} من ${BADGES.length})</h3></div>
-    <div class="bdgrid">${BADGES.map(b=>{let ok=false;try{ok=b[2](s);}catch(e){}
-      return `<div class="bdg ${ok?'on':''}"><div class="bic">${ic('medal',26)}</div><b>${b[0]}</b><div class="hint">${b[1]}</div></div>`;}).join('')}</div></div>
+  <div class="card"><div class="sec-title"><span class="tic">${ic('medal',17)}</span><h3>شاراتك (${earned} من ${BFAM.length*3})</h3></div>
+    <div class="bflist">${BFAM.map(f=>bfCard(f,f.v(s,bx))).join('')}</div></div>
   ${s.board_on&&s.board?`<div class="card"><div class="sec-title"><span class="tic">${ic('chart',17)}</span><h3>لوحة الشرف</h3></div>
     <div class="chips mb"><button class="chip on" id="bd-t0" onclick="sBoardTab(0)">الإجمالي</button><button class="chip" id="bd-t1" onclick="sBoardTab(1)">الأسبوع ده</button></div>
     <div id="bd-body"></div><div class="hint mt" id="bd-hint">بتشوف اسمك وترتيبك ونقاطك بس. أسماء باقي الطلاب مخفية للخصوصية.</div></div>`:''}`;
@@ -3457,7 +3487,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f81';
+const BUILD='f82';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
