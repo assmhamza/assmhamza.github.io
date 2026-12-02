@@ -1085,15 +1085,15 @@ async function checkActivation(silent){
 async function viewStudent(tab){
   if(S.profile && S.profile.active===false) return viewStudentPending();
   await loadFeat(); const HID=S.feat||[];
-  const LAB=[['py','محرر بايثون','code'],['qb','بنك التدريب','book'],['bank','مراجعة','clip'],['proj','المشاريع','palette'],['tools','أدوات ذكية','spark'],['extras','إضافات','star']].filter(x=>!HID.includes(x[0])&&!(x[0]==='bank'&&HID.includes('qb'))&&!(x[0]==='extras'&&HID.includes('lab')));
+  const LAB=[['py','محرر بايثون','code'],['qb','بنك التدريب','book'],['proj','المشاريع','palette'],['tools','أدوات ذكية','spark'],['extras','إضافات','star']].filter(x=>!HID.includes(x[0])&&!(x[0]==='extras'&&HID.includes('lab')));
   if(tab==='lab') tab=(S.labLast&&LAB.some(x=>x[0]===S.labLast))?S.labLast:(LAB[0]?LAB[0][0]:'home');
   if(tab!=='home'&&HID.includes(tab)){ tab='home'; toast('الخاصية دي مقفولة حاليًا'); }
   const inLab=LAB.some(x=>x[0]===tab); if(inLab) S.labLast=tab;
   const navTab=inLab?'lab':tab;
   S.tab=tab;
   const p=S.profile;
-  let tabs=[['home','الرئيسية','home'],['att','حضوري','att'],['grades','درجاتي','chart'],['exams','الاختبارات','book'],['hw','الواجبات','clip'],['lab','ورشة البرمجة','code'],['fc','فلاش كاردز','spark'],['rank','الترتيب والشارات','medal'],['live','حصص أونلاين','play'],['quiz','مسابقة مباشرة','star'],['oc','مسابقة مفتوحة','medal'],['daily','تحدي اليوم','spark'],['cert','شهاداتي','medal'],['idc','بطاقتي','user'],['ask','اسأل المدرس','chat'],['files','دروس المنهج','folder'],['ann','الإعلانات','mega']];
-  tabs=tabs.filter(t=>t[0]==='home'||(t[0]==='lab'?LAB.length>0:!HID.includes(t[0])));
+  let tabs=[['home','الرئيسية','home'],['att','حضوري','att'],['grades','درجاتي','chart'],['exams','الاختبارات','book'],['hw','الواجبات','clip'],['lab','ورشة البرمجة','code'],['bank','بنك الأسئلة','book'],['fc','فلاش كاردز','spark'],['rank','الترتيب والشارات','medal'],['live','حصص أونلاين','play'],['quiz','مسابقة مباشرة','star'],['oc','مسابقة مفتوحة','medal'],['daily','تحدي اليوم','spark'],['cert','شهاداتي','medal'],['idc','بطاقتي','user'],['ask','اسأل المدرس','chat'],['files','دروس المنهج','folder'],['ann','الإعلانات','mega']];
+  tabs=tabs.filter(t=>t[0]==='home'||(t[0]==='lab'?LAB.length>0:!HID.includes(t[0])&&!(t[0]==='bank'&&HID.includes('qb'))));
   root.innerHTML=`
   ${heroHTML('أهلًا '+p.name.split(' ')[0]+' · '+(p.group_name?'شعبة '+p.group_name:S.brand.grade), true)}
   <div class="wrap shellwrap mt"><div class="shell">
@@ -1679,7 +1679,7 @@ async function doTeacherLogin(){
 }
 
 /* ================= teacher shell ================= */
-const TTABS=[['home','الرئيسية','home'],['fc','فلاش كاردز','spark'],['students','الطلاب','users'],['att','الحضور','att'],['grades','الدرجات','chart'],['exams','الاختبارات','book'],['hw','الواجبات','clip'],['rank','الترتيب والشارات','medal'],['rep','تقرير أولياء الأمور','mega'],['an','التحليلات','chart'],['live','حصص أونلاين','play'],['quiz','مسابقة مباشرة','star'],['oc','مسابقة مفتوحة','medal'],['qbank','بنك الأسئلة','book'],['proj','مشاريع الطلاب','palette'],['qa','الأسئلة','chat'],['files','دروس المنهج','folder'],['ann','الإعلانات','mega'],['settings','الإعدادات','gear'],['extras','إضافات','star']];
+const TTABS=[['home','الرئيسية','home'],['fc','فلاش كاردز','spark'],['rv','بنك الأسئلة','book'],['students','الطلاب','users'],['att','الحضور','att'],['grades','الدرجات','chart'],['exams','الاختبارات','book'],['hw','الواجبات','clip'],['rank','الترتيب والشارات','medal'],['rep','تقرير أولياء الأمور','mega'],['an','التحليلات','chart'],['live','حصص أونلاين','play'],['quiz','مسابقة مباشرة','star'],['oc','مسابقة مفتوحة','medal'],['qbank','إضافة أسئلة التدريب','book'],['proj','مشاريع الطلاب','palette'],['qa','الأسئلة','chat'],['files','دروس المنهج','folder'],['ann','الإعلانات','mega'],['settings','الإعدادات','gear'],['extras','إضافات','star']];
 function viewTeacher(tab){
   S.tab=tab;
   root.innerHTML=`
@@ -1691,7 +1691,7 @@ function viewTeacher(tab){
     ${footHTML()}</div>
   </div></div>`;
   const body=document.getElementById('tbody');
-  const fn={fc:tFcView,extras:tExtras,home:tHome,students:tStudents,att:tAtt,grades:tGrades,exams:tExams,hw:tHw,rank:tRank,rep:tRep,an:tAnalytics,lessons:tLessons,live:tLive,quiz:tQuiz,oc:tOc,qbank:tQbank,proj:tProj,qa:tQuestions,files:tFiles,ann:tAnn,settings:tSettings}[tab];
+  const fn={fc:tFcView,rv:tRvView,extras:tExtras,home:tHome,students:tStudents,att:tAtt,grades:tGrades,exams:tExams,hw:tHw,rank:tRank,rep:tRep,an:tAnalytics,lessons:tLessons,live:tLive,quiz:tQuiz,oc:tOc,qbank:tQbank,proj:tProj,qa:tQuestions,files:tFiles,ann:tAnn,settings:tSettings}[tab];
   Promise.resolve(fn(body)).catch(e=>{body.innerHTML='<div class="card center"><p>'+esc(errMsg(e))+'</p></div>';});
 }
 
@@ -3428,7 +3428,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f65';
+const BUILD='f66';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
@@ -4055,16 +4055,18 @@ async function sBankOpen(u,l,fresh){
 }
 function bkHead(extra){
   const q=bk.qs, p=Math.round(bk.i*100/q.length);
-  return `<div class="row mb"><button class="btn sm sec" onclick="sBank(document.getElementById('sbody'))">${ic('back',15)} رجوع للدروس</button></div>
+  return `<div class="row mb"><button class="btn sm sec" onclick="bkBack()">${ic('back',15)} رجوع للدروس</button></div>
     <div class="sec-title"><span class="tic">${ic('clip',17)}</span><h3>${esc(bk.title)}</h3></div>
-    <div class="hint">${esc('الوحدة '+RV_ON[bk.u-1])} · الدرس ${bk.l}${extra||''}</div>${rvBar(p)}`;
+    <div class="hint">${esc('الوحدة '+RV_ON[bk.u-1])} · الدرس ${bk.l}${bk.t?' · معاينة المدرس: مفيش حاجة بتتسجل':''}${extra||''}</div>${rvBar(p)}`;
 }
+function bkBack(){ if(bk&&bk.t){ viewTeacher('rv'); } else sBank(document.getElementById('sbody')); }
+function bkRestart(){ if(bk&&bk.t) tRvPreview(bk.u,bk.l); else sBankOpen(bk.u,bk.l,true); }
 function bkShow(){
-  const body=document.getElementById('sbody'); if(!body) return;
+  const body=document.getElementById('sbody')||document.getElementById('tbody'); if(!body) return;
   const qs=bk.qs;
   if(bk.i>=qs.length){
     body.innerHTML=`<div class="card">${bkHead('')}<div class="center" style="padding:18px 0"><h3 style="margin:0 0 8px">خلصت الدرس</h3><p style="margin:0 0 14px">إجاباتك الصح في الجولة دي: <b>${bk.ok} من ${bk.n}</b></p>
-      <div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" onclick="sBankOpen(${bk.u},${bk.l},true)">ابدأ الدرس من الأول</button><button class="btn sec" onclick="sBank(document.getElementById('sbody'))">رجوع للدروس</button></div></div></div>`;
+      <div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" onclick="bkRestart()">ابدأ الدرس من الأول</button><button class="btn sec" onclick="bkBack()">رجوع للدروس</button></div></div></div>`;
     return;
   }
   const q=qs[bk.i]; bk.lock=false; bk.cur=q;
@@ -4077,7 +4079,7 @@ function bkShow(){
   } else {
     inner=(q.options||[]).map((o,j)=>`<button class="btn sec" id="bko-${j}" style="width:100%;margin-bottom:8px;text-align:right" onclick="bkPick(${j})">${q.qtype==='tf'?'':((j+1)+'. ')}${esc(o)}</button>`).join('');
   }
-  document.getElementById('sbody').innerHTML=`<div class="card">${bkHead(' · سؤال '+(bk.i+1)+' من '+qs.length)}
+  body.innerHTML=`<div class="card">${bkHead(' · سؤال '+(bk.i+1)+' من '+qs.length)}
     <h3 style="margin:14px 0 10px;line-height:1.7">${esc(q.question)}</h3>${inner}<div id="bk-fb" style="margin-top:8px"></div></div>`;
 }
 function bkFeedback(right,msg){
@@ -4088,7 +4090,7 @@ function bkFeedback(right,msg){
 async function bkPick(j){
   if(bk.lock) return; bk.lock=true; const q=bk.cur;
   try{
-    const r=await api(sb.rpc('check_bank',{p_item:q.id,p_choice:j})); if(!r||!r.ok) throw new Error('تعذر التحقق');
+    const r=bk.t?{ok:true,right:j===q.correct,correct:q.correct}:await api(sb.rpc('check_bank',{p_item:q.id,p_choice:j})); if(!r||!r.ok) throw new Error('تعذر التحقق');
     bk.n++; if(r.right) bk.ok++; q.answered=true;
     document.querySelectorAll('[id^=bko-]').forEach(b=>{ b.disabled=true; });
     const ok=document.getElementById('bko-'+r.correct); if(ok){ ok.style.background='#dcfce7'; ok.style.borderColor='#16a34a'; }
@@ -4101,13 +4103,52 @@ async function bkMatch(){
   const m=[]; for(let k=0;k<n;k++){ const v=document.getElementById('bkm-'+k).value; if(v==='') return toast('اختار إجابة لكل سطر',true); m.push(Number(v)); }
   bk.lock=true;
   try{
-    const r=await api(sb.rpc('check_bank_match',{p_item:q.id,p_map:m})); if(!r||!r.ok) throw new Error('تعذر التحقق');
+    const r=bk.t?{ok:true,right:JSON.stringify(m)===JSON.stringify(q.ans),correct:q.ans,marks:m.map((v,k)=>v===q.ans[k])}:await api(sb.rpc('check_bank_match',{p_item:q.id,p_map:m})); if(!r||!r.ok) throw new Error('تعذر التحقق');
     bk.n++; if(r.right) bk.ok++; q.answered=true; const AB='أبجد';
     document.getElementById('bk-go').style.display='none';
     r.marks.forEach((ok,k)=>{ const s=document.getElementById('bkm-'+k); s.disabled=true; const row=document.getElementById('bkmr-'+k); row.style.color=ok?'#166534':'#b91c1c'; if(!ok) row.innerHTML+=' <span class="hint" style="color:#b91c1c">(الصح: '+AB[r.correct[k]]+')</span>'; else row.innerHTML+=' ✓'; });
     bkFeedback(r.right, r.right?'':'راجع الأسطر الحمرا، والحرف الصح مكتوب جنبها.');
   }catch(e){ bk.lock=false; toast(errMsg(e),true); }
 }
+
+/* ---- المدرس: مراجعة (معاينة زي الطالب + إخفاء وإظهار الأسئلة) ---- */
+let rvAll=[];
+async function tRvLoad(){ rvAll=(await api(sb.from('bank_items').select('id,unit,lesson,lesson_title,qtype,question,options,correct,ans,hidden').order('unit').order('lesson').order('id')))||[]; }
+async function tRvView(body){
+  await tRvLoad();
+  const cnt=(u,l)=>{ const a=rvAll.filter(x=>x.unit===u&&x.lesson===l); return {t:a.length,h:a.filter(x=>x.hidden).length}; };
+  body.innerHTML=`<div class="card"><div class="sec-title"><span class="tic">${ic('clip',17)}</span><h3>بنك الأسئلة</h3></div>
+    <div class="hint mb">بتشوفها زي ما الطالب بيشوفها. المعاينة مفيش حاجة بتتسجل فيها لأي طالب. تقدر تشوف الإجابات الصح وتخفي أو تظهر أي سؤال.</div>
+    <div class="row mb" style="gap:8px;flex-wrap:wrap"><span class="badge b">أسئلة: ${rvAll.length}</span><span class="badge g">ظاهرة: ${rvAll.filter(x=>!x.hidden).length}</span>${rvAll.some(x=>x.hidden)?`<span class="badge y">مخفية: ${rvAll.filter(x=>x.hidden).length}</span>`:''}</div>
+    ${RV_UNITS.map(U=>`<div style="margin:14px 0 6px"><b style="font-size:15px">الوحدة ${RV_ON[U.u-1]}: ${esc(U.t)}</b></div>
+      ${U.L.map((t,k)=>{ const c=cnt(U.u,k+1); return `<div class="frow"><div class="grow"><b>${esc(t)}</b><div class="hint">${c.t?(c.t+' سؤال'+(c.h?' · مخفي '+c.h:'')):'قريبًا'}</div></div>${c.t?`<button class="btn sm" onclick="tRvPreview(${U.u},${k+1})">معاينة</button><button class="btn sm sec" onclick="tRvList(${U.u},${k+1})">الأسئلة</button>`:''}</div>`; }).join('')}`).join('')}
+  </div>`;
+}
+function tRvPreview(u,l){
+  const qs=rvAll.filter(x=>x.unit===u&&x.lesson===l&&!x.hidden).map(x=>({...x,options:x.qtype==='tf'?['صح','خطأ']:x.options,answered:false}));
+  if(!qs.length) return toast('مفيش أسئلة ظاهرة في الدرس',true);
+  const U=RV_UNITS.find(x=>x.u===u);
+  bk={u,l,qs,i:0,ok:0,n:0,t:true,title:U.L[l-1],lock:false}; bkShow();
+}
+function rvAnsText(q){
+  if(q.qtype==='tf') return q.correct===0?'صح':'خطأ';
+  if(q.qtype==='match') return q.ans.map((a,k)=>(k+1)+'-'+'أبجد'[a]).join('، ');
+  return (q.options||[])[q.correct]||'';
+}
+function tRvList(u,l){
+  const a=rvAll.filter(x=>x.unit===u&&x.lesson===l), U=RV_UNITS.find(x=>x.u===u);
+  const TN={mcq:'اختيار',tf:'صح وخطأ',blank:'أكمل',match:'وصّل'};
+  const body=document.getElementById('tbody');
+  body.innerHTML=`<div class="card"><div class="row mb"><button class="btn sm sec" onclick="tRvView(document.getElementById('tbody'))">${ic('back',15)} رجوع</button></div>
+    <div class="sec-title"><span class="tic">${ic('clip',17)}</span><h3>${esc(U.L[l-1])}</h3></div>
+    <div class="row mb" style="gap:8px;flex-wrap:wrap"><span class="badge b">${a.length} سؤال</span><span class="badge y">مخفي: ${a.filter(x=>x.hidden).length}</span>
+      <button class="btn sm sec" onclick="tRvAll(${u},${l},true)">إخفاء الدرس كله</button><button class="btn sm sec" onclick="tRvAll(${u},${l},false)">إظهار الدرس كله</button></div>
+    ${a.map((q,i)=>`<div class="card" style="margin:0 0 8px;padding:10px;${q.hidden?'opacity:.55':''}"><div class="row" style="gap:6px;margin-bottom:4px"><span class="badge b">${i+1}</span><span class="badge">${TN[q.qtype]||q.qtype}</span>${q.hidden?'<span class="badge y">مخفي</span>':''}</div>
+      <div style="line-height:1.7">${esc(q.question)}</div><div class="hint" style="color:#166534;margin:4px 0 6px">الإجابة الصح: <b>${esc(rvAnsText(q))}</b></div>
+      <button class="btn sm sec" onclick="tRvHide(${q.id},${q.hidden?'false':'true'},${u},${l})">${q.hidden?'إظهار':'إخفاء'}</button></div>`).join('')}</div>`;
+}
+async function tRvHide(id,h,u,l){ try{ await api(sb.from('bank_items').update({hidden:h}).eq('id',id)); await tRvLoad(); tRvList(u,l); }catch(e){ toast(errMsg(e),true); } }
+async function tRvAll(u,l,h){ if(h&&!confirm('تخفي كل أسئلة الدرس عن الطلاب؟')) return; try{ await api(sb.from('bank_items').update({hidden:h}).eq('unit',u).eq('lesson',l)); await tRvLoad(); tRvList(u,l); }catch(e){ toast(errMsg(e),true); } }
 async function sQb(body){
   const meta=(await api(sb.rpc('qb_meta')))||[];
   if(!meta.length){ body.innerHTML='<div class="card"><div class="empty"><span class="eic">'+ic('book',24)+'</span>مفيش أسئلة تدريب لسه. المدرس هيضيفها قريب.</div></div>'; return; }
@@ -5296,7 +5337,7 @@ const BAK_T={
  exam_questions:'id,exam_id,ord,question,options,correct_index,points,qtype,correct_answers,expl',
  exam_attempts:'id,exam_id,student_id,score,total,answers,created_at',
  hw:'id,title,description,group_name,due_at,max_score,kind,published,created_at,auto', hw_tests:'id,hw_id,ord,inp,expected,hidden',
- hw_submissions:'id,hw_id,student_id,content,submitted_at,score,feedback,graded_at,auto,verified,comment,comment_at,answers', hw_questions:'id,hw_id,ord,qtype,question,options,correct', bank_items:'id,unit,lesson,unit_title,lesson_title,qtype,question,options,correct,source,hidden', bank_progress:'student_id,item_id,attempts,correct_ever,last_correct,last_at', fc_cards:'id,unit,lesson,front,back,hidden', fc_progress:'student_id,card_id,known,reviews,last_at',
+ hw_submissions:'id,hw_id,student_id,content,submitted_at,score,feedback,graded_at,auto,verified,comment,comment_at,answers', hw_questions:'id,hw_id,ord,qtype,question,options,correct', bank_items:'id,unit,lesson,unit_title,lesson_title,qtype,question,options,correct,source,hidden,ans', bank_progress:'student_id,item_id,attempts,correct_ever,last_correct,last_at', fc_cards:'id,unit,lesson,front,back,hidden', fc_progress:'student_id,card_id,known,reviews,last_at',
  announcements:'id,body,created_at', lessons:'id,title,description,ord,video_url,file_id,hw_id,group_name,published,created_at',
  files_meta:'id,title,description,path,url,kind,size_bytes,created_at',
  projects:'id,student_id,title,description,link,code,shown,created_at,has_image', questions:'id,student_id,body,group_name,created_at,answer,answered_at,public',
