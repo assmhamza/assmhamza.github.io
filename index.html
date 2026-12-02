@@ -3503,7 +3503,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f83';
+const BUILD='f85';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
@@ -5348,9 +5348,24 @@ studentHome=async function(body){
         <div style="height:8px;background:#e5e7eb;border-radius:99px;overflow:hidden;margin:7px 0 4px"><div style="height:100%;width:${x.pct}%;background:linear-gradient(90deg,#f59e0b,#16a34a);border-radius:99px"></div></div>
         <div class="hint" style="font-size:12px">${x.next!=null?`باقي ${x.next-x.t} نقطة على المستوى الجاي: ${x.nname}`:'وصلت لأعلى مستوى، مبروك'}</div></div></div>`+h;
     }
+    if(s&&s.me){ try{ h=h.replace(/$/,'')+await bfStrip(s); }catch(e){} }
     if(h) body.insertAdjacentHTML('afterbegin',h);
   }catch(e){}
 };
+async function bfStrip(s){
+  const bx={}; let gr=[];
+  try{ const [c,d]=await Promise.all([sb.rpc('my_badge_counts').then(r=>r.data).catch(()=>null), sb.rpc('daily_get').then(r=>r.data).catch(()=>null)]);
+    bx.ans=Math.max(0,((c&&c.bank_n)|0)+((c&&c.qb_n)|0)); bx.best=Math.max((d&&d.stats&&d.stats.best)|0,(d&&d.stats&&d.stats.streak)|0); gr=((c&&c.granted)||[]).filter(i=>TBG[i]); }catch(e){}
+  const got=BFAM.map(f=>({f,v:f.v(s,bx)})).map(o=>({...o,ti:bfTier(o.f,o.v)}));
+  const earned=got.filter(o=>o.ti>=0);
+  const go='onclick="viewStudent(\'rank\')" style="cursor:pointer;padding:6px 12px;margin-bottom:8px"';
+  if(!gr.length&&!earned.length){
+    let best=null; got.forEach(o=>{ const fr=o.v/o.f.t[0]; if(!best||fr>best.fr) best={o,fr}; });
+    const o=best.o, left=Math.max(1,o.f.t[0]-o.v);
+    return `<div class="card" ${go}><div class="row" style="gap:6px;align-items:center">${ic('medal',14)}<span class="hint" style="font-size:12px;flex:1">أقرب شارة ليك: <b>${o.f.n}</b>، باقي ${left} ${o.f.u}</span></div></div>`;
+  }
+  return `<div class="card" ${go}><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><b style="font-size:12px;margin-inline-end:2px">شاراتك (${gr.length+earned.length})</b>${gr.map(i=>tbEmblem(i,24)).join('')}${earned.map(o=>bfEmblem(o.f.g,o.ti,true,24)).join('')}</div></div>`;
+}
 let _rem={list:[],i:0,h:null};
 function remMsg(s){ const h=_rem.h, first=(s.name||'').split(' ')[0], late=new Date(h.due_at)<new Date();
   return `أهلاً ${first}، لسه مسلّمتش واجب "${h.title}" ${late?'وكان آخر موعده ':'وآخر موعده '}${fmtDT(h.due_at)}. سلّمه في أقرب وقت، ولو محتاج مساعدة قولّي. ${S.brand.name}`; }
