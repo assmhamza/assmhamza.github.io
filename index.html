@@ -3503,7 +3503,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f85';
+const BUILD='f86';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
@@ -5364,7 +5364,8 @@ async function bfStrip(s){
     const o=best.o, left=Math.max(1,o.f.t[0]-o.v);
     return `<div class="card" ${go}><div class="row" style="gap:6px;align-items:center">${ic('medal',14)}<span class="hint" style="font-size:12px;flex:1">أقرب شارة ليك: <b>${o.f.n}</b>، باقي ${left} ${o.f.u}</span></div></div>`;
   }
-  return `<div class="card" ${go}><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><b style="font-size:12px;margin-inline-end:2px">شاراتك (${gr.length+earned.length})</b>${gr.map(i=>tbEmblem(i,24)).join('')}${earned.map(o=>bfEmblem(o.f.g,o.ti,true,24)).join('')}</div></div>`;
+  const it=(svg,n)=>`<div style="width:50px;text-align:center">${svg}<div style="font-size:9.5px;line-height:1.2;font-weight:700;margin-top:1px">${n}</div></div>`;
+  return `<div class="card" ${go}><b style="font-size:12px">شاراتك (${gr.length+earned.length})</b><div style="display:flex;gap:4px 2px;flex-wrap:wrap;margin-top:4px">${gr.map(i=>it(tbEmblem(i,28),TBG[i].n)).join('')}${earned.map(o=>it(bfEmblem(o.f.g,o.ti,true,28),o.f.n)).join('')}</div></div>`;
 }
 let _rem={list:[],i:0,h:null};
 function remMsg(s){ const h=_rem.h, first=(s.name||'').split(' ')[0], late=new Date(h.due_at)<new Date();
