@@ -1085,7 +1085,7 @@ async function checkActivation(silent){
 async function viewStudent(tab){
   if(S.profile && S.profile.active===false) return viewStudentPending();
   await loadFeat(); const HID=S.feat||[];
-  const LAB=[['py','محرر بايثون','code'],['qb','بنك التدريب','book'],['bank','بنك الوحدات','clip'],['proj','المشاريع','palette'],['tools','أدوات ذكية','spark'],['extras','إضافات','star']].filter(x=>!HID.includes(x[0])&&!(x[0]==='bank'&&HID.includes('qb'))&&!(x[0]==='extras'&&HID.includes('lab')));
+  const LAB=[['py','محرر بايثون','code'],['qb','بنك التدريب','book'],['bank','مراجعة','clip'],['proj','المشاريع','palette'],['tools','أدوات ذكية','spark'],['extras','إضافات','star']].filter(x=>!HID.includes(x[0])&&!(x[0]==='bank'&&HID.includes('qb'))&&!(x[0]==='extras'&&HID.includes('lab')));
   if(tab==='lab') tab=(S.labLast&&LAB.some(x=>x[0]===S.labLast))?S.labLast:(LAB[0]?LAB[0][0]:'home');
   if(tab!=='home'&&HID.includes(tab)){ tab='home'; toast('الخاصية دي مقفولة حاليًا'); }
   const inLab=LAB.some(x=>x[0]===tab); if(inLab) S.labLast=tab;
@@ -3428,7 +3428,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f64';
+const BUILD='f65';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
@@ -4019,52 +4019,94 @@ async function tFcView(body){
     ${vis.length?`<div class="row mb" style="gap:8px;flex-wrap:wrap"><button class="btn sm fcgo" onclick="fcStart(0)">كل الوحدات</button>${units.map(u=>`<button class="btn sm sec" onclick="fcStart(${u})">وحدة ${u} (${by[u]})</button>`).join('')}</div>`:'<div class="empty">مفيش كروت ظاهرة لسه</div>'}
     <button class="btn sec" style="width:100%;text-align:right" onclick="tFcManage()">${ic('gear',15)} إدارة الكروت (إضافة، إخفاء، حذف)</button></div>`;
 }
-/* ---- بنك الوحدات: أسئلة مرتبة بالوحدة والدرس بنتيجة فورية ---- */
-let bankUL=[], bankCur=null, bankQs=[];
+/* ---- مراجعة: وحدات ودروس وأسئلة بتصحيح فوري (التصحيح على السيرفر) ---- */
+const RV_ON=['الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة'];
+const RV_UNITS=[
+ {u:1,t:'الذكاء الاصطناعي',L:['تطور تكنولوجيا المعلومات والتحول الاجتماعي','كيف يعمل الذكاء الاصطناعي','الذكاء الاصطناعي في الحياة اليومية والصناعة','القضايا الأخلاقية المتعلقة بالذكاء الاصطناعي']},
+ {u:2,t:'الأمن السيبراني',L:['تقنيات التشفير والمصادقة','تصميم أمان الشبكات','الاستجابة للحوادث وإدارة المخاطر']},
+ {u:3,t:'تطبيقات الويب',L:['البنية العامة لتطبيقات الويب','طرق اتصال تطبيقات الويب','أساسيات تقنية الواجهة الأمامية']},
+ {u:4,t:'تصميم الويب والوسائط',L:['أنواع الوسائط وخصائصها','تصميم المعلومات وتجربة المستخدم للمواقع الإلكترونية','طرق تقييم المواقع الإلكترونية','عملية التحسين التكراري للمواقع الإلكترونية']},
+ {u:5,t:'جمع البيانات وتنقيتها',L:['طرق جمع البيانات','تنظيف البيانات وتحويلها','البيانات المفتوحة وواجهات برمجة التطبيقات']},
+ {u:6,t:'التحليل والتواصل',L:['الاستدلال الإحصائي','استخدام وتقييم تحليل الانحدار','تصور البيانات والتواصل']},
+ {u:7,t:'التعلم الآلي والذكاء الاصطناعي',L:['أساسيات التعلم الآلي','الشبكات العصبية والتعلم العميق','نماذج اللغة الكبيرة (LLM) والذكاء الاصطناعي التوليدي']}];
+let bankUL=[], bk=null;
+function rvBar(p){ return '<div style="height:7px;background:#e5e7eb;border-radius:9px;margin-top:8px;overflow:hidden"><div style="height:100%;width:'+p+'%;background:var(--pri)"></div></div>'; }
 async function sBank(body){
   body.innerHTML='<div class="card"><div class="empty">جاري التحميل...</div></div>';
-  const r=await api(sb.rpc('bank_units')); bankUL=r||[]; bankCur=null;
-  if(!bankUL.length){ body.innerHTML='<div class="card"><div class="sec-title"><span class="tic">'+ic('clip',17)+'</span><h3>بنك الوحدات</h3></div><div class="empty"><span class="eic">'+ic('clip',24)+'</span>مفيش أسئلة لسه</div></div>'; return; }
-  const by={}; bankUL.forEach(x=>(by[x.unit]=by[x.unit]||[]).push(x));
-  body.innerHTML=`<div class="card"><div class="sec-title"><span class="tic">${ic('clip',17)}</span><h3>بنك الوحدات</h3></div>
-    <div class="hint mb">اختار الدرس وجاوب. بتشوف صح ولا غلط على طول وبتعرف الإجابة الصح. تقدر تعيد أي سؤال.</div>
-    ${Object.keys(by).map(u=>{ const L=by[u], tot=L.reduce((a,x)=>a+x.total,0), rt=L.reduce((a,x)=>a+x.right,0);
-      return `<div class="card" style="margin:0 0 10px;padding:12px"><div class="row mb"><b class="grow">${esc(L[0].unit_title||('الوحدة '+u))}</b><span class="badge b">${rt}/${tot}</span></div>
-        ${L.map(x=>`<div class="frow"><div class="grow"><b>${esc(x.lesson_title||('الدرس '+x.lesson))}</b><div class="hint">${x.total} سؤال · صح: ${x.right} · اتجاوب: ${x.answered}</div></div><button class="btn sm" onclick="sBankOpen(${x.unit},${x.lesson})">${x.answered?'كمّل':'ابدأ'}</button></div>`).join('')}</div>`; }).join('')}
+  bankUL=(await api(sb.rpc('bank_units')))||[]; bk=null;
+  const get=(u,l)=>bankUL.find(x=>x.unit===u&&x.lesson===l);
+  body.innerHTML=`<div class="card"><div class="sec-title"><span class="tic">${ic('clip',17)}</span><h3>مراجعة</h3></div>
+    <div class="hint mb">اختار الدرس وجاوب على أسئلته. بتشوف صح ولا غلط على طول، وتقدمك بيتحفظ على حسابك.</div>
+    ${RV_UNITS.map(U=>{ const ls=U.L.map((t,k)=>({t,k:k+1,d:get(U.u,k+1)})); const tot=ls.reduce((a,x)=>a+(x.d?x.d.total:0),0), rt=ls.reduce((a,x)=>a+(x.d?x.d.right:0),0);
+      return `<div style="margin:16px 0 6px"><div class="row"><b class="grow" style="font-size:16px">الوحدة ${RV_ON[U.u-1]}: ${esc(U.t)}</b>${tot?`<span class="badge b">${rt}/${tot}</span>`:'<span class="badge y">قريبًا</span>'}</div></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px">${ls.map(x=>{ const d=x.d; if(!d) return `<div class="card" style="margin:0;padding:12px;opacity:.6"><div class="hint">الدرس ${x.k}</div><b style="display:block;margin:4px 0 8px;line-height:1.5">${esc(x.t)}</b><span class="badge y">قريبًا</span></div>`;
+        const p=d.total?Math.round(d.answered*100/d.total):0;
+        return `<div class="card" style="margin:0;padding:12px"><div class="hint">الدرس ${x.k}</div><b style="display:block;margin:4px 0 6px;line-height:1.5">${esc(x.t)}</b><div class="hint">${d.total} سؤال</div>${rvBar(p)}<div class="hint" style="margin:6px 0 10px">${d.answered?('اتجاوب '+d.answered+' · صح '+d.right):'لسه ما بدأتش'}</div><button class="btn sm" style="width:100%" onclick="sBankOpen(${U.u},${x.k})">${d.answered?(d.answered>=d.total?'إعادة الدرس':'كمّل'):'ابدأ'}</button></div>`; }).join('')}</div>`; }).join('')}
   </div>`;
 }
-async function sBankOpen(u,l){
-  const body=document.getElementById('sbody'); bankCur={u,l};
+async function sBankOpen(u,l,fresh){
+  const body=document.getElementById('sbody');
   const info=bankUL.find(x=>x.unit===u&&x.lesson===l)||{};
-  bankQs=(await api(sb.rpc('get_bank',{p_unit:u,p_lesson:l})))||[];
-  body.innerHTML=`<div class="card"><div class="row mb"><button class="btn sm sec" onclick="viewStudent('bank')">${ic('back',15)} رجوع</button></div>
-    <div class="sec-title"><span class="tic">${ic('clip',17)}</span><h3>${esc(info.lesson_title||('الدرس '+l))}</h3></div>
-    <div class="hint mb">${esc(info.unit_title||('الوحدة '+u))}${info.source?' · المصدر: '+esc(info.source):''}</div>
-    <div id="bk-sum" class="pendbar" style="background:#eef2ff;border-color:#a5b4fc;color:#3730a3"></div>
-    ${bankQs.map((q,i)=>`<div class="card" id="bq-${q.id}" style="margin:0 0 10px;padding:12px"><b>${i+1}. ${esc(q.question)}</b>
-      ${(q.options||[]).map((o,j)=>`<label class="row" style="gap:8px;margin:8px 0"><input type="radio" name="bq${q.id}" value="${j}" style="width:auto"> ${esc(o)}</label>`).join('')}
-      <div class="row" style="gap:8px"><button class="btn sm" id="bqb-${q.id}" onclick="sBankCheck(${q.id})">${ic('check',15)} تحقق</button><span id="bqr-${q.id}"></span></div></div>`).join('')}
-  </div>`;
-  bankQs.forEach(q=>{ q._done=!!q.answered; q._ok=!!q.last_correct; });
-  bankSum();
+  const qs=(await api(sb.rpc('get_bank',{p_unit:u,p_lesson:l})))||[];
+  if(!qs.length) return toast('مفيش أسئلة هنا',true);
+  let i=fresh?0:qs.findIndex(q=>!q.answered); if(i<0) i=0;
+  bk={u,l,qs,i,ok:0,n:0,title:info.lesson_title||('الدرس '+l),lock:false};
+  bkShow();
 }
-function bankSum(){
-  const el=document.getElementById('bk-sum'); if(!el) return;
-  const d=bankQs.filter(q=>q._sess).length, r=bankQs.filter(q=>q._sess&&q._ok).length;
-  el.textContent=d?('النهاردة: جاوبت '+d+' من '+bankQs.length+' · صح: '+r):('عدد الأسئلة: '+bankQs.length);
+function bkHead(extra){
+  const q=bk.qs, p=Math.round(bk.i*100/q.length);
+  return `<div class="row mb"><button class="btn sm sec" onclick="sBank(document.getElementById('sbody'))">${ic('back',15)} رجوع للدروس</button></div>
+    <div class="sec-title"><span class="tic">${ic('clip',17)}</span><h3>${esc(bk.title)}</h3></div>
+    <div class="hint">${esc('الوحدة '+RV_ON[bk.u-1])} · الدرس ${bk.l}${extra||''}</div>${rvBar(p)}`;
 }
-async function sBankCheck(id){
-  const q=bankQs.find(x=>x.id===id); const c=document.querySelector('input[name="bq'+id+'"]:checked');
-  if(!c) return toast('اختار إجابة الأول',true);
-  const b=document.getElementById('bqb-'+id); b.disabled=true;
-  try{ const r=await api(sb.rpc('check_bank',{p_item:id,p_choice:Number(c.value)}));
-    if(!r.ok) throw new Error('تعذر التحقق');
-    q._sess=true; q._ok=r.right;
-    const labs=[...document.querySelectorAll('input[name="bq'+id+'"]')];
-    labs.forEach(i=>{ i.disabled=true; const lb=i.closest('label'); if(Number(i.value)===r.correct) lb.style.color='#166534'; else if(i.checked&&!r.right) lb.style.color='#b91c1c'; });
-    document.getElementById('bqr-'+id).innerHTML=r.right?'<span class="badge g">✓ إجابة صح</span>':'<span class="badge r">✗ غلط. الإجابة الصح: '+esc((q.options||[])[r.correct]||'')+'</span>';
-    b.style.display='none'; bankSum();
-  }catch(e){ toast(errMsg(e),true); b.disabled=false; }
+function bkShow(){
+  const body=document.getElementById('sbody'); if(!body) return;
+  const qs=bk.qs;
+  if(bk.i>=qs.length){
+    body.innerHTML=`<div class="card">${bkHead('')}<div class="center" style="padding:18px 0"><h3 style="margin:0 0 8px">خلصت الدرس</h3><p style="margin:0 0 14px">إجاباتك الصح في الجولة دي: <b>${bk.ok} من ${bk.n}</b></p>
+      <div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" onclick="sBankOpen(${bk.u},${bk.l},true)">ابدأ الدرس من الأول</button><button class="btn sec" onclick="sBank(document.getElementById('sbody'))">رجوع للدروس</button></div></div></div>`;
+    return;
+  }
+  const q=qs[bk.i]; bk.lock=false; bk.cur=q;
+  let inner='';
+  if(q.qtype==='match'){
+    const L=q.options.L, R=q.options.R, AB='أبجد';
+    inner=`<div class="hint" style="margin:10px 0 4px">الاختيارات:</div>${R.map((o,j)=>`<div style="margin:3px 0"><b>${AB[j]})</b> ${esc(o)}</div>`).join('')}
+      <div style="margin-top:12px">${L.map((o,k)=>`<div class="row" style="gap:8px;margin:8px 0;align-items:center"><div class="grow" id="bkmr-${k}"><b>${k+1})</b> ${esc(o)}</div><select id="bkm-${k}" style="width:auto;min-width:78px"><option value="">اختار</option>${R.map((_,j)=>`<option value="${j}">${AB[j]}</option>`).join('')}</select></div>`).join('')}</div>
+      <button class="btn" id="bk-go" style="margin-top:8px" onclick="bkMatch()">${ic('check',15)} تحقق</button>`;
+  } else {
+    inner=(q.options||[]).map((o,j)=>`<button class="btn sec" id="bko-${j}" style="width:100%;margin-bottom:8px;text-align:right" onclick="bkPick(${j})">${q.qtype==='tf'?'':((j+1)+'. ')}${esc(o)}</button>`).join('');
+  }
+  document.getElementById('sbody').innerHTML=`<div class="card">${bkHead(' · سؤال '+(bk.i+1)+' من '+qs.length)}
+    <h3 style="margin:14px 0 10px;line-height:1.7">${esc(q.question)}</h3>${inner}<div id="bk-fb" style="margin-top:8px"></div></div>`;
+}
+function bkFeedback(right,msg){
+  const fb=document.getElementById('bk-fb'); const last=bk.i>=bk.qs.length-1;
+  fb.innerHTML=`<div class="pendbar" style="background:${right?'#dcfce7':'#fee2e2'};border-color:${right?'#16a34a':'#dc2626'};color:${right?'#166534':'#991b1b'}"><b>${right?'✓ إجابة صح':'✗ إجابة غلط'}</b>${msg?'<div style="margin-top:4px">'+msg+'</div>':''}</div>
+    <button class="btn" style="margin-top:10px;width:100%" onclick="bk.i++;bkShow()">${last?'إنهاء الدرس':'السؤال التالي'}</button>`;
+}
+async function bkPick(j){
+  if(bk.lock) return; bk.lock=true; const q=bk.cur;
+  try{
+    const r=await api(sb.rpc('check_bank',{p_item:q.id,p_choice:j})); if(!r||!r.ok) throw new Error('تعذر التحقق');
+    bk.n++; if(r.right) bk.ok++; q.answered=true;
+    document.querySelectorAll('[id^=bko-]').forEach(b=>{ b.disabled=true; });
+    const ok=document.getElementById('bko-'+r.correct); if(ok){ ok.style.background='#dcfce7'; ok.style.borderColor='#16a34a'; }
+    if(!r.right){ const w=document.getElementById('bko-'+j); if(w){ w.style.background='#fee2e2'; w.style.borderColor='#dc2626'; } }
+    bkFeedback(r.right, r.right?'':'الإجابة الصح: <b>'+esc((q.options||[])[r.correct]||'')+'</b>');
+  }catch(e){ bk.lock=false; toast(errMsg(e),true); }
+}
+async function bkMatch(){
+  if(bk.lock) return; const q=bk.cur, n=q.options.L.length;
+  const m=[]; for(let k=0;k<n;k++){ const v=document.getElementById('bkm-'+k).value; if(v==='') return toast('اختار إجابة لكل سطر',true); m.push(Number(v)); }
+  bk.lock=true;
+  try{
+    const r=await api(sb.rpc('check_bank_match',{p_item:q.id,p_map:m})); if(!r||!r.ok) throw new Error('تعذر التحقق');
+    bk.n++; if(r.right) bk.ok++; q.answered=true; const AB='أبجد';
+    document.getElementById('bk-go').style.display='none';
+    r.marks.forEach((ok,k)=>{ const s=document.getElementById('bkm-'+k); s.disabled=true; const row=document.getElementById('bkmr-'+k); row.style.color=ok?'#166534':'#b91c1c'; if(!ok) row.innerHTML+=' <span class="hint" style="color:#b91c1c">(الصح: '+AB[r.correct[k]]+')</span>'; else row.innerHTML+=' ✓'; });
+    bkFeedback(r.right, r.right?'':'راجع الأسطر الحمرا، والحرف الصح مكتوب جنبها.');
+  }catch(e){ bk.lock=false; toast(errMsg(e),true); }
 }
 async function sQb(body){
   const meta=(await api(sb.rpc('qb_meta')))||[];
@@ -4207,7 +4249,7 @@ function tLabPrev(body,back){
     <p class="mut" style="margin-bottom:6px">في حساب الطالب بتظهر تبويب "ورشة البرمجة" في القايمة. في حسابك بتديرها من هنا.</p>
     ${it(`<button class="btn sm" onclick="tExtrasOpen('labpy')">افتح المعاينة</button>`,'محرر بايثون','جرّب المحرر زي الطالب.')}
     ${it(`<button class="btn sm sec" onclick="tExtrasOpen('fc')">إدارة الكروت</button>`,'فلاش كاردز','الطالب بيقلب الكروت وبيعلّم عرفتها أو محتاج أراجعها. الكروت بتتضاف من هنا.')}
-    ${it(`<span class="mut">بيظهر للطالب بس: أسئلة الوحدات بتتضاف بعد ما ترفع الإجابات.</span>`,'بنك الوحدات','تدريب على أسئلة الوحدات.')}
+    ${it(`<span class="mut">بيظهر للطالب بس: أسئلة الوحدة الأولى موجودة، والباقي قريبًا.</span>`,'مراجعة','أسئلة كل درس بتصحيح فوري.')}
     ${it(`<span class="mut">بيظهر للطالب بس.</span>`,'بنك التدريب والمشاريع والأدوات الذكية','تتحكم في ظهورها من لوحة التحكم.')}
   </div>`;
 }
