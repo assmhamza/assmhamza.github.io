@@ -598,7 +598,7 @@ html[data-theme] .hero .brandlogo{animation:nnpulse 4.5s ease-in-out infinite}
 </style>
 </head>
 <body>
-<div id="root"><div style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap"><h1>منصة البرمجة | مستر عاصم حمزة</h1><p>منصة مستر عاصم حمزة، معلم البرمجة والذكاء الاصطناعي بمدرسة قطور الثانوية المشتركة ومدرب مايكروسوفت المعتمد، لتعليم البرمجة لطلاب تانية بكالوريا (الصف الثاني الثانوي) بمسار الهندسة.</p><h2>ماذا تقدم المنصة</h2><p>دروس برمجة وبايثون خطوة بخطوة، واجبات وتصحيح تلقائي، اختبارات إلكترونية، بنك أسئلة تدريبية، فلاش كاردز، متابعة الحضور والدرجات، وشارات وترتيب لتحفيز الطلاب.</p></div></div>
+<div id="root"></div>
 <div id="toastbox"></div>
 <div class="appframe" aria-hidden="true">
   <svg class="afc tr" viewBox="0 0 64 64" fill="none" stroke="currentColor"><path d="M62 3C38 3 30 7 23 14 15 22 11 32 11 62" stroke-width="2"/><path d="M62 11C44 11 37 14 31 21 24 28 21 37 21 62" stroke-width="1"/><circle cx="17" cy="17" r="2.6" fill="currentColor" stroke="none"/><path d="M30 8l2.4 4.2 4.2 2.4-4.2 2.4L30 21.2l-2.4-4.2-4.2-2.4 4.2-2.4z" fill="currentColor" stroke="none"/></svg>
@@ -1005,6 +1005,13 @@ function viewAbout(){
       </ul>
       <p class="mut" style="font-size:.9em;margin:8px 0 12px">منصة تعليمية لطلاب البرمجة، تجمع الدروس والواجبات والاختبارات والمسابقات ومتابعة الحضور والدرجات في مكان واحد.</p>
       <a class="btn" href="https://wa.me/201114982069" target="_blank" rel="noopener" style="background:#16a34a;text-decoration:none;display:block">راسلني على واتساب</a>
+    
+    </div>
+    <div class="card" style="text-align:right">
+      <h1 style="margin:0 0 8px;font-size:1.22em;line-height:1.6">منصة البرمجة | مستر عاصم حمزة</h1>
+      <p style="line-height:1.95;margin:0 0 14px">منصة مستر عاصم حمزة، معلم البرمجة والذكاء الاصطناعي بمدرسة قطور الثانوية المشتركة ومدرب مايكروسوفت المعتمد، لتعليم البرمجة لطلاب تانية بكالوريا (الصف الثاني الثانوي) بمسار الهندسة.</p>
+      <div class="sec-title"><span class="tic">${ic('book',17)}</span><h3>ماذا تقدم المنصة</h3></div>
+      <p style="line-height:1.95;margin:0">دروس برمجة وبايثون خطوة بخطوة، واجبات وتصحيح تلقائي، اختبارات إلكترونية، بنك أسئلة تدريبية، فلاش كاردز، متابعة الحضور والدرجات، وشارات وترتيب لتحفيز الطلاب.</p>
     </div>
     <p class="center mt"><button class="btn" onclick="viewLanding()" style="width:80%;max-width:300px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;font-weight:800;box-shadow:0 4px 12px #d9770655">→ رجوع للشاشة الرئيسية</button></p>
     ${footHTML()}
@@ -3527,7 +3534,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f89';
+const BUILD='f90';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
