@@ -249,6 +249,9 @@ html[data-theme] .bf.on{background:rgba(251,191,36,.1);border-color:rgba(251,191
 .tab.x-bk.on .ic.xc{background:rgba(255,255,255,.22)}
 html:not([data-theme]) .tab.x-bk:not(.on){background:#ecfeff;border-color:#67e8f9;color:#155e75;box-shadow:0 2px 8px rgba(6,182,212,.2)}
 .tab.x-fc.on .ic.xc{background:rgba(255,255,255,.22)}
+.tab.x-kr .ic.xc{background:linear-gradient(135deg,#a3e635,#4d7c0f)}
+.tab.x-kr.on{background:linear-gradient(135deg,#84cc16,#4d7c0f);box-shadow:0 3px 12px rgba(77,124,15,.4)}
+html:not([data-theme]) .tab.x-kr:not(.on){background:#f7fee7;border-color:#bef264;color:#3f6212;box-shadow:0 2px 8px rgba(132,204,22,.2)}
 .tab.on .ic.xc{background:rgba(255,255,255,.22)!important}
 .tab .ic.xc{border-radius:9px;padding:4px;margin:-4px 0}
 html:not([data-theme]) .tab.x-fc:not(.on){background:#fdf2f8;border-color:#f472b6;color:#9d174d;box-shadow:0 2px 8px rgba(236,72,153,.2)}
@@ -768,7 +771,7 @@ book:'<path d="M2 4h5a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-5a4 4 
 };
 function ic(n,s){return '<span class="ic"><svg width="'+(s||20)+'" height="'+(s||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+(ICONS[n]||'')+'</svg></span>'}
 
-const XTAB={exams:'x-ex',files:'x-fl',oc:'x-oc',fc:'x-fc',bank:'x-bk',rv:'x-bk'};
+const XTAB={kirio:'x-kr',exams:'x-ex',files:'x-fl',oc:'x-oc',fc:'x-fc',bank:'x-bk',rv:'x-bk'};
 const TILE={home:['#818cf8','#4f46e5'],students:['#38bdf8','#0369a1'],att:['#34d399','#047857'],grades:['#fbbf24','#b45309'],hw:['#fb7185','#be123c'],rank:['#facc15','#a16207'],rep:['#a78bfa','#6d28d9'],an:['#2dd4bf','#0f766e'],live:['#f87171','#b91c1c'],quiz:['#c084fc','#7e22ce'],qbank:['#60a5fa','#1d4ed8'],proj:['#f472b6','#a21caf'],qa:['#22d3ee','#0e7490'],ann:['#fb923c','#c2410c'],settings:['#94a3b8','#475569'],extras:['#fbbf24','#d97706'],lab:['#4ade80','#15803d'],daily:['#f472b6','#be185d'],cert:['#facc15','#a16207'],idc:['#38bdf8','#0369a1'],ask:['#22d3ee','#0e7490'],bank:['#22d3ee','#0e7490']};
 function tabBtn(t,fn,tab){const x=XTAB[t[0]]||'';const icn=t[0]==='oc'?'trophy':t[2];const i=ic(icn,16);const tl=TILE[t[0]];const st=(!x&&tl)?' style="background:linear-gradient(135deg,'+tl[0]+','+tl[1]+')"':'';return `<button class="tab ${x} ${tab===t[0]?'on':''}" onclick="${fn}('${t[0]}')">${(x||tl)?i.replace('class="ic"','class="ic xc"'+st):i} ${t[1]}</button>`;}
 
@@ -1168,7 +1171,7 @@ async function viewStudent(tab){
   const navTab=inLab?'lab':tab;
   S.tab=tab;
   const p=S.profile;
-  let tabs=[['home','الرئيسية','home'],['att','حضوري','att'],['grades','درجاتي','chart'],['exams','الاختبارات','book'],['hw','الواجبات','clip'],['bank','بنك الأسئلة','book'],['fc','فلاش كاردز','spark'],['rank','الترتيب والشارات','medal'],['live','حصص أونلاين','play'],['lab','ورشة البرمجة','code'],['quiz','مسابقة مباشرة','star'],['oc','مسابقة مفتوحة','medal'],['daily','تحدي اليوم','spark'],['cert','شهاداتي','medal'],['idc','بطاقتي','user'],['ask','اسأل المدرس','chat'],['files','دروس المنهج','folder'],['ann','الإعلانات','mega']];
+  let tabs=[['home','الرئيسية','home'],['kirio','منصة كيريو','code'],['att','حضوري','att'],['grades','درجاتي','chart'],['exams','الاختبارات','book'],['hw','الواجبات','clip'],['bank','بنك الأسئلة','book'],['fc','فلاش كاردز','spark'],['rank','الترتيب والشارات','medal'],['live','حصص أونلاين','play'],['lab','ورشة البرمجة','code'],['quiz','مسابقة مباشرة','star'],['oc','مسابقة مفتوحة','medal'],['daily','تحدي اليوم','spark'],['cert','شهاداتي','medal'],['idc','بطاقتي','user'],['ask','اسأل المدرس','chat'],['files','دروس المنهج','folder'],['ann','الإعلانات','mega']];
   tabs=tabs.filter(t=>t[0]==='home'||(t[0]==='lab'?LAB.length>0:!HID.includes(t[0])&&!(t[0]==='bank'&&HID.includes('qb'))));
   root.innerHTML=`
   ${heroHTML('أهلًا '+p.name.split(' ')[0]+' · '+(p.group_name?'شعبة '+p.group_name:S.brand.grade), true)}
@@ -1185,6 +1188,7 @@ async function viewStudent(tab){
     else if(tab==='grades') await studentGrades(body);
     else if(tab==='exams') await sExams(body);
     else if(tab==='hw') await sHw(body);
+    else if(tab==='kirio') await sKirio(body);
     else if(tab==='py') await studentPy(body);
     else if(tab==='rank') await sRank(body);
     else if(tab==='lessons') await sLessons(body);
@@ -1751,7 +1755,7 @@ async function doTeacherLogin(){
 }
 
 /* ================= teacher shell ================= */
-const TTABS=[['home','الرئيسية','home'],['fc','فلاش كاردز','spark'],['rv','بنك الأسئلة','book'],['students','الطلاب','users'],['att','الحضور','att'],['grades','الدرجات','chart'],['exams','الاختبارات','book'],['hw','الواجبات','clip'],['rank','الترتيب والشارات','medal'],['rep','تقرير أولياء الأمور','mega'],['an','التحليلات','chart'],['live','حصص أونلاين','play'],['quiz','مسابقة مباشرة','star'],['oc','مسابقة مفتوحة','medal'],['qbank','إضافة أسئلة التدريب','book'],['proj','مشاريع الطلاب','palette'],['qa','الأسئلة','chat'],['files','دروس المنهج','folder'],['ann','الإعلانات','mega'],['settings','الإعدادات','gear'],['extras','إضافات','star']];
+const TTABS=[['home','الرئيسية','home'],['kirio','منصة كيريو','code'],['fc','فلاش كاردز','spark'],['rv','بنك الأسئلة','book'],['students','الطلاب','users'],['att','الحضور','att'],['grades','الدرجات','chart'],['exams','الاختبارات','book'],['hw','الواجبات','clip'],['rank','الترتيب والشارات','medal'],['rep','تقرير أولياء الأمور','mega'],['an','التحليلات','chart'],['live','حصص أونلاين','play'],['quiz','مسابقة مباشرة','star'],['oc','مسابقة مفتوحة','medal'],['qbank','إضافة أسئلة التدريب','book'],['proj','مشاريع الطلاب','palette'],['qa','الأسئلة','chat'],['files','دروس المنهج','folder'],['ann','الإعلانات','mega'],['settings','الإعدادات','gear'],['extras','إضافات','star']];
 function viewTeacher(tab){
   S.tab=tab;
   root.innerHTML=`
@@ -1763,7 +1767,7 @@ function viewTeacher(tab){
     ${footHTML()}</div>
   </div></div>`;
   const body=document.getElementById('tbody');
-  const fn={fc:tFcView,rv:tRvView,extras:tExtras,home:tHome,students:tStudents,att:tAtt,grades:tGrades,exams:tExams,hw:tHw,rank:tRank,rep:tRep,an:tAnalytics,lessons:tLessons,live:tLive,quiz:tQuiz,oc:tOc,qbank:tQbank,proj:tProj,qa:tQuestions,files:tFiles,ann:tAnn,settings:tSettings}[tab];
+  const fn={kirio:tKirio,fc:tFcView,rv:tRvView,extras:tExtras,home:tHome,students:tStudents,att:tAtt,grades:tGrades,exams:tExams,hw:tHw,rank:tRank,rep:tRep,an:tAnalytics,lessons:tLessons,live:tLive,quiz:tQuiz,oc:tOc,qbank:tQbank,proj:tProj,qa:tQuestions,files:tFiles,ann:tAnn,settings:tSettings}[tab];
   Promise.resolve(fn(body)).catch(e=>{body.innerHTML='<div class="card center"><p>'+esc(errMsg(e))+'</p></div>';});
 }
 
@@ -2863,6 +2867,151 @@ async function studentPy(body){
 }
 function pyLoadEx(){ const k=pyEl('py-ex').value; if(k){ pyEl('py-code').value=PY_EX[k]; try{localStorage.setItem('py_code',PY_EX[k]);}catch(e){} } }
 
+/* ===================== منصة كيريو: فيديوهات يوتيوب + محرر أكواد + قفل لكل طالب ===================== */
+let krLang='js', krWorker=null, krTimer=null;
+const KR_EX={
+  js:'// مثال جافاسكريبت\nconst nums = [1, 2, 3, 4, 5];\nlet total = 0;\nfor (const n of nums) { total += n; }\nconsole.log("المجموع =", total);\nconsole.log(nums.map(n => n * 2));',
+  py:'print("أهلاً بيك في منصة كيريو")\nfor i in range(1, 6):\n    print(i, i * i)'
+};
+function krEditorHTML(){
+  let saved=''; try{saved=localStorage.getItem('kr_code_'+krLang)||'';}catch(e){}
+  return `<div class="card"><div class="sec-title"><span class="tic" style="background:linear-gradient(135deg,#a3e635,#4d7c0f);color:#fff">${ic('code',17)}</span><h3>محرر الأكواد</h3></div>
+    <p class="mut">اكتب الكود وشغّله هنا مباشرة. بيشتغل على جهازك ومش بيتبعت لحد. الكود بيتحفظ على جهازك بس.</p>
+    <div class="row mb" style="gap:8px"><button class="btn sm ${krLang==='js'?'':'sec'}" id="kr-bjs" onclick="krSetLang('js')">JavaScript</button><button class="btn sm ${krLang==='py'?'':'sec'}" id="kr-bpy" onclick="krSetLang('py')">Python</button></div>
+    <div class="field"><textarea id="kr-code" rows="12" spellcheck="false" onkeydown="pyTabKey(event)" oninput="try{localStorage.setItem('kr_code_'+krLang,this.value)}catch(e){}" style="direction:ltr;text-align:left;font-family:Consolas,monospace;font-size:14px;line-height:1.5" placeholder="// اكتب الكود هنا">${esc(saved||KR_EX[krLang])}</textarea>
+    <div class="hint">الزر Tab بيدخّل أربع مسافات.</div></div>
+    <div class="field"><label>مدخلات (اختياري. كل قيمة في سطر، بتتقرا بـ ${krLang==='js'?'prompt':'input'})</label><textarea id="kr-in" rows="2" style="direction:ltr;text-align:left;font-family:Consolas,monospace"></textarea></div>
+    <div class="row" style="flex-wrap:wrap"><button class="btn sm" id="kr-run" onclick="krRun()">${ic('play',16)} شغّل</button>
+      <button class="btn sm sec" onclick="krStop()">${ic('stop',16)} إيقاف</button>
+      <button class="btn sm sec" onclick="pyEl('kr-out').textContent=''">مسح الناتج</button>
+      <span class="badge b" id="kr-st">جاهز</span></div>
+    <pre class="toolout" id="kr-out" style="display:none;max-height:320px"></pre></div>`;
+}
+function krSetLang(l){
+  if(l===krLang) return;
+  const ta=pyEl('kr-code'); try{localStorage.setItem('kr_code_'+krLang,ta.value);}catch(e){}
+  krStop(true); krLang=l;
+  let saved=''; try{saved=localStorage.getItem('kr_code_'+l)||'';}catch(e){}
+  ta.value=saved||KR_EX[l];
+  pyEl('kr-bjs').className='btn sm '+(l==='js'?'':'sec'); pyEl('kr-bpy').className='btn sm '+(l==='py'?'':'sec');
+  const o=pyEl('kr-out'); o.textContent=''; o.style.display='none'; const s=pyEl('kr-st'); s.textContent='جاهز'; s.className='badge b';
+}
+function krRun(){ if(krLang==='py') pyRun({code:'kr-code',inp:'kr-in',out:'kr-out',status:'kr-st',run:'kr-run'}); else krRunJs(); }
+function krStop(silent){
+  if(krLang==='py'){ if(!silent){ try{pyStop('اتوقف');}catch(e){} } return; }
+  clearTimeout(krTimer); try{krWorker&&krWorker.terminate();}catch(e){} krWorker=null;
+  const b=pyEl('kr-run'); if(b) b.disabled=false;
+  if(!silent){ const o=pyEl('kr-out'); if(o){ o.textContent+='اتوقف\n'; } const s=pyEl('kr-st'); if(s){ s.textContent='اتوقف'; s.className='badge y'; } }
+}
+function krRunJs(){
+  const code=v('kr-code'); if(!code.trim()) return toast('اكتب كود الأول',true);
+  krStop(true);
+  const o=pyEl('kr-out'); o.style.display='block'; o.textContent='';
+  const s=pyEl('kr-st'); s.textContent='شغّال...'; s.className='badge y';
+  const btn=pyEl('kr-run'); btn.disabled=true;
+  const lines=v('kr-in')?v('kr-in').split('\n'):[];
+  const src=[
+   'const __l='+JSON.stringify(lines)+';',
+   'const __p=(t,s)=>postMessage({t:t,s:s});',
+   'const __f=a=>a.map(x=>{if(typeof x==="string")return x;try{return (typeof x==="object"&&x!==null)?JSON.stringify(x):String(x)}catch(e){return String(x)}}).join(" ");',
+   'const __c={log:(...a)=>__p("out",__f(a)+"\\n"),info:(...a)=>__p("out",__f(a)+"\\n"),warn:(...a)=>__p("out",__f(a)+"\\n"),error:(...a)=>__p("err",__f(a)+"\\n")};',
+   'self.console=__c;',
+   'self.prompt=function(m){if(m)__p("out",String(m)+" ");const v=__l.length?__l.shift():"";__p("out",v+"\\n");return v;};',
+   'self.alert=function(m){__c.log(m)};',
+   '["fetch","XMLHttpRequest","WebSocket","importScripts","indexedDB","caches","Worker","SharedWorker","EventSource","BroadcastChannel"].forEach(function(k){try{delete self[k]}catch(e){}try{self[k]=undefined}catch(e){}});',
+   'try{(0,eval)('+JSON.stringify(code)+');__p("done","")}catch(e){__p("err",(e&&e.name?e.name+": "+e.message:String(e))+"\\n");__p("done","")}'
+  ].join('\n');
+  const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
+  let w; try{ w=new Worker(url); }catch(e){ URL.revokeObjectURL(url); btn.disabled=false; return toast('المتصفح مش بيدعم تشغيل الكود هنا',true); }
+  krWorker=w; let n=0;
+  w.onmessage=ev=>{
+    const m=ev.data||{};
+    if(m.t==='done'){ s.textContent='خلص'; s.className='badge g'; btn.disabled=false; clearTimeout(krTimer); krTimer=setTimeout(()=>{ try{w.terminate();}catch(e){} if(krWorker===w) krWorker=null; URL.revokeObjectURL(url); },3000); return; }
+    n+=String(m.s||'').length; if(n>200000){ krStop(true); o.textContent+='\n(الناتج كبير أوي واتوقف)\n'; s.textContent='اتوقف'; s.className='badge y'; return; }
+    o.textContent+=m.s; o.scrollTop=o.scrollHeight;
+  };
+  w.onerror=ev=>{ o.textContent+=(ev.message||'خطأ')+'\n'; s.textContent='خطأ'; s.className='badge r'; btn.disabled=false; };
+  clearTimeout(krTimer);
+  krTimer=setTimeout(()=>{ if(krWorker===w){ krStop(true); o.textContent+='\nاتوقف بعد 10 ثواني. ممكن يكون في حلقة لا نهائية.\n'; s.textContent='اتوقف'; s.className='badge r'; } },10000);
+}
+function krPlay(id,t){
+  const l=(t?krT.ls:krData).find(x=>x.id===id); if(!l) return;
+  const y=ytId(l.video_url); if(!y) return toast('اللينك مش صحيح',true);
+  const el=document.getElementById('kr-player'); if(!el) return;
+  el.innerHTML=`<div class="card"><div class="sec-title"><span class="tic" style="background:linear-gradient(135deg,#a3e635,#4d7c0f);color:#fff">${ic('play',17)}</span><h3>${esc(l.title)}</h3></div>
+    <div class="bkv"><iframe src="https://www.youtube-nocookie.com/embed/${y}?rel=0" title="${esc(l.title)}" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen></iframe></div>
+    ${l.description?`<p style="white-space:pre-wrap" class="mt">${esc(l.description)}</p>`:''}</div>`;
+  el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+let krData=[];
+async function sKirio(body){
+  const r=await api(sb.rpc('kirio_list')); krData=Array.isArray(r)?r:[];
+  body.innerHTML=`<div id="kr-player"></div>
+  <div class="card"><div class="sec-title"><span class="tic" style="background:linear-gradient(135deg,#a3e635,#4d7c0f);color:#fff">${ic('code',17)}</span><h3>منصة كيريو</h3></div>
+  ${krData.length?krData.map((l,i)=>`<div class="frow"><div class="avatar" style="background:linear-gradient(135deg,#a3e635,#4d7c0f);color:#fff">${l.locked?ic('lock',18):ic('play',18)}</div>
+    <div class="grow"><b>${esc(l.title)}</b>${l.locked?' <span class="badge y">مقفول</span>':''}
+    ${l.locked?'<div class="hint">المدرس هيفتح لك الدرس ده.</div>':''}</div>
+    ${l.locked?'':`<button class="btn sm" onclick="krPlay(${l.id})">${ic('play',15)} شاهد</button>`}</div>`).join('')
+  :'<div class="empty"><span class="eic">'+ic('play',24)+'</span>مفيش دروس لسه. المدرس هيضيف فيديوهات قريب</div>'}
+  </div>${krEditorHTML()}`;
+}
+let krT={ls:[],locks:new Set(),sts:[],open:null};
+async function tKirio(body){
+  const [ls,lk,sts]=await Promise.all([ api(sb.from('kirio_lessons').select('*').order('ord').order('id')), api(sb.from('kirio_locks').select('lesson_id,student_id')), api(sb.from('students').select('id,name,group_name,active').order('name')) ]);
+  krT.ls=ls||[]; krT.locks=new Set((lk||[]).map(x=>x.lesson_id+'_'+x.student_id)); krT.sts=(sts||[]).filter(s=>s.active);
+  tKirioRender(body||document.getElementById('tbody'));
+}
+function tKirioRender(body){
+  const cnt=id=>krT.sts.filter(s=>krT.locks.has(id+'_'+s.id)).length;
+  body.innerHTML=`<div id="kr-player"></div>
+  <div class="card"><div class="sec-title"><span class="tic" style="background:linear-gradient(135deg,#a3e635,#4d7c0f);color:#fff">${ic('plus',17)}</span><h3>إضافة فيديو لمنصة كيريو</h3></div>
+    <div class="field"><label>عنوان الدرس</label><input id="kr-t"></div>
+    <div class="field"><label>لينك فيديو يوتيوب</label><input id="kr-u" style="direction:ltr;text-align:left" placeholder="https://www.youtube.com/watch?v=..."></div>
+    <div class="field"><label>وصف (اختياري)</label><textarea id="kr-d" rows="2"></textarea></div>
+    <button class="btn" onclick="tKrAdd()">${ic('plus',16)} إضافة</button></div>
+  <div class="card"><div class="sec-title"><span class="tic" style="background:linear-gradient(135deg,#a3e635,#4d7c0f);color:#fff">${ic('code',17)}</span><h3>دروس منصة كيريو</h3></div>
+  ${krT.ls.length?krT.ls.map(l=>{const c=cnt(l.id);return `<div class="frow" style="flex-wrap:wrap"><div class="avatar" style="background:linear-gradient(135deg,#a3e635,#4d7c0f);color:#fff">${ic('play',18)}</div>
+    <div class="grow"><b>${esc(l.title)}</b><div class="hint">${c?'مقفول على '+c+' من '+krT.sts.length+' طالب':'مفتوح لكل الطلاب'}</div></div>
+    <button class="btn sm sec" onclick="krPlay(${l.id},1)">${ic('play',15)} شاهد</button>
+    <button class="btn sm ${krT.open===l.id?'':'out'}" onclick="tKrOpen(${l.id})">${ic('lock',15)} القفل</button>
+    <button class="btn sm dan" onclick="tKrDel(${l.id})">${ic('trash',15)}</button>
+    ${krT.open===l.id?`<div style="width:100%;margin-top:10px"><div class="row mb" style="flex-wrap:wrap"><button class="btn sm sec" onclick="tKrAll(${l.id},true)">اقفل على الكل</button><button class="btn sm sec" onclick="tKrAll(${l.id},false)">افتح للكل</button></div>
+      <div class="hint mb">علّم على الطلاب اللي الدرس يتقفل عليهم. اللي مش معلّم عليه هيشوفه.</div>
+      ${krT.sts.map(s=>`<label class="frow" style="cursor:pointer"><input type="checkbox" ${krT.locks.has(l.id+'_'+s.id)?'checked':''} onchange="tKrToggle(${l.id},'${s.id}',this.checked)"><div class="grow"><b>${esc(s.name)}</b>${s.group_name?' <span class="hint">· '+esc(s.group_name)+'</span>':''}</div></label>`).join('')||'<div class="hint">مفيش طلاب مفعّلين</div>'}</div>`:''}</div>`;}).join('')
+  :'<div class="empty"><span class="eic">'+ic('play',24)+'</span>لسه مفيش دروس. ضيف أول فيديو من فوق</div>'}</div>
+  ${krEditorHTML()}`;
+}
+async function tKrAdd(){
+  const title=v('kr-t').trim(), url=v('kr-u').trim(), desc=v('kr-d').trim(), id=ytId(url);
+  if(!title) return toast('اكتب عنوان للدرس',true);
+  if(!id) return toast('اللينك مش صحيح. انسخ لينك الفيديو من يوتيوب',true);
+  try{
+    const ord=krT.ls.length?Math.max(...krT.ls.map(x=>x.ord||0))+1:1;
+    await api(sb.from('kirio_lessons').insert({title,description:desc,video_url:'https://www.youtube.com/watch?v='+id,ord}));
+    toast('اتضاف الدرس "'+title+'"'); await tKirio();
+  }catch(e){toast(errMsg(e),true);}
+}
+function tKrOpen(id){ krT.open=krT.open===id?null:id; tKirioRender(document.getElementById('tbody')); }
+async function tKrToggle(lid,sid,on){
+  try{
+    if(on) await api(sb.from('kirio_locks').upsert({lesson_id:lid,student_id:sid}));
+    else await api(sb.from('kirio_locks').delete().eq('lesson_id',lid).eq('student_id',sid));
+    if(on) krT.locks.add(lid+'_'+sid); else krT.locks.delete(lid+'_'+sid);
+    tKirioRender(document.getElementById('tbody'));
+  }catch(e){toast(errMsg(e),true); tKirio();}
+}
+async function tKrAll(lid,lock){
+  try{
+    if(lock) await api(sb.from('kirio_locks').upsert(krT.sts.map(s=>({lesson_id:lid,student_id:s.id}))));
+    else await api(sb.from('kirio_locks').delete().eq('lesson_id',lid));
+    toast(lock?'اتقفل الدرس على الكل':'اتفتح الدرس للكل'); await tKirio();
+  }catch(e){toast(errMsg(e),true);}
+}
+async function tKrDel(id){
+  if(!confirm('حذف الدرس ده من منصة كيريو؟')) return;
+  try{ await api(sb.from('kirio_lessons').delete().eq('id',id)); if(krT.open===id) krT.open=null; toast('اتحذف الدرس'); await tKirio(); }catch(e){toast(errMsg(e),true);}
+}
+
 /* ===================== الواجبات: الطالب ===================== */
 function fmtDT(d){ try{ return new Date(d).toLocaleString('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'short'}); }catch(e){ return String(d); } }
 let hwStu={hws:[],subs:{}};
@@ -3537,7 +3686,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f91';
+const BUILD='f92';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
@@ -4521,7 +4670,7 @@ function tLabPrev(body,back){
   </div>`;
 }
 /* ===== control panel (f56): numbers, switches, shortcuts, links. Teacher only, under إضافات ===== */
-const CP_FEATS=[["att", "حضوري"], ["grades", "درجاتي"], ["exams", "الاختبارات"], ["hw", "الواجبات"], ["py", "محرر بايثون"], ["qb", "بنك التدريب"], ["fc", "فلاش كاردز"], ["proj", "المشاريع"], ["tools", "أدوات ذكية"], ["rank", "الترتيب والشارات"], ["live", "حصص أونلاين"], ["quiz", "مسابقة مباشرة"], ["oc", "مسابقة مفتوحة"], ["daily", "تحدي اليوم"], ["cert", "شهاداتي"], ["idc", "بطاقتي"], ["ask", "اسأل المدرس"], ["files", "دروس المنهج"], ["ann", "الإعلانات"]];
+const CP_FEATS=[["kirio", "منصة كيريو"], ["att", "حضوري"], ["grades", "درجاتي"], ["exams", "الاختبارات"], ["hw", "الواجبات"], ["py", "محرر بايثون"], ["qb", "بنك التدريب"], ["fc", "فلاش كاردز"], ["proj", "المشاريع"], ["tools", "أدوات ذكية"], ["rank", "الترتيب والشارات"], ["live", "حصص أونلاين"], ["quiz", "مسابقة مباشرة"], ["oc", "مسابقة مفتوحة"], ["daily", "تحدي اليوم"], ["cert", "شهاداتي"], ["idc", "بطاقتي"], ["ask", "اسأل المدرس"], ["files", "دروس المنهج"], ["ann", "الإعلانات"]];
 const CP_LINKS=[['موقع المنصة (الصفحة اللي الطلاب بيفتحوها)','https://assmhamza.github.io/'],['ملفات الموقع على GitHub','https://github.com/assmhamza/assmhamza.github.io'],['إعدادات النشر على GitHub Pages','https://github.com/assmhamza/assmhamza.github.io/settings/pages'],['لوحة قاعدة البيانات Supabase','https://supabase.com/dashboard/project/ekdpbndhxcdfbiloowpq'],['جداول البيانات','https://supabase.com/dashboard/project/ekdpbndhxcdfbiloowpq/editor'],['حسابات الدخول','https://supabase.com/dashboard/project/ekdpbndhxcdfbiloowpq/auth/users']];
 function cpSw(on,fn){ return `<button onclick="${fn}" style="border:0;border-radius:999px;padding:6px 16px;font-weight:800;font-family:inherit;cursor:pointer;background:${on?'#16a34a':'#cbd5e1'};color:${on?'#fff':'#334155'}">${on?'شغّال':'مقفول'}</button>`; }
 async function tCp(body,back){
