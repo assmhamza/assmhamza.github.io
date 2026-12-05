@@ -20,6 +20,8 @@
 <meta name="twitter:description" content="منصة مستر عاصم حمزة لتعليم البرمجة وبايثون لطلاب تانية بكالوريا (الصف الثاني الثانوي) ومسار الهندسة: دروس، اختبارات إلكترونية، بنك أسئلة، متابعة الحضور والدرجات، وشارات تحفيزية.">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://assmhamza.github.io/#site", "url": "https://assmhamza.github.io/", "name": "منصة البرمجة | مستر عاصم حمزة", "description": "منصة مستر عاصم حمزة لتعليم البرمجة وبايثون لطلاب تانية بكالوريا (الصف الثاني الثانوي) ومسار الهندسة: دروس، اختبارات إلكترونية، بنك أسئلة، متابعة الحضور والدرجات، وشارات تحفيزية.", "inLanguage": "ar"}, {"@type": "Person", "@id": "https://assmhamza.github.io/#teacher", "name": "عاصم حمزة", "alternateName": "مستر عاصم حمزة", "jobTitle": "معلم البرمجة والذكاء الاصطناعي", "url": "https://assmhamza.github.io/", "knowsAbout": ["البرمجة", "بايثون", "الذكاء الاصطناعي", "برمجة تانية بكالوريا"]}]}</script>
 <link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://ekdpbndhxcdfbiloowpq.supabase.co" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700&family=Amiri:wght@400;700&family=Cairo:wght@400;700&family=Changa:wght@400;700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
@@ -1289,8 +1291,10 @@ async function signFiles(list){
   try{
     const items=(list||[]).filter(f=>f&&f.kind!=='youtube'&&f.path);
     if(!items.length) return list;
-    const {data}=await sb.storage.from('files').createSignedUrls(items.map(f=>f.path),3600);
-    (data||[]).forEach((d,i)=>{ if(d&&d.signedUrl) items[i].url=d.signedUrl; });
+    const pd=items.filter(f=>f.kind==='file'&&/\.pdf$/i.test(f.path));
+    const paths=items.map(f=>f.path).concat(pd.map(f=>'v/'+f.path));
+    const {data}=await sb.storage.from('files').createSignedUrls(paths,3600);
+    (data||[]).forEach((d,i)=>{ if(!d||!d.signedUrl) return; if(i<items.length) items[i].url=d.signedUrl; else pd[i-items.length].vurl=d.signedUrl; });
   }catch(e){}
   return list;
 }
@@ -1319,7 +1323,7 @@ async function studentFiles(body){
 function openFileViewer(id){
   const f=sfCache.find(x=>x.id===id); if(!f) return;
   if(f.kind==='youtube'){const yid=ytId(f.url); if(!yid) return toast('اللينك مش صحيح',true); openViewer('https://www.youtube-nocookie.com/embed/'+yid+'?rel=0',f.title,f.url);}
-  else openPdf(f.url,f.title);
+  else openPdf(f.vurl||f.url,f.title,f.vurl?0:f.size_bytes,f.url);
 }
 const PDFJS_V='3.11.174';
 function loadPdfJs(){
@@ -1339,10 +1343,10 @@ function pdfCleanup(){
   try{ if(_pdfDoc) _pdfDoc.destroy(); }catch(e){} _pdfDoc=null;
   const g=document.getElementById('viewer-pg'); if(g) g.textContent='';
 }
-async function openPdf(url,title){
+async function openPdf(url,title,rawSize,extUrl){
   pdfCleanup();
   document.getElementById('viewer-title').textContent=title||'';
-  document.getElementById('viewer-ext').href=url;
+  document.getElementById('viewer-ext').href=extUrl||url;
   document.getElementById('viewer-ifr').style.display='none';
   const box=document.getElementById('viewer-pdf');
   box.style.display='block'; box.scrollTop=0;
@@ -1353,7 +1357,7 @@ async function openPdf(url,title){
   const key=(window._pdfKey=(window._pdfKey||0)+1); box.dataset.k=String(key);
   try{
     await loadPdfJs();
-    const task=window.pdfjsLib.getDocument({url,rangeChunkSize:131072,disableAutoFetch:true,disableStream:false,isEvalSupported:false});
+    const task=window.pdfjsLib.getDocument({url,rangeChunkSize:(rawSize===0?524288:262144),disableAutoFetch:!(rawSize>0&&rawSize<=4000000),disableStream:false,isEvalSupported:false});
     const pdf=await task.promise;
     if(!alive()){ try{pdf.destroy();}catch(e){} return; }
     _pdfDoc=pdf;
@@ -2529,7 +2533,7 @@ async function tFiles(body){
     </div>`).join('')}
   </div>`;
 }
-function tOpenPdf(id){ const f=(window._tFiles||[]).find(x=>x.id===id); if(f) openPdf(f.url,f.title); }
+function tOpenPdf(id){ const f=(window._tFiles||[]).find(x=>x.id===id); if(f) openPdf(f.vurl||f.url,f.title,f.vurl?0:f.size_bytes,f.url); }
 function tUpMode(m){
   document.getElementById('upf-file').style.display=m==='file'?'block':'none';
   document.getElementById('upf-yt').style.display=m==='yt'?'block':'none';
@@ -2573,7 +2577,7 @@ async function tUpload(){
 async function tDelFile(id,path,kind){
   if(!confirm(kind==='youtube'?'حذف الفيديو ده من المنصة؟':'حذف الملف ده؟')) return;
   try{
-    if(kind!=='youtube') await sb.storage.from('files').remove([path]);
+    if(kind!=='youtube') await sb.storage.from('files').remove(/\.pdf$/i.test(path)?[path,'v/'+path]:[path]);
     await api(sb.from('files_meta').delete().eq('id',id));
     toast('اتحذف'); viewTeacher('files');
   }catch(e){toast(errMsg(e),true);}
@@ -3686,7 +3690,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f92';
+const BUILD='f93';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
