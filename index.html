@@ -107,7 +107,12 @@ html[data-theme]::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(
 .appframe .afc.tl{top:0;left:0;transform:scaleX(-1)}
 .appframe .afc.br{bottom:0;right:0;transform:scaleY(-1)}
 .appframe .afc.bl{bottom:0;left:0;transform:scale(-1)}
-@media (max-width:899px){.appframe .afc{display:none}}
+/* الموبايل والتابلت بالطول: زخارف الأركان العلوية أصغر، والسفلية مخفية (زرار المساعدة وقائمة الجانب واقفين في الأركان) */
+@media (max-width:899px){
+  .appframe .afc{width:40px;height:40px}
+  .appframe .afc.br,.appframe .afc.bl{display:none}
+  .tabs.side{top:48px}
+}
 .hero .hero-circuit{position:absolute;inset:0;width:100%;height:100%;opacity:.16;pointer-events:none}
 .hero .thu-title{font-weight:800;line-height:1.5;padding:0 6px;margin-bottom:2px}
 .hero .thu-name{line-height:1.6}
@@ -3766,7 +3771,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f96';
+const BUILD='f97';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
