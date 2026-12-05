@@ -245,6 +245,11 @@ html[data-theme] .exchip{background:rgba(255,255,255,.08);color:#fecaca;border-c
 html[data-theme] .bf{background:var(--card2);border-color:var(--line)}
 html[data-theme] .bf.on{background:rgba(251,191,36,.1);border-color:rgba(251,191,36,.5)}
 .bdgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.picbtn{background:var(--card2);border:1.5px solid var(--line);border-radius:10px;padding:2px;line-height:0;cursor:pointer}
+.picbtn.on{border-color:#fcd34d;box-shadow:0 0 0 2px rgba(251,191,36,.25)}
+.bchip{display:inline-flex;flex-direction:column;align-items:center;gap:3px;background:var(--card2);border:1.5px solid var(--line);border-radius:12px;padding:6px 8px;min-width:68px;cursor:pointer}
+.bchip.on{border-color:#fcd34d;background:rgba(251,191,36,.1)}
+.bchip .bn{font-size:9.5px;font-weight:700;line-height:1.15;text-align:center}
 .bdg{border:1.5px solid var(--line);border-radius:14px;padding:12px;text-align:center;opacity:.5;filter:grayscale(1)}
 .bdg.on{opacity:1;filter:none;border-color:#fcd34d;background:#fffbeb}
 .bdg .bic{color:#b45309;margin-bottom:4px}
@@ -1012,7 +1017,7 @@ async function boot(){
     { const cp=new URLSearchParams(location.search).get('cert'); if(cp){ await viewVerify(cp); return; } }
     const {data:{session}} = await sb.auth.getSession();
     S.session = session;
-    await Promise.all([loadGroups(), loadBranding()]);
+    await Promise.all([loadGroups(), loadBranding(), loadBadges()]);
     if(!session){ viewLanding(); return; }
     if(session.user.email === CFG.teacherEmail){ S.role='teacher'; viewTeacher('home'); return; }
     // anonymous / student session
@@ -3157,8 +3162,45 @@ const BFAM=[
  {k:'exn',g:'exm',n:'مجتهد في الاختبارات',d:'اختبارات إلكترونية دخلتها',u:'اختبار',t:[1,3,6],v:(s,x)=>s.me.exam_n||0},
  {k:'hwk',g:'hw',n:'منجز الواجبات',d:'واجبات سلّمتها',u:'واجب',t:[3,10,20],v:(s,x)=>s.me.hw_n||0}
 ];
-const BADGES=BFAM.map(f=>[f.n,f.d,s=>f.v(s,{})>=f.t[0]]);
-const TBG=[null,{n:'الطالب المتميز',c:['#fde047','#c2790a'],g:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'},{n:'الطالبة المتميزة',c:['#fde047','#c2790a'],g:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'},{n:'الطالب المجتهد',c:['#5eead4','#0f766e'],g:'<path d="M4 17l5-5 4 3 7-8M15 7h5v5"/>'},{n:'الطالبة المجتهدة',c:['#5eead4','#0f766e'],g:'<path d="M4 17l5-5 4 3 7-8M15 7h5v5"/>'}];
+const TBG_DEF=[{id:1,n:'الطالب المتميز',em:'star'},{id:2,n:'الطالبة المتميزة',em:'star'},{id:3,n:'الطالب المجتهد',em:'trend'},{id:4,n:'الطالبة المجتهدة',em:'trend'}];
+const MBG_P={
+ cup:'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 20h8"/>',
+ trophy:'<path d="M8 3h8v4a4 4 0 0 1-8 0zM5 4h3v3a3 3 0 0 1-3-3zM16 4h3a3 3 0 0 1-3 3zM12 11v5M8 20h8M9 16h6"/>',
+ medal:'<circle cx="12" cy="14" r="5"/><path d="M8 3l4 6 4-6M12 11v3"/>',
+ star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+ crown:'<path d="M4 8l4 3 4-6 4 6 4-3v9H4z"/>',
+ trend:'<path d="M4 17l5-5 4 3 7-8M15 7h5v5"/>',
+ fire:'<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.2 2-4.2.2 1.3.8 2 1.6 2.4C10.2 8 10.6 5.4 12 3z"/>',
+ qst:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 1 1 3.6 2.4c-.7.4-1.1.9-1.1 1.8M12 17h.01"/>',
+ hw:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM9 10l2 2 4-4"/>'};
+const MBG_SHAPES=[['cup','كأس ذهبي'],['trophy','كأس كبير'],['medal','ميدالية'],['star','نجمة'],['crown','تاج'],['trend','سهم'],['fire','شعلة'],['qst','سؤال'],['hw','واجب']];
+const MBG_GOLD=['cup','trophy','medal','star','crown'];
+function mbCol(em){ return MBG_GOLD.indexOf(em)>=0?['#fde047','#c2790a']:(em==='fire'?['#fb923c','#b91c1c']:['#5eead4','#0f766e']); }
+function mbMake(id,n,em){ em=MBG_P[em]?em:'star'; return {id:id,n:n,em:em,g:MBG_P[em],c:mbCol(em)}; }
+const BFAM_DEF=BFAM.map(f=>({k:f.k,t:f.t.slice()}));
+let BCFG={th:{},seq:0},TBG={};
+function applyBadgeCfg(v){
+  BCFG={th:{}};
+  if(v&&typeof v==='object'&&v.th&&typeof v.th==='object'){
+    Object.keys(v.th).forEach(k=>{ const a=v.th[k]; if(Array.isArray(a)&&a.length===3&&BFAM.some(x=>x.k===k)){ const n=a.map(x=>Math.max(1,Math.min(9999,parseInt(x,10)||0))); if(n[0]&&n[1]&&n[2]&&n[0]<n[1]&&n[1]<n[2]) BCFG.th[k]=n; } });
+  }
+  let man=null;
+  if(v&&typeof v==='object'){ const q=parseInt(v.seq,10); if(q>0) BCFG.seq=q; }
+  if(v&&typeof v==='object'&&Array.isArray(v.manual)&&v.manual.length){
+    const seen={}; man=[];
+    v.manual.forEach((m,i)=>{ const id=Math.max(1,parseInt(m&&m.id,10)||(i+1)); if(seen[id]) return; seen[id]=1;
+      const n=String((m&&m.n)||'').trim().slice(0,24)||('شارة '+(i+1)); man.push(mbMake(id,n,(m&&m.em)||'star')); });
+  }
+  if(!man||!man.length) man=TBG_DEF.map(x=>mbMake(x.id,x.n,x.em));
+  man.sort((a,b)=>a.id-b.id);
+  TBG={}; man.forEach(m=>{ TBG[m.id]=m; });
+  BFAM.forEach(f=>{ f.t=((BCFG.th[f.k]||BFAM_DEF.find(d=>d.k===f.k).t)||f.t).slice(); });
+}
+applyBadgeCfg(null);
+async function loadBadges(){
+  try{ const r=await api(sb.from('settings').select('value').eq('key','badges')); applyBadgeCfg(r&&r[0]?r[0].value:null); }
+  catch(e){ applyBadgeCfg(null); }
+}
 function tbEmblem(i,sz){ const b=TBG[i], id='tbg'+i; sz=sz||56; const pts=[...Array(16)].map((_,k)=>{const a=k*Math.PI/8,r=k%2?26:30;return (32+r*Math.sin(a)).toFixed(1)+','+(32-r*Math.cos(a)).toFixed(1);}).join(' ');
   return `<svg width="${sz}" height="${sz}" viewBox="0 0 64 64" role="img" aria-label="${b.n}" style="flex:none"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${b.c[0]}"/><stop offset="1" stop-color="${b.c[1]}"/></linearGradient></defs><polygon points="${pts}" fill="url(#${id})" stroke="${b.c[1]}" stroke-width="2" stroke-linejoin="round"/><circle cx="32" cy="32" r="19" fill="${b.c[1]}" opacity=".92"/><circle cx="32" cy="32" r="19" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.2"/><g transform="translate(18.5 18.5) scale(1.16)" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${b.g}</g></svg>`; }
 let sGranted=[];
@@ -3537,15 +3579,22 @@ async function tHwDue(id){ const d=v('hw-due2'); if(!d) return toast('حدد ا�
 /* ===================== المدرس: الترتيب والشارات ===================== */
 let trData=[],trGroup='',tbMap={};
 async function tRank(body){
-  await loadGroups();
+  await Promise.all([loadGroups(), loadBadges()]);
   const d=await api(sb.rpc('teacher_board'));
   trData=d||[];
   tbMap={}; try{ ((await api(sb.from('teacher_badges').select('student_id,badge')))||[]).forEach(r=>{(tbMap[r.student_id]=tbMap[r.student_id]||[]).push(r.badge);}); }catch(e){}
   body.innerHTML=`<div class="card"><div class="sec-title"><span class="tic">${ic('medal',17)}</span><h3>الترتيب والشارات</h3></div>
-    <p class="mut">النقاط: الحضور 3، التأخير 1، وكل تقييم أو اختبار أو واجب لحد 20 نقطة على حسب الدرجة، وتسليم واجب لسه متصححش بنقطتين. الطلاب المفعّلين بس هما اللي بيدخلوا في الترتيب. شارة "مبرمج بايثون" بتتحسب على جهاز الطالب فمش بتظهر هنا.</p>
+    <p class="mut">النقاط: الحضور 3، التأخير 1، وكل تقييم أو اختبار أو واجب لحد 20 نقطة على حسب الدرجة، وتسليم واجب لسه متصححش بنقطتين. الطلاب المفعّلين بس هما اللي بيدخلوا في الترتيب.</p>
     <div class="chips mt" id="tr-chips"></div></div>
+    <div class="card"><div class="sec-title"><span class="tic">${ic('medal',17)}</span><h3>ظبط الشارات</h3></div>
+      <p class="mut">الأرقام دي هي اللي بتخلي الطالب ياخد الشارة. غيّر الرقم واحفظ، والطلاب هيشوفوا التغيير على طول.</p>
+      <div class="row" style="gap:6px;justify-content:flex-end;padding:0 0 4px"><span class="hint" style="width:66px;text-align:center">برونزية</span><span class="hint" style="width:66px;text-align:center">فضية</span><span class="hint" style="width:66px;text-align:center">ذهبية</span></div>
+      <div id="bd-cfg"></div>
+      <div class="mt" style="border-top:1px solid var(--line);padding-top:10px"><b>شارات المعلم</b><div class="hint" style="margin-bottom:6px">اللي بتديها بنفسك. زوّد اللي انت عايزه.</div><div id="bd-man"></div>
+        <button class="btn sm out mt" onclick="bdAddBadge()">${ic('plus',15)} أضف شارة</button></div>
+      <button class="btn sm mt" onclick="tSaveBadges()">${ic('check',16)} حفظ الشارات</button></div>
     <div class="card"><div id="tr-list"></div></div>`;
-  trRender();
+  trRender(); bdCfgRender();
 }
 async function tbToggle(sid,i){
   const has=(tbMap[sid]||[]).includes(i);
@@ -3556,19 +3605,87 @@ async function tbToggle(sid,i){
     toast(has?'اتشالت الشارة':'اتدّت الشارة'); trRender();
   }catch(e){ toast(errMsg(e),true); }
 }
+let BD_DRAFT=null;
+function bdDraft(){
+  if(BD_DRAFT) return BD_DRAFT;
+  return {th:BFAM.map(f=>({k:f.k,t:f.t.slice()})),manual:Object.keys(TBG).map(Number).map(i=>({id:i,n:TBG[i].n,em:TBG[i].em})),seq:BCFG.seq||0};
+}
+function bdReadInputs(d){
+  d.th.forEach(x=>{ [0,1,2].forEach(j=>{ const el=document.getElementById('bdt-'+x.k+'-'+j); if(el) x.t[j]=el.value; }); });
+  d.manual.forEach(m=>{ const n=document.getElementById('bdn-'+m.id); if(n) m.n=n.value; const s=document.getElementById('bds-'+m.id); if(s) m.em=s.value; });
+  return d;
+}
+function bdCfgRender(d){
+  const box=document.getElementById('bd-cfg'),man=document.getElementById('bd-man'); if(!box||!man) return;
+  d=d||bdDraft(); BD_DRAFT=d;
+  box.innerHTML=d.th.map(x=>{ const f=BFAM.find(y=>y.k===x.k)||{n:x.k,d:'',u:''};
+    return `<div class="frow" style="flex-wrap:wrap;gap:6px;align-items:center;border-bottom:1px dashed var(--line);padding:8px 0">
+    <div class="grow"><b>${esc(f.n)}</b><div class="hint">${esc(f.d)} · بالـ${esc(f.u)}</div></div>
+    ${[0,1,2].map(j=>`<input id="bdt-${x.k}-${j}" type="number" inputmode="numeric" min="1" max="9999" value="${esc(x.t[j])}" style="width:66px;text-align:center">`).join('')}
+  </div>`;}).join('');
+  man.innerHTML=d.manual.map(m=>`<div style="padding:9px 0;border-bottom:1px dashed var(--line)">
+    <div class="row" style="gap:8px;align-items:center">
+      <div style="width:58px;flex:none;text-align:center">${mbEmblem(m.id,m.em,38)}<div class="hint" id="bdc-${m.id}" style="font-size:9px;font-weight:700;line-height:1.15;margin-top:2px">${esc(m.n)||'—'}</div></div>
+      <input id="bdn-${m.id}" value="${esc(m.n)}" maxlength="24" style="flex:1;min-width:0" oninput="bdCap(${m.id},this.value)" placeholder="اسم الشارة">
+    </div>
+    <div class="row" style="gap:4px;flex-wrap:wrap;margin-top:7px;align-items:center">${MBG_SHAPES.map(s=>`<button class="picbtn${s[0]===m.em?' on':''}" title="${s[1]}" onclick="bdSetEm(${m.id},'${s[0]}')">${mbEmblem(m.id,s[0],20)}</button>`).join('')}<button class="btn sm out" style="margin-right:auto;padding:4px 6px" onclick="bdDelBadge(${m.id})">${ic('trash',13)}</button></div></div>`).join('')||'<div class="empty">مفيش شارات من المعلم</div>';
+}
+function mbEmblem(id,em,sz){ const b=mbMake(id,'',em); return `<svg width="${sz}" height="${sz}" viewBox="0 0 64 64" role="img" style="flex:none"><defs><linearGradient id="mp${id}${em}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${b.c[0]}"/><stop offset="1" stop-color="${b.c[1]}"/></linearGradient></defs><circle cx="32" cy="32" r="29" fill="url(#mp${id}${em})" stroke="${b.c[1]}" stroke-width="2.5"/><circle cx="32" cy="32" r="23" fill="${b.c[1]}" opacity=".9"/><g transform="translate(17 15) scale(1.25)" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${b.g}</g></svg>`; }
+function bdCap(id,v){ const el=document.getElementById('bdc-'+id); if(el) el.textContent=String(v||'').trim()||'—'; }
+function bdSetEm(id,em){
+  const d=bdReadInputs(bdDraft()); const m=d.manual.find(x=>+x.id===+id); if(m) m.em=em;
+  bdCfgRender(d);
+}
+function bdAddBadge(){
+  const d=bdReadInputs(bdDraft());
+  const mx=d.manual.reduce((n,m)=>Math.max(n,+m.id||0),0);
+  const id=Math.max(mx,d.seq||0)+1; d.seq=id;
+  d.manual.push({id:id,n:'شارة جديدة',em:'star'});
+  bdCfgRender(d);
+  const el=document.getElementById('bdn-'+id); if(el){ el.focus(); el.select&&el.select(); }
+}
+function bdDelBadge(id){
+  const d=bdReadInputs(bdDraft());
+  d.manual=d.manual.filter(m=>+m.id!==+id);
+  bdCfgRender(d);
+}
+async function tSaveBadges(){
+  const d=bdReadInputs(bdDraft());
+  const th={};
+  for(const x of d.th){
+    const f=BFAM.find(y=>y.k===x.k); if(!f) continue;
+    const a=x.t.map(v=>Math.max(1,Math.min(9999,parseInt(v,10)||0)));
+    if(!(a[0]&&a[1]&&a[2]&&a[0]<a[1]&&a[1]<a[2])){ toast('أرقام «'+f.n+'» لازم تكون صاعدة: برونزية أصغر من فضية أصغر من ذهبية',true); return; }
+    th[x.k]=a;
+  }
+  const manual=[]; const seen={};
+  for(const m of d.manual){
+    const n=String(m.n||'').trim().slice(0,24);
+    if(!n){ toast('اكتب اسم لكل شارة من شارات المعلم',true); return; }
+    const id=Math.max(1,parseInt(m.id,10)||0); if(seen[id]) continue; seen[id]=1;
+    manual.push({id:id,n:n,em:(m.em||'star')});
+  }
+  if(!manual.length){ toast('سيب شارة واحدة على الأقل',true); return; }
+  try{
+    const seq=Math.max(d.seq||0,manual.reduce((n,m)=>Math.max(n,m.id),0));
+    await api(sb.from('settings').upsert({key:'badges',value:{th:th,manual:manual,seq:seq}}));
+    applyBadgeCfg({th:th,manual:manual,seq:seq}); BD_DRAFT=null;
+    toast('اتحفظ، والطلاب هيشوفوا التغيير على طول'); trRender(); bdCfgRender();
+  }catch(e){ toast(errMsg(e),true); }
+}
 function trRender(){
   const gs=[...new Set(trData.map(x=>x.group_name).filter(Boolean))];
   document.getElementById('tr-chips').innerHTML=`<button class="chip ${trGroup===''?'on':''}" onclick="trGroup='';trRender()">الكل</button>`+gs.map(g=>`<button class="chip ${trGroup===g&&g!==''?'on':''}" onclick="trGroup='${esc(g)}';trRender()">${esc(g||'بدون شعبة')}</button>`).join('');
   const list=trData.filter(x=>trGroup===''||x.group_name===trGroup);
   document.getElementById('tr-list').innerHTML=list.length?list.map(x=>{
     const st={me:x.me,rank:x.rank?{rank:x.rank,size:x.size}:null};
-    const bs=BADGES.filter(b=>b[0]!=='مبرمج بايثون'&&(()=>{try{return b[2](st);}catch(e){return false;}})());
+    const bs=BFAM.filter(f=>{try{return f.v(st,{})>=f.t[0];}catch(e){return false;}}).map(f=>f.n);
     return `<div class="frow" style="flex-wrap:wrap">${avHTML({id:x.id,name:String(x.rank||'—')})}<span class="badge ${x.rank===1?'y':'g'}" style="min-width:26px;justify-content:center">${x.rank||'—'}</span>
       <div class="grow"><b>${esc(x.name)}</b><div class="hint">${esc(x.group_name||'بدون شعبة')}${x.active===false?' · في انتظار التفعيل':''} · حضور ${x.me.att_present} · واجبات ${x.me.hw_n}</div>
-      <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:6px">${bs.length?bs.map(b=>`<span class="badge y">${ic('medal',12)} ${b[0]}</span>`).join(''):'<span class="hint">لسه من غير شارات</span>'}</div></div>
+      <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:6px">${bs.length?bs.map(n=>`<span class="badge y">${ic('medal',12)} ${esc(n)}</span>`).join(''):'<span class="hint">لسه من غير شارات</span>'}</div></div>
       <span class="badge ${x.rank===1?'y':'g'}">${x.me.total} نقطة</span>
       <button class="btn sm out" onclick="tReport('${x.id}')">${ic('print',14)} تقرير</button>
-      <div style="flex-basis:100%;border-top:1px dashed var(--line);margin-top:8px;padding-top:8px"><div class="hint" style="margin-bottom:6px">شارات المعلم (أنت بس اللي بتتحكم فيها)</div><div class="chips">${[1,2,3,4].map(i=>`<button class="chip ${(tbMap[x.id]||[]).includes(i)?'on':''}" onclick="tbToggle('${x.id}',${i})">${(tbMap[x.id]||[]).includes(i)?'✓ ':''}${TBG[i].n}</button>`).join('')}</div></div></div>`;}).join(''):'<div class="empty">مفيش طلاب</div>';
+      <div style="flex-basis:100%;border-top:1px dashed var(--line);margin-top:8px;padding-top:8px"><div class="hint" style="margin-bottom:6px">شارات المعلم (أنت بس اللي بتتحكم فيها)</div><div class="chips">${Object.keys(TBG).map(Number).map(i=>`<button class="bchip ${(tbMap[x.id]||[]).includes(i)?'on':''}" onclick="tbToggle('${x.id}',${i})">${tbEmblem(i,26)}<span class="bn">${esc(TBG[i].n)}</span></button>`).join('')}</div></div></div>`;}).join(''):'<div class="empty">مفيش طلاب</div>';
 }
 /* ===================== إعداد لوحة الشرف (المدرس) ===================== */
 const _tSettingsBase=tSettings;
@@ -3771,7 +3888,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f97';
+const BUILD='f98';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
