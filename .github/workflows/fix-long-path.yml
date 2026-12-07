@@ -1,0 +1,25 @@
+name: fix-long-path
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/fix-long-path.yml'
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Remove over-long path without checking it out
+        run: |
+          set -e
+          git init work
+          cd work
+          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --depth=1 origin main
+          git update-ref refs/heads/main FETCH_HEAD
+          git symbolic-ref HEAD refs/heads/main
+          git reset --mixed
+          git rm -r --cached ".github/workflows/.github" || true
+          git -c user.name=fix-bot -c user.email=fix-bot@users.noreply.github.com commit -m "fix: remove over-long path blocking the Pages build"
+          git push origin main
