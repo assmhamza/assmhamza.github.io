@@ -5672,7 +5672,7 @@ async function sOcResult(id){
         <div class="mt"><span class="badge ${c.passed?'g':'y'}">${c.passed?'ناجح، حققت نسبة '+c.pass_pct+'% أو أكتر':'نسبة النجاح المطلوبة '+c.pass_pct+'%'}</span></div>
         ${c.pct>=90?`<div class="pendbar mt" style="background:#fffbeb;border-color:#f0cf6a;color:#92400e">${c.bonus?'مبروك! حصلت على شهادة تقدير امتياز وأُضيفت 10 نقاط إلى رصيدك.':'مبروك! حصلت على شهادة تقدير امتياز.'}</div>`:''}</div>
       <div class="pendbar" style="background:#eef2ff;border-color:#a5b4fc;color:#3730a3">${closed?'ترتيبك النهائي':'ترتيبك الحالي'}: <b>${c.rank}</b> من ${c.participants} مشارك${closed?'':`<div style="font-weight:400;font-size:13px;margin-top:6px">الترتيب بيتحدّث كل ما حد يخلّص المسابقة. لو الدرجات اتساوت، الأسرع في الحل بياخد المركز الأعلى.</div>`}</div>
-      <div class="row mb" style="gap:8px;flex-wrap:wrap">${c.passed?`<button class="btn sm" onclick="sOcCert(${id})">${ic('print',15)} شهادة التقدير</button>`:''}${closed?`<button class="btn sm sec" onclick="sOcReview(${id})">راجع إجاباتك</button>`:''}<button class="btn sm sec" onclick="viewStudent('oc')">${ic('back',15)} رجوع</button></div>
+      <div class="row mb" style="gap:8px;flex-wrap:wrap">${c.passed?`<button class="btn sm" onclick="sOcCert(${id})">${ic('print',15)} شهادة التقدير</button>`:''}${(closed||r.reveal_after_submit)?`<button class="btn sm sec" onclick="sOcReview(${id})">راجع إجاباتك</button>`:''}<button class="btn sm sec" onclick="viewStudent('oc')">${ic('back',15)} رجوع</button></div>
       <div class="sec-title mt"><h2 class="h3k">الأوائل</h2></div>
       ${(r.board||[]).map(x=>`<div class="frow" ${x.me?'style="outline:2px solid var(--pri);border-radius:12px"':''}><div class="avatar">${x.rank}</div><div class="grow"><b>${esc(x.n)}</b>${x.me?' (انت)':''}<div class="hint">${x.score} من ${x.total} · ${ocSecs(x.secs)}</div></div><span class="badge b">${x.pct}%</span></div>`).join('')}`;
   };
@@ -5715,10 +5715,11 @@ async function tOc(body){
     <div class="row mb" style="flex-wrap:wrap"><div class="field grow"><label>الشعبة</label><select id="oc-g"><option value="">كل الشعب</option>${S.groups.map(g=>`<option value="${esc(g)}">${esc(g)}</option>`).join('')}</select></div>
       <div class="field grow"><label>نسبة النجاح للشهادة (%)</label><input id="oc-p" type="number" min="1" max="100" value="70"></div>
       <div class="field grow"><label>الوقت بالدقائق (0 = من غير وقت)</label><input id="oc-m" type="number" min="0" max="300" value="0"></div></div>
-    <div class="field"><label class="row" style="gap:8px;margin:6px 0 10px"><input type="checkbox" id="oc-r" style="width:auto"> الإجابة تظهر فورًا بعد اختيار الطالب (الاختيار الأول بيتقفل ومينفعش يتغيّر)</label><label>الأسئلة (كل سؤال في سطر، الصيغة: ${MCQ_FMT})</label><textarea id="oc-q" rows="7" placeholder="ما ناتج 2+3؟ | 4 | 5 | 6 | 2"></textarea></div>
+    <div class="field"><label class="row" style="gap:8px;margin:6px 0 10px"><input type="checkbox" id="oc-r" style="width:auto"> الإجابة تظهر فورًا بعد اختيار الطالب (الاختيار الأول بيتقفل ومينفعش يتغيّر)</label>
+    <label class="row" style="gap:8px;margin:6px 0 10px"><input type="checkbox" id="oc-ras" style="width:auto"> الإجابات تظهر للطالب بعد ما يسلّم (المسابقة تفضل مفتوحة لباقي الطلبة)</label><label>الأسئلة (كل سؤال في سطر، الصيغة: ${MCQ_FMT})</label><textarea id="oc-q" rows="7" placeholder="ما ناتج 2+3؟ | 4 | 5 | 6 | 2"></textarea></div>
     <button class="btn sm" onclick="tOcCreate()">${ic('check',16)} حفظ المسابقة</button></div>
   <div class="card"><div class="sec-title"><span class="tic">${ic('medal',17)}</span><h2 class="h3k">المسابقات المفتوحة</h2></div>
-  ${cs.length?cs.map(c=>`<div class="frow"><div class="grow"><b>${esc(c.title)}</b> ${st[c.status]||''}<div class="hint">${c.group_name?esc(c.group_name):'كل الشعب'} · نجاح ${c.pass_pct}%${c.time_limit_min?' · '+c.time_limit_min+' دقيقة':''}${c.reveal_now?' · إجابة فورية':''} · ${esc(fmtDT(c.created_at))}</div></div>
+  ${cs.length?cs.map(c=>`<div class="frow"><div class="grow"><b>${esc(c.title)}</b> ${st[c.status]||''}<div class="hint">${c.group_name?esc(c.group_name):'كل الشعب'} · نجاح ${c.pass_pct}%${c.time_limit_min?' · '+c.time_limit_min+' دقيقة':''}${c.reveal_now?' · إجابة فورية':''}${c.reveal_after_submit?' · إجابات بعد التسليم':''} · ${esc(fmtDT(c.created_at))}</div></div>
     <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm" onclick="tOcOpen(${c.id})">${c.status==='draft'?'تحكم':'النتائج'}</button><button class="btn sm dan" onclick="tOcDel(${c.id})">${ic('trash',14)}</button></div></div>`).join(''):'<div class="empty"><span class="eic">'+ic('medal',24)+'</span>مفيش مسابقات مفتوحة لسه</div>'}</div>`;
 }
 async function tOcCreate(){
@@ -5728,8 +5729,8 @@ async function tOcCreate(){
   const mm=Math.round(Number(v('oc-m'))||0); if(mm<0||mm>300) return toast('الوقت من 0 لـ 300 دقيقة',true);
   let cid=null;
   try{
-    const rn=!!(document.getElementById('oc-r')||{}).checked;
-    const r=await api(sb.from('oc_contest').insert({title:t,group_name:v('oc-g'),pass_pct:pp,time_limit_min:mm,reveal_now:rn}).select('id')); cid=r[0].id;
+    const rn=!!(document.getElementById('oc-r')||{}).checked; const ras=!!(document.getElementById('oc-ras')||{}).checked;
+    const r=await api(sb.from('oc_contest').insert({title:t,group_name:v('oc-g'),pass_pct:pp,time_limit_min:mm,reveal_now:rn,reveal_after_submit:ras}).select('id')); cid=r[0].id;
     await api(sb.from('oc_q').insert(items.map((x,i)=>({contest_id:cid,ord:i+1,question:x.question,options:x.options,correct_index:x.correct_index}))));
     toast('اتحفظت المسابقة'); tOcOpen(cid);
   }catch(e){ if(cid) try{ await sb.from('oc_contest').delete().eq('id',cid); }catch(x){} toast(errMsg(e),true); }
