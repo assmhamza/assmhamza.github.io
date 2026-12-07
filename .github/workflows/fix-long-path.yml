@@ -1,4 +1,4 @@
-name: fix-long-path
+name: del-stray-index
 on:
   push:
     branches: [main]
@@ -8,7 +8,7 @@ jobs:
   fix:
     runs-on: ubuntu-latest
     steps:
-      - name: Delete over-long path via API
+      - name: Delete stray 1-index.html via API
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
@@ -18,12 +18,12 @@ jobs:
           sha=$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" "$api/git/ref/heads/main" | jq -r '.object.sha')
           tree=$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" "$api/git/commits/$sha" | jq -r '.tree.sha')
           curl -fsS -H "Authorization: Bearer $GH_TOKEN" "$api/git/trees/$tree?recursive=1" > /tmp/t.json
-          bad=$(jq -r '.tree[] | select(.path | test("deploy-indexname")) | .path' /tmp/t.json | head -n1)
-          if [ -z "$bad" ]; then echo "no bad path"; exit 0; fi
+          bad=$(jq -r '.tree[] | select(.path == "1-index.html") | .path' /tmp/t.json | head -n1)
+          if [ -z "$bad" ]; then echo "no stray file"; exit 0; fi
           echo "removing: $bad"
           jq -n --arg t "$tree" --arg p "$bad" '{base_tree:$t, tree:[{path:$p, mode:"100644", type:"blob", sha:null}]}' > /tmp/p.json
           nt=$(curl -fsS -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Content-Type: application/json" -d @/tmp/p.json "$api/git/trees" | jq -r '.sha')
-          jq -n --arg m "chore: remove over-long path blocking checkout" --arg t "$nt" --arg p "$sha" '{message:$m, tree:$t, parents:[$p]}' > /tmp/c.json
+          jq -n --arg m "chore: remove stray 1-index.html" --arg t "$nt" --arg p "$sha" '{message:$m, tree:$t, parents:[$p]}' > /tmp/c.json
           nc=$(curl -fsS -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Content-Type: application/json" -d @/tmp/c.json "$api/git/commits" | jq -r '.sha')
           curl -fsS -X PATCH -H "Authorization: Bearer $GH_TOKEN" -H "Content-Type: application/json" -d "{\"sha\":\"$nc\"}" "$api/git/refs/heads/main"
           echo "done $nc"
