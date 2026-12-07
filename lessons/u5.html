@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الوحدة ٥: جمع البيانات وتنقيتها — دروس البرمجة للصف الثاني الثانوي</title>
+<meta name="description" content="ملخص دروس الوحدة ٥ (جمع البيانات وتنقيتها) من منهج البرمجة والذكاء الاصطناعي للصف الثاني الثانوي مع مستر عاصم حمزة: طرق جمع البيانات، تنظيف البيانات وتحويلها، البيانات المفتوحة وواجهات برمجة التطبيقات.">
+<link rel="canonical" href="https://assmhamza.github.io/lessons/u5.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="author" content="مستر عاصم حمزة">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:site_name" content="منصة البرمجة — مستر عاصم حمزة">
+<meta property="og:title" content="الوحدة ٥: جمع البيانات وتنقيتها — دروس البرمجة للصف الثاني الثانوي">
+<meta property="og:description" content="ملخص دروس الوحدة ٥ (جمع البيانات وتنقيتها) من منهج البرمجة والذكاء الاصطناعي للصف الثاني الثانوي مع مستر عاصم حمزة: طرق جمع البيانات، تنظيف البيانات وتحويلها، البيانات المفتوحة وواجهات برمجة التطبيقات.">
+<meta property="og:url" content="https://assmhamza.github.io/lessons/u5.html">
+<meta property="og:image" content="https://assmhamza.github.io/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="https://assmhamza.github.io/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Lalezar&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "المنصة", "item": "https://assmhamza.github.io/"}, {"@type": "ListItem", "position": 2, "name": "دروس المنهج", "item": "https://assmhamza.github.io/lessons/"}, {"@type": "ListItem", "position": 3, "name": "الوحدة ٥: جمع البيانات وتنقيتها", "item": "https://assmhamza.github.io/lessons/u5.html"}]}, {"@type": "Course", "name": "الوحدة ٥: جمع البيانات وتنقيتها", "description": "ملخص دروس الوحدة ٥ (جمع البيانات وتنقيتها) من منهج البرمجة والذكاء الاصطناعي للصف الثاني الثانوي مع مستر عاصم حمزة: طرق جمع البيانات، تنظيف البيانات وتحويلها، البيانات المفتوحة وواجهات برمجة التطبيقات.", "inLanguage": "ar", "url": "https://assmhamza.github.io/lessons/u5.html", "provider": {"@type": "Person", "name": "مستر عاصم حمزة", "jobTitle": "معلم البرمجة والذكاء الاصطناعي", "worksFor": {"@type": "School", "name": "مدرسة قطور الثانوية المشتركة"}}, "educationalLevel": "الصف الثاني الثانوي", "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "online"}, "hasPart": [{"@type": "LearningResource", "@id": "https://assmhamza.github.io/lessons/u5.html#l1", "name": "طرق جمع البيانات", "description": "الدرس بيفرق بين البيانات الأولية اللي بتتجمع بنفسك والثانوية اللي حد تاني جمّعها، وبيستعرض أدوات الجمع: الاستبيان، المقابلة، الملاحظة، السجلات.", "learningResourceType": "درس", "inLanguage": "ar", "url": "https://assmhamza.github.io/lessons/u5.html#l1"}, {"@type": "LearningResource", "@id": "https://assmhamza.github.io/lessons/u5.html#l2", "name": "تنظيف البيانات وتحويلها", "description": "الدرس بيشرح قاعدة «مدخلات خاطئة، مخرجات خاطئة»، وإن التنظيف خطوة إجبارية: التعامل مع القيم المفقودة والمكررة والغريبة، وتحويل الصيغ قبل التحليل.", "learningResourceType": "درس", "inLanguage": "ar", "url": "https://assmhamza.github.io/lessons/u5.html#l2"}, {"@type": "LearningResource", "@id": "https://assmhamza.github.io/lessons/u5.html#l3", "name": "البيانات المفتوحة وواجهات برمجة التطبيقات", "description": "الدرس بيوضح إمتى تكون البيانات «مفتوحة» فعلاً، وإيه اللي لازم تفحصه قبل ما تستخدمها، وإزاي واجهات API بتوصل للبيانات مباشرة.", "learningResourceType": "درس", "inLanguage": "ar", "url": "https://assmhamza.github.io/lessons/u5.html#l3"}]}]}</script>
+<style>
+:root{--bg:#eef1f8;--card:#fff;--ink:#131c33;--mut:#5b6b8c;--pri:#4f46e5;--teal:#0d9488;--gold:#d97706;--line:#e3e8f4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Rubik','Segoe UI',Tahoma,Arial,sans-serif;line-height:1.9}
+a{color:var(--pri);text-decoration:none}
+.wrap{max-width:1000px;margin:0 auto;padding:0 18px 60px}
+header.top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top .in{max-width:1000px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:12px}
+.top img{width:46px;height:46px;border-radius:12px;flex:0 0 auto}
+.top .nm{font-weight:700;font-size:16px;line-height:1.4}
+.top .sb{font-size:12.5px;color:var(--mut);line-height:1.4}
+.top .go{margin-inline-start:auto;background:var(--pri);color:#fff;padding:9px 16px;border-radius:11px;font-size:14px;font-weight:700;white-space:nowrap}
+.crumb{font-size:13px;color:var(--mut);padding:16px 0 4px}
+.crumb a{color:var(--mut)}
+h1{font-size:31px;line-height:1.45;margin:10px 0 6px;font-weight:700}
+.lead{color:var(--mut);font-size:16px;margin:0 0 22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin:0 0 16px;box-shadow:0 1px 3px rgba(19,28,51,.05)}
+.card h2{font-size:21px;margin:0 0 8px;line-height:1.5}
+.card h2 .n{display:inline-flex;width:28px;height:28px;border-radius:9px;background:#eef0fe;color:var(--pri);font-size:14px;align-items:center;justify-content:center;margin-inline-end:8px;vertical-align:middle;font-weight:700}
+.card p{margin:0 0 10px;font-size:15.5px}
+ul.pts{margin:6px 0 0;padding-inline-start:20px}
+ul.pts li{font-size:15px;margin:5px 0;color:#26314d}
+ul.pts li::marker{color:var(--teal)}
+.cta{background:linear-gradient(135deg,#4f46e5,#6d28d9);color:#fff;border-radius:18px;padding:22px;margin:22px 0 0;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.cta b{font-size:19px;display:block;line-height:1.5}
+.cta span{font-size:14px;opacity:.92}
+.cta a{margin-inline-start:auto;background:#fff;color:#4f46e5;padding:11px 20px;border-radius:12px;font-weight:700;font-size:15px}
+.pn{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.pn a{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 16px;font-size:14.5px;font-weight:500;color:#26314d}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ucard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px;display:block;color:inherit;transition:.15s}
+.ucard:hover{border-color:#c7cbf5;box-shadow:0 6px 20px rgba(79,70,229,.10)}
+.ucard .k{font-size:12.5px;font-weight:700;color:var(--teal);letter-spacing:.3px}
+.ucard h3{margin:6px 0 8px;font-size:19px;color:var(--ink)}
+.ucard ul{margin:0;padding-inline-start:18px}
+.ucard li{font-size:13.5px;color:var(--mut);margin:3px 0}
+.ucard .more{font-size:13px;color:var(--pri);font-weight:700;margin-top:10px}
+footer{margin-top:34px;padding-top:20px;border-top:1px solid var(--line);color:var(--mut);font-size:13px;text-align:center;line-height:2}
+@media(max-width:700px){.grid{grid-template-columns:1fr}h1{font-size:25px}.wrap{padding:0 14px 40px}.cta a{margin-inline-start:0;width:100%;text-align:center}.top .sb{display:none}.top .nm{font-size:14.5px;line-height:1.35}.top img{width:40px;height:40px}.top .go{padding:8px 13px;font-size:13px}}
+
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <img src="../icon-192.png" alt="شعار منصة البرمجة — مستر عاصم حمزة" width="46" height="46">
+  <div><div class="nm">منصة البرمجة — مستر عاصم حمزة</div>
+  <div class="sb">معلم البرمجة والذكاء الاصطناعي · مدرسة قطور الثانوية المشتركة</div></div>
+  <a class="go" href="https://assmhamza.github.io/">المنصة</a>
+</div></header>
+<div class="wrap"><nav class="crumb"><a href="https://assmhamza.github.io/">الرئيسية</a> › <a href="https://assmhamza.github.io/lessons/">دروس المنهج</a> › الوحدة ٥</nav><h1>الوحدة ٥: جمع البيانات وتنقيتها</h1><p class="lead">الوحدة الخامسة عن المادة الخام للتحليل: منين بنجيب البيانات، وإزاي ننضفها قبل ما نحللها، وإيه معنى البيانات المفتوحة وواجهات برمجة التطبيقات.</p><article class="card" id="l1"><h2><span class="n">١</span>طرق جمع البيانات</h2><p>الدرس بيفرق بين البيانات الأولية اللي بتتجمع بنفسك والثانوية اللي حد تاني جمّعها، وبيستعرض أدوات الجمع: الاستبيان، المقابلة، الملاحظة، السجلات.</p><ul class="pts"><li>بيانات أولية مقابل بيانات ثانوية.</li><li>الاستبيان والمقابلة والملاحظة كأدوات جمع.</li><li>السجلات الحكومية والإحصاءات المنشورة كمصدر ثانوي.</li><li>تسلسل تحليل البيانات: الجمع ثم التنظيم ثم التحليل.</li></ul></article><article class="card" id="l2"><h2><span class="n">٢</span>تنظيف البيانات وتحويلها</h2><p>الدرس بيشرح قاعدة «مدخلات خاطئة، مخرجات خاطئة»، وإن التنظيف خطوة إجبارية: التعامل مع القيم المفقودة والمكررة والغريبة، وتحويل الصيغ قبل التحليل.</p><ul class="pts"><li>قاعدة GIGO: جودة النتيجة محدودة بجودة المدخلات.</li><li>تنظيف البيانات: اكتشاف الأخطاء والقيم الشاذة وتصحيحها.</li><li>التعامل السليم مع القيم المفقودة بدل حذفها عشوائيًا.</li><li>التحويل والتطبيع لتوحيد الصيغ قبل التحليل.</li></ul></article><article class="card" id="l3"><h2><span class="n">٣</span>البيانات المفتوحة وواجهات برمجة التطبيقات</h2><p>الدرس بيوضح إمتى تكون البيانات «مفتوحة» فعلاً، وإيه اللي لازم تفحصه قبل ما تستخدمها، وإزاي واجهات API بتوصل للبيانات مباشرة.</p><ul class="pts"><li>البيانات المفتوحة: متاحة للجميع بشروط استخدام واضحة.</li><li>فحص المصدر والترخيص والحداثة والجودة قبل الاستخدام.</li><li>واجهات برمجة التطبيقات API كطريق منظم للحصول على البيانات.</li><li>مصادر إحصائية عالمية مثل بيانات البنك الدولي.</li></ul></article><div class="cta"><div><b>ذاكر الدرس على المنصة</b><span>أسئلة تفاعلية بتصحيح فوري، فلاش كاردز، وملخصات — من غير ما تسيب الصفحة.</span></div><a href="https://assmhamza.github.io/">ادخل المنصة</a></div><div class="pn"><a href="u4.html">→ الوحدة ٤: تصميم الويب والوسائط</a><a href="u6.html">الوحدة ٦: التحليل والتواصل ←</a><a href="https://assmhamza.github.io/lessons/">كل الوحدات</a></div><footer>
+  إعداد وتطوير <b>مستر عاصم حمزة</b><br>معلم البرمجة والذكاء الاصطناعي بمدرسة قطور الثانوية المشتركة<br>مدرب مايكروسوفت المعتمد ومبرمج ومصمم جرافيك<br>
+  <span style="opacity:.8">دروس منهج البرمجة — الصف الثاني الثانوي · <a href="https://assmhamza.github.io/">assmhamza.github.io</a></span><br>
+  <span style="opacity:.7">صفحات عامة للتعريف بالمنهج، مفيش فيها أي بيانات طلاب.</span>
+</footer>
+</div>
+</body>
+</html>
