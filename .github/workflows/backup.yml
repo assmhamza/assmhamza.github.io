@@ -1,0 +1,30 @@
+name: backup
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: create or update daily release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          tag="backup-$(date -u +%Y-%m-%d)"
+          files="index.html"
+          for f in 404.html manifest.json sw.js; do
+            if [ -f "$f" ]; then files="$files $f"; fi
+          done
+          echo "tag=$tag"
+          echo "files=$files"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            gh release upload "$tag" $files --clobber
+          else
+            gh release create "$tag" $files --title "Backup $tag" --notes "Automatic backup of the site files"
+          fi
+          gh release view "$tag" --json tagName,assets --jq '.tagName, (.assets[] | .name + " " + (.size|tostring))'
