@@ -1,0 +1,18 @@
+name: site-check
+on:
+  schedule:
+    - cron: '0 * * * *'
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: fetch live site
+        run: |
+          set -euo pipefail
+          code=$(curl -s -o /tmp/p.html -w '%{http_code}' https://assmhamza.github.io/)
+          bytes=$(wc -c < /tmp/p.html)
+          echo "status=$code bytes=$bytes"
+          if [ "$code" != "200" ]; then echo "::error::site returned $code"; exit 1; fi
+          if ! grep -q "BUILD='" /tmp/p.html; then echo "::error::no BUILD marker in the page"; exit 1; fi
+          grep -o "BUILD='[a-z0-9]*'" /tmp/p.html | head -1
