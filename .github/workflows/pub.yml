@@ -1,0 +1,22 @@
+name: pub
+on:
+  push:
+    paths:
+      - 'pub.yml'
+      - '.github/workflows/pub.yml'
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: patch index.html and push
+        run: |
+          set -euo pipefail
+          python3 patch_exam2.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "feat: warn students about leaving the exam (f101)"
+          git push
