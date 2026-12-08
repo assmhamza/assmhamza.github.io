@@ -1,0 +1,26 @@
+name: guard
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - name: check repo tree
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          api="https://api.github.com/repos/$REPO"
+          curl -fsS -H "Authorization: Bearer $GH_TOKEN" "$api/git/trees/main?recursive=1" > /tmp/t.json
+          fail=0
+          long=$(jq -r '.tree[] | select(.type=="blob") | .path | select(length>180)' /tmp/t.json)
+          if [ -n "$long" ]; then echo "::error::paths longer than 180 characters:"; echo "$long"; fail=1; fi
+          dup=$(jq -r '.tree[] | select(.type=="blob") | .path' /tmp/t.json | grep -E '(^|/)1-index\.html$|(^|/)index[0-9][0-9_-]*\.html$' || true)
+          if [ -n "$dup" ]; then echo "::error::duplicate copy of index.html:"; echo "$dup"; fail=1; fi
+          if ! jq -e '.tree[] | select(.path=="index.html")' /tmp/t.json > /dev/null; then echo "::error::index.html is missing at the repo root"; fail=1; fi
+          if [ "$fail" = "1" ]; then echo "GUARD FAILED"; exit 1; fi
+          echo "GUARD OK: no long paths, no duplicate index, index.html present"
