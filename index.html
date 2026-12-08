@@ -685,6 +685,7 @@ html[data-theme] .ex-th-pill{background:rgba(168,85,247,.22);color:#ddd6fe}
 .opt.oc-dim{opacity:.55}
 .opt:disabled{cursor:default}
 </style>
+<style id="exq-head-css">.exq-head{font-weight:800;font-size:17px;line-height:1.8;color:var(--pri);background:var(--exqbg,#eef2ff);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px}.exq-head .hint{font-weight:600;opacity:.9}html[data-theme]{--exqbg:rgba(122,167,255,.12)}</style>
 </head>
 <body>
 <div id="root"></div>
@@ -1821,7 +1822,7 @@ function exPrep(st){
   });
 }
 function exQHtml(q,i){
-  const pts=q.points||1, head=`<p style="margin-bottom:4px"><b>س${i+1}:</b> ${qBody(q.question)} <span class="hint">(${pts} ${arN(pts,'درجة','درجتين','درجات','درجة')})</span></p>`;
+  const pts=q.points||1, head=`<div class="exq-head"><b>س${i+1}:</b> ${qBody(q.question)} <span class="hint">(${pts} ${arN(pts,'درجة','درجتين','درجات','درجة')})</span></div>`;
   let b='';
   if(q.qtype==='fill') b=`<div class="field"><input id="fill-${q.id}" placeholder="اكتب إجابتك هنا" oninput="examFill('${q.id}',this.value)" style="border:1.5px solid var(--line);border-radius:12px;padding:11px;background:#fbfcff"></div>`;
   else if(q.qtype==='out') b=`<div class="field"><textarea id="fill-${q.id}" rows="3" placeholder="اكتب الناتج اللي هيظهر بالظبط" oninput="examFill('${q.id}',this.value)" style="direction:ltr;text-align:left;font-family:Consolas,monospace"></textarea></div>`;
@@ -4023,7 +4024,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f101';
+const BUILD='f102';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
