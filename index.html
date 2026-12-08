@@ -1637,6 +1637,7 @@ async function sExams(body){
   exStartedSet=new Set(sts||[]);
   const mine={};(attempts||[]).forEach(a=>mine[a.exam_id]=a);
   body.innerHTML=`<div class="card"><div class="sec-title"><span class="tic">${ic('book',17)}</span><h2 class="h3k">الاختبارات الإلكترونية</h2></div>
+  <div class="exleave-warn" style="display:flex;align-items:flex-start;gap:10px;background:#fffbeb;border:1px solid #fcd34d;border-radius:14px;padding:11px 14px;color:#92400e;font-weight:700;line-height:1.75;margin:12px 0">${ic('alert',18)}<span>متخرجش من صفحة الاختبار قبل ما تسلّم: كل مرة تخرج فيها بتتسجل، والمدرس بيشوف عدد المرات.</span></div>
   ${(exams&&exams.length)?exams.map(e=>{const a=mine[e.id];const pc=a&&Number(a.total)>0?Math.round(a.score/a.total*100):null;
     return `<div class="frow${exThCls(e)}"><div class="avatar">${ic(exThIcon(e),18)}</div><div class="grow"><b>${esc(e.title)}</b>${exThPill(e)}
     <div class="hint">${esc(e.description||'')}${e.duration_minutes?' · '+e.duration_minutes+' '+arN(e.duration_minutes,'دقيقة','دقيقتين','دقائق','دقيقة'):''}${e.due_at&&!a?' · '+(new Date(e.due_at)>new Date()?'آخر موعد للبدء: ':'انتهى الموعد: ')+esc(exDue(e.due_at)):''}</div></div>
@@ -1667,6 +1668,7 @@ async function sExamTake(id){
     body.innerHTML=`<div class="timer" id="ex-timer"><span>...</span></div><div id="ex-leave" class="pendbar" style="display:none;background:#fef2f2;border-color:#fecaca;color:#991b1b"></div>
     <div class="card"><div class="sec-title"><span class="tic">${ic('book',17)}</span><h2 class="h3k">${esc(exam.title)}</h2></div>
     ${exam.description?`<p class="mut">${esc(exam.description)}</p>`:''}
+    <div class="exleave-warn" style="display:flex;align-items:flex-start;gap:10px;background:#fffbeb;border:1px solid #fcd34d;border-radius:14px;padding:11px 14px;color:#92400e;font-weight:700;line-height:1.75;margin:12px 0">${ic('alert',18)}<span>متخرجش من صفحة الاختبار قبل ما تسلّم: كل مرة تخرج فيها بتتسجل، والمدرس بيشوف عدد المرات.</span></div>
     ${qs.map((q,i)=>exQHtml(q,i)).join('')}
     <div class="exmiss" id="ex-miss"></div>
     <button class="btn" onclick="examSubmit(false)">${ic('check',18)} تسليم الإجابات</button>
@@ -4021,7 +4023,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f100';
+const BUILD='f101';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
