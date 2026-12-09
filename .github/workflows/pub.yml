@@ -3,7 +3,7 @@ on:
   push:
     paths:
       - '.github/workflows/pub.yml'
-      - 'patch_nav11.py'
+      - 'patch_nav12.py'
   workflow_dispatch:
 permissions:
   contents: write
@@ -15,4 +15,4 @@ jobs:
       - name: patch and push
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 patch_nav11.py
+        run: python3 patch_nav12.py
