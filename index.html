@@ -4046,7 +4046,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f110';
+const BUILD='f111';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
@@ -5150,17 +5150,17 @@ async function tSotw(body,back){
   const grps=[...new Set((sts||[]).map(x=>x.group_name).filter(Boolean))];
   window._sotwSt=sts||[];
   const slotBlock=(g,gi,k)=>{ const m=mm[g+'|'+k]; const opts=(sts||[]).filter(x=>x.group_name===g);
-    return `<div style="margin-top:10px;padding:10px;border:1px dashed #cbd5e1;border-radius:10px"><div class="row" style="justify-content:space-between;gap:8px;margin-bottom:6px"><b>${k===1?'النجم الأول':'النجم التاني'}</b>${m?'<span class="badge g">اختيارك</span>':'<span class="badge b">فاضي</span>'}</div>
+    return `<div style="margin-top:10px;padding:10px;border:1px dashed #cbd5e1;border-radius:10px"><div class="row" style="justify-content:space-between;gap:8px;margin-bottom:6px"><b>${(['النجم الأول','النجم التاني','النجم الثالث','النجم الرابع'][k-1]||'نجم')}</b>${m?'<span class="badge g">اختيارك</span>':'<span class="badge b">فاضي</span>'}</div>
       <div class="field"><label>الطالب</label><select id="sm-s-${gi}-${k}"><option value="">اختار طالب</option>${opts.map(o=>`<option value="${o.id}" ${m&&m.student_id===o.id?'selected':''}>${esc(o.name)}</option>`).join('')}</select></div>
       <div class="field"><label>كلمة منك (اختياري)</label><input id="sm-n-${gi}-${k}" maxlength="80" value="${esc(m&&m.note||'')}" placeholder="مثال: شاطر ومواظب"></div>
       <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" onclick="tSotwPick(${gi},${k})">حفظ</button>${m?`<button class="btn sm sec" onclick="tSotwUnpick(${gi},${k})">مسح</button>`:''}</div></div>`; };
   const manualHtml=`<hr style="border:0;border-top:1px solid #e5e7eb;margin:16px 0"><h3 class="h4k" style="margin:0 0 6px">اختيار المدرس</h2>
-   <p class="hint mb">تقدر تختار لحد طالبين في كل مسار، وكل واحد بكلمته وبيظهر في كارت دهبي لوحده. اختيارك هو اللي بيظهر للطلاب في المسار ده بدل الحساب التلقائي (لو اخترت واحد بس بيظهر واحد)، وفضل ظاهر لحد ما تغيّره أو تمسحه. لو مسحت الاتنين بيرجع الحساب التلقائي. المسارات التانية فضلت تلقائي.</p>`+
-   (grps.map((g,gi)=>{ const any=mm[g+'|1']||mm[g+'|2'];
-     return `<div style="margin-bottom:16px;padding:12px;border:1px solid #e5e7eb;border-radius:12px"><div class="row" style="justify-content:space-between;gap:8px"><b>${esc(g)}</b><span class="badge ${any?'g':'b'}">${any?'اختيار المدرس':'تلقائي'}</span></div>${slotBlock(g,gi,1)}${slotBlock(g,gi,2)}${any?`<div style="margin-top:10px"><button class="btn sm sec" onclick="tSotwUnpick(${gi},0)">مسح الاتنين والرجوع للتلقائي</button></div>`:''}</div>`; }).join('')||'<div class="empty">مفيش طلاب.</div>');
+   <p class="hint mb">تقدر تختار لحد ٤ طلاب في كل مسار، وكل واحد بكلمته وبيظهر في كارت دهبي لوحده. اختيارك هو اللي بيظهر للطلاب في المسار ده بدل الحساب التلقائي (لو اخترت واحد بس بيظهر واحد)، وفضل ظاهر لحد ما تغيّره أو تمسحه. لو مسحت الاتنين بيرجع الحساب التلقائي. المسارات التانية فضلت تلقائي.</p>`+
+   (grps.map((g,gi)=>{ const any=mm[g+'|1']||mm[g+'|2']||mm[g+'|3']||mm[g+'|4'];
+     return `<div style="margin-bottom:16px;padding:12px;border:1px solid #e5e7eb;border-radius:12px"><div class="row" style="justify-content:space-between;gap:8px"><b>${esc(g)}</b><span class="badge ${any?'g':'b'}">${any?'اختيار المدرس':'تلقائي'}</span></div>${slotBlock(g,gi,1)}${slotBlock(g,gi,2)}${slotBlock(g,gi,3)}${slotBlock(g,gi,4)}${any?`<div style="margin-top:10px"><button class="btn sm sec" onclick="tSotwUnpick(${gi},0)">مسح الكل والرجوع للتلقائي</button></div>`:''}</div>`; }).join('')||'<div class="empty">مفيش طلاب.</div>');
   window._sotwGrps=grps;
   body.innerHTML=`<div class="card">${back}<div class="sec-title"><span class="tic">${ic('medal',17)}</span><h2 class="h3k">نجم الأسبوع</h2></div>
-   <p class="mut" style="margin-bottom:12px">بيظهر في الصفحة الرئيسية للطلاب: فايز في كل مسار عن الأسبوع اللي فات (أو اختيارك لحد طالبين في المسار) (من السبت للجمعة). النقط: 10 لكل يوم نشاط + درجات الاختبارات والواجبات + تحدي اليوم + 10 بونص لتحقيق الهدف الأسبوعي. لازم يومين نشاط على الأقل. لو اتساوى اتنين في النقط بيتقدم اللي نشاطه أيام أكتر، ولو لسه متساويين بيظهروا الاتنين مع بعض. الاسم بيظهر الاسم الأول وأول حرف من الاسم الأخير.</p>
+   <p class="mut" style="margin-bottom:12px">بيظهر في الصفحة الرئيسية للطلاب: فايز في كل مسار عن الأسبوع اللي فات (أو اختيارك لحد ٤ طلاب في المسار) (من السبت للجمعة). النقط: 10 لكل يوم نشاط + درجات الاختبارات والواجبات + تحدي اليوم + 10 بونص لتحقيق الهدف الأسبوعي. لازم يومين نشاط على الأقل. لو اتساوى اتنين في النقط بيتقدم اللي نشاطه أيام أكتر، ولو لسه متساويين بيظهروا الاتنين مع بعض. الاسم بيظهر الاسم الأول وأول حرف من الاسم الأخير.</p>
    <label class="row" style="gap:8px;margin-bottom:12px"><input type="checkbox" style="width:auto" ${d&&d.on?'checked':''} onchange="tSotwSet(this.checked)"> إظهار نجم الأسبوع للطلاب</label>
    ${d&&d.on?(sotwHTML(d,true)||'<div class="hint">مفيش فايزين ظاهرين دلوقتي.</div>'):'<div class="hint">مقفول دلوقتي ومش ظاهر للطلاب.</div>'}${manualHtml}</div>`;
 }
@@ -5168,7 +5168,7 @@ async function tSotwPick(gi,k){
   try{ const g=window._sotwGrps[gi], sid=document.getElementById('sm-s-'+gi+'-'+k).value, note=document.getElementById('sm-n-'+gi+'-'+k).value;
     if(!sid) return toast('اختار الطالب الأول',true);
     const r=await api(sb.rpc('sotw_pick',{p_group:g,p_student:sid,p_note:note,p_slot:k}));
-    if(r&&r.err==='dup') return toast('الطالب ده مختار بالفعل في الخانة التانية',true);
+    if(r&&r.err==='dup') return toast('الطالب ده مختار بالفعل في خانة تانية',true);
     if(!r||!r.ok) throw new Error('تعذر الحفظ');
     toast('تم الحفظ'); tExtrasOpen('sotw'); }catch(e){ toast(errMsg(e),true); }
 }
