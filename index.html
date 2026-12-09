@@ -690,7 +690,23 @@ html[data-theme] .ex-th-pill{background:rgba(168,85,247,.22);color:#ddd6fe}
 .tabs.side::-webkit-scrollbar-track{background:transparent}
 .tabs.side::-webkit-scrollbar-thumb{background:rgba(91,107,140,.4);border-radius:99px}
 .tabs.side::-webkit-scrollbar-thumb:hover{background:rgba(91,107,140,.7)}
-@media (max-width:899px){.tabs.side{max-height:calc(100vh - 60px);max-height:calc(100dvh - 60px)}}</style>
+@media (max-width:899px){.tabs.side{max-height:calc(100vh - 60px);max-height:calc(100dvh - 60px)}}/* sotw-grid-f110: نجم الأسبوع ٤ طلاب في شبكة ٢×٢ */
+.sotw-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.sotw-grid.g1{grid-template-columns:1fr}
+.sotw-grid.g3>*:last-child{grid-column:1/-1}
+.sotw-grid .sotw{margin-bottom:0;padding:11px 11px 9px;border-radius:16px;height:100%}
+.sotw-grid .sotw .tr{width:34px;height:34px}
+.sotw-grid .sotw .tr svg{width:21px;height:21px}
+.sotw-grid .sotw>.row{gap:8px!important;align-items:center!important}
+.sotw-grid .sotw>.row>div>div:first-child{font-size:15px!important;line-height:1.3}
+.sotw-grid .sotw>.row>div>div:last-child{font-size:10px!important;line-height:1.35}
+.sotw-grid .sotw .win{margin-top:7px;padding:7px 9px;gap:6px;border-radius:12px}
+.sotw-grid .sotw .win .grow{min-width:0!important;flex:1 1 auto;overflow-wrap:anywhere}
+.sotw-grid .sotw .win b{font-size:13.5px;line-height:1.45;display:block}
+.sotw-grid .sotw .win .grow>div{font-size:10px!important;line-height:1.4}
+.sotw-grid .sotw .win>span{font-size:16px!important}
+.sotw-grid .sotw .sp{display:none}
+@media (max-width:430px){.sotw-grid{gap:8px}.sotw-grid .sotw{padding:9px 8px 7px}.sotw-grid .sotw .win b{font-size:12.5px}.sotw-grid .sotw>.row>div>div:first-child{font-size:13.5px!important}}</style>
 <style id="exq-head-css">.exq-head{font-weight:800;font-size:17px;line-height:1.8;color:var(--pri);background:var(--exqbg,#eef2ff);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px}.exq-head .hint{font-weight:600;opacity:.9}html[data-theme]{--exqbg:rgba(122,167,255,.12)}</style>
 </head>
 <body>
@@ -4030,7 +4046,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f109';
+const BUILD='f110';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
@@ -5114,16 +5130,16 @@ function tSimShow(k){
 const TROPHY_SVG='<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#7c2d12" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>';
 function sotwHTML(d,forTeacher){
   if(!d||!d.on) return '';
-  const w=d.winners||[];
+  const w=(d.winners||[]).slice().sort(function(a,b){ return ((b&&b.manual)?1:0)-((a&&a.manual)?1:0) || (((b&&b.points)||0)-((a&&a.points)||0)); }).slice(0,4);
   if(!w.length) return forTeacher?`<div class="hint">مفيش فايزين للأسبوع اللي فات. الفوز محتاج يومين نشاط على الأقل.</div>`:'';
   const ws=new Date(d.week_start+'T00:00:00'), we=new Date(ws.getTime()+6*864e5);
   const fmt=x=>x.toLocaleDateString('ar-EG',{day:'numeric',month:'long'});
   const anyAuto=w.some(x=>!x.manual);
   const sp=`<span class="sp" style="top:14px;right:90px"></span><span class="sp" style="top:42px;left:26px;animation-delay:.8s"></span><span class="sp" style="bottom:18px;right:34px;animation-delay:1.5s"></span>`;
-  return w.map((x,idx)=>`<div class="sotw">${sp}
+  return '<div class="sotw-grid g'+Math.min(w.length,4)+'">'+w.map((x,idx)=>`<div class="sotw">${sp}
     <div class="row" style="gap:12px;align-items:center"><span class="tr">${TROPHY_SVG}</span><div style="min-width:0"><div style="font-weight:900;font-size:20px">نجم الأسبوع</div><div style="font-size:12px;opacity:.8">${x.manual?'اختيار المدرس':`من ${fmt(ws)} لحد ${fmt(we)}`}</div></div></div>
     <div class="win ${x.mine?'me':''}"><span style="font-size:22px">${x.mine?'🏆':'⭐'}</span><div class="grow" style="min-width:150px;overflow-wrap:anywhere;word-break:break-word"><b style="line-height:1.5">${esc(x.name)}</b><div style="font-size:12px;opacity:.85">${esc(x.group)}${x.manual?'':` · ${x.points} نقطة · ${x.days} أيام نشاط`}</div>${x.manual&&x.note?`<div style="font-size:13px;margin-top:3px">${esc(x.note)}</div>`:''}</div>${x.mine?'<span class="badge g">ده انت! مبروك</span>':''}</div>
-    ${forTeacher||!anyAuto||idx!==w.length-1?'':'<div style="font-size:11px;opacity:.75;margin-top:8px">النقط من الأيام النشطة والاختبارات والواجبات وتحدي اليوم، مع بونص لتحقيق هدفك الأسبوعي.</div>'}</div>`).join('');
+    ${forTeacher||!anyAuto||idx!==w.length-1?'':'<div style="font-size:11px;opacity:.75;margin-top:8px">النقط من الأيام النشطة والاختبارات والواجبات وتحدي اليوم، مع بونص لتحقيق هدفك الأسبوعي.</div>'}</div>`).join('')+'</div>';
 }
 async function sotwInject(body){
   try{ const d=await api(sb.rpc('sotw_get')); const h=sotwHTML(d,false); if(!h||!body||!body.isConnected) return; body.insertAdjacentHTML('afterbegin',h); }catch(e){}
