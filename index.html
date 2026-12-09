@@ -4024,7 +4024,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f104';
+const BUILD='f105';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
@@ -6202,16 +6202,17 @@ function fitAppFrameSoon(){
   fitAppFrame();
 })();
 </script>
-<script>/* nav-history f104: زر الرجوع بيرجع للشاشة اللي قبلها بالظبط */
+<script>/* nav-history f105: زر الرجوع بتاع المتصفح وزر «رجوع» اللي جوه الشاشة بيرجعوا للشاشة اللي قبلها */
 (function(){
   var quiet=false, last='';
   var _vs=window.viewStudent, _vt=window.viewTeacher;
   var SUBS=['sExamReview','sExamTake','sCertOpen','sBankLesson','sBankReview','sBankOpen','sHwOpen','sLessonFile','sLessonVideo','sLessonHw','sOcResult','sOcCert','sOcReview','sOcPlay','sMistStart','sExtrasOpen',
             'tExamEdit','tReport','tCert','tHwOpen','tQuizOpen','tOcOpen','tRvList','tRvLesson','tExtrasOpen'];
+  function idx(){ var s=null; try{ s=history.state||null; }catch(e){} return (s&&typeof s.i==='number')?s.i:0; }
   function key(n,a){ var p=[]; for(var i=0;i<a.length;i++){ var x=a[i]; p.push((x&&typeof x==='object')?'o':String(x)); } return n+'('+p.join(',')+')'; }
   function ser(a){ var r=[]; for(var i=0;i<a.length;i++){ var x=a[i]; r.push((x==null||typeof x==='object')?null:x); } return r; }
-  function go(o,k){ if(quiet||k===last) return; last=k; try{ history.pushState(o,'','#'+(o.tab||'screen')); }catch(e){} }
-  function overlay(o,k){ if(quiet) return; last=k; try{ history.pushState(o,'','#'); }catch(e){} }
+  function go(o,k){ if(quiet||k===last) return; last=k; o.i=idx()+1; try{ history.pushState(o,'','#'+(o.tab||'screen')); }catch(e){} }
+  function overlay(o,k){ if(quiet) return; last=k; o.i=idx()+1; try{ history.pushState(o,'','#'); }catch(e){} }
   if(typeof _vs==='function') window.viewStudent=function(tab){ go({v:'s',tab:tab||'home'},'s:'+(tab||'home')); return _vs.apply(this,arguments); };
   if(typeof _vt==='function') window.viewTeacher=function(tab){ go({v:'t',tab:tab||'home'},'t:'+(tab||'home')); return _vt.apply(this,arguments); };
   SUBS.forEach(function(n){
@@ -6234,6 +6235,7 @@ function fitAppFrameSoon(){
     else if(o.v==='t'&&typeof _vt==='function') _vt(o.tab||'home');
     else if(typeof _vs==='function') _vs(o.tab||'home');
   }
+  window.__navDepth=idx;
   window.addEventListener('popstate',function(ev){
     var o=ev.state||{}; quiet=true;
     try{
@@ -6245,6 +6247,33 @@ function fitAppFrameSoon(){
     last = o.ov==='m'?('m:'+String(o.html||'').slice(0,40)) : o.ov==='v'?('v:'+((o.under||{}).tab||'')) : o.sub?('f:'+key(o.sub,o.a||[])) : ((o.v==='t'?'t:':'s:')+(o.tab||'home'));
     try{ window.scrollTo(0,0); }catch(e){}
   });
-  try{ history.replaceState({v:'s',tab:'home'},'',location.pathname+location.search); }catch(e){}
+  /* زر «رجوع» الداخلي: شكل سهم رجوع الموبايل، وبيرجع للشاشة اللي قبلها */
+  var ARROW='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+  function smartBack(btn){
+    var oc=btn&&btn.__navOrig;
+    if(idx()>=1){ try{ history.back(); return; }catch(e){} }
+    if(oc){ try{ (new Function(oc)).call(btn); }catch(e){} }
+  }
+  function fixBack(){
+    var bs=document.getElementsByTagName('button');
+    for(var i=0;i<bs.length;i++){
+      var b=bs[i];
+      if(b.__navBack) continue;
+      var t=(b.textContent||'').replace(/\s+/g,' ').trim();
+      if(t!=='رجوع') continue;
+      b.__navBack=1;
+      b.__navOrig=b.getAttribute('onclick')||'';
+      b.removeAttribute('onclick');
+      b.setAttribute('aria-label','رجوع');
+      b.title='رجوع';
+      b.style.cssText+=';width:40px;height:40px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center';
+      b.innerHTML=ARROW;
+      b.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); smartBack(this); });
+    }
+  }
+  try{ new MutationObserver(function(){ clearTimeout(window.__navT); window.__navT=setTimeout(fixBack,60); }).observe(document.body,{childList:true,subtree:true}); }catch(e){}
+  setInterval(fixBack,900);
+  fixBack();
+  try{ history.replaceState({v:'s',tab:'home',i:0},'',location.pathname+location.search); }catch(e){}
 })();</script>
 </body></html>
