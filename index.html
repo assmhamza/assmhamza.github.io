@@ -4030,7 +4030,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f108';
+const BUILD='f109';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
@@ -6295,4 +6295,27 @@ function fitAppFrameSoon(){
   fixBack();
   try{ history.replaceState({v:'s',tab:'home',i:0},'',location.pathname+location.search); }catch(e){}
 })();</script>
-</body></html>
+<script>/* tabs-side-scroll-f109: القايمة الجانبية بتاخد ارتفاع الشاشة المتاح بالظبط */
+(function(){
+  function fit(){
+    var ns=document.querySelectorAll('nav.tabs.side');
+    for(var i=0;i<ns.length;i++){
+      var n=ns[i], cs=null;
+      try{ cs=getComputedStyle(n); }catch(e){ continue; }
+      if(!cs || cs.position!=='sticky'){ continue; }
+      var r=n.getBoundingClientRect();
+      var avail=Math.floor(window.innerHeight - Math.max(r.top,0) - 10);
+      if(avail<200) avail=200;
+      var v=avail+'px';
+      if(n.style.maxHeight!==v) n.style.maxHeight=v;
+    }
+  }
+  window.__fitRail=fit;
+  window.addEventListener('scroll',fit,{passive:true});
+  window.addEventListener('resize',fit);
+  window.addEventListener('orientationchange',function(){ setTimeout(fit,300); });
+  try{ if(window.visualViewport) window.visualViewport.addEventListener('resize',fit); }catch(e){}
+  try{ new MutationObserver(function(){ clearTimeout(window.__fitT); window.__fitT=setTimeout(fit,80); }).observe(document.body,{childList:true,subtree:true}); }catch(e){}
+  setInterval(fit,900);
+  fit();
+})();</script></body></html>
