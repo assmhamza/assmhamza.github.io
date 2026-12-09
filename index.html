@@ -4024,7 +4024,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f103';
+const BUILD='f104';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
@@ -6202,23 +6202,47 @@ function fitAppFrameSoon(){
   fitAppFrame();
 })();
 </script>
-<script>/* nav-history: زر الرجوع بيرجع للمكان الصح */
+<script>/* nav-history f104: زر الرجوع بيرجع للشاشة اللي قبلها بالظبط */
 (function(){
-  var cur={v:'s',tab:'home'}, quiet=false;
+  var quiet=false, last='';
   var _vs=window.viewStudent, _vt=window.viewTeacher;
-  function h(t){return '#'+(t||'home');}
-  function push(){ try{ history.pushState({v:cur.v,tab:cur.tab},'',h(cur.tab)); }catch(e){} }
-  if(typeof _vs==='function') window.viewStudent=function(tab){ var r=_vs.apply(this,arguments); if(!quiet){ cur={v:'s',tab:tab||'home'}; push(); } return r; };
-  if(typeof _vt==='function') window.viewTeacher=function(tab){ var r=_vt.apply(this,arguments); if(!quiet){ cur={v:'t',tab:tab||'home'}; push(); } return r; };
-  window.__navPush=push;
-  ['sExamReview','sExamTake','sCertOpen','sBankLesson','sBankReview','sHwOpen','sLessonFile','sLessonVideo','sLessonHw','sIdDl','sOcResult','sOcCert','sMistStart','sOcPlay','sExtrasOpen'].forEach(function(n){
+  var SUBS=['sExamReview','sExamTake','sCertOpen','sBankLesson','sBankReview','sBankOpen','sHwOpen','sLessonFile','sLessonVideo','sLessonHw','sOcResult','sOcCert','sOcReview','sOcPlay','sMistStart','sExtrasOpen',
+            'tExamEdit','tReport','tCert','tHwOpen','tQuizOpen','tOcOpen','tRvList','tRvLesson','tExtrasOpen'];
+  function key(n,a){ var p=[]; for(var i=0;i<a.length;i++){ var x=a[i]; p.push((x&&typeof x==='object')?'o':String(x)); } return n+'('+p.join(',')+')'; }
+  function ser(a){ var r=[]; for(var i=0;i<a.length;i++){ var x=a[i]; r.push((x==null||typeof x==='object')?null:x); } return r; }
+  function go(o,k){ if(quiet||k===last) return; last=k; try{ history.pushState(o,'','#'+(o.tab||'screen')); }catch(e){} }
+  function overlay(o,k){ if(quiet) return; last=k; try{ history.pushState(o,'','#'); }catch(e){} }
+  if(typeof _vs==='function') window.viewStudent=function(tab){ go({v:'s',tab:tab||'home'},'s:'+(tab||'home')); return _vs.apply(this,arguments); };
+  if(typeof _vt==='function') window.viewTeacher=function(tab){ go({v:'t',tab:tab||'home'},'t:'+(tab||'home')); return _vt.apply(this,arguments); };
+  SUBS.forEach(function(n){
     var f=window[n]; if(typeof f!=='function') return;
-    window[n]=function(){ push(); return f.apply(this,arguments); };
+    window[n]=function(){ var a=[].slice.call(arguments); go({sub:n,a:ser(a),tab:(window.S&&window.S.tab)||''},'f:'+key(n,a)); return f.apply(this,a); };
   });
+  function curScreen(){ var s=null; try{ s=history.state||null; }catch(e){}
+    if(s&&s.sub) return {sub:s.sub,a:s.a||[]};
+    if(s&&s.v) return {v:s.v,tab:s.tab||'home'};
+    return {v:'s',tab:'home'}; }
+  var _bm=window.b5Modal;
+  if(typeof _bm==='function') window.b5Modal=function(html,sticky){ overlay({ov:'m',html:String(html||''),under:curScreen()},'m:'+String(html||'').slice(0,40)); return _bm.apply(this,arguments); };
+  var _ov=window.openViewer;
+  if(typeof _ov==='function') window.openViewer=function(){ overlay({ov:'v',under:curScreen()},'v:'+curScreen().tab); return _ov.apply(this,arguments); };
+  var _op=window.openPdf;
+  if(typeof _op==='function') window.openPdf=function(){ overlay({ov:'v',under:curScreen()},'v:'+curScreen().tab); return _op.apply(this,arguments); };
+  function render(o){
+    o=o||{};
+    if(o.sub){ var f=window[o.sub]; if(typeof f==='function') f.apply(null,o.a||[]); }
+    else if(o.v==='t'&&typeof _vt==='function') _vt(o.tab||'home');
+    else if(typeof _vs==='function') _vs(o.tab||'home');
+  }
   window.addEventListener('popstate',function(ev){
-    var st=ev.state||{}, t=st.tab||'home'; quiet=true;
-    try{ if(st.v==='t'&&typeof _vt==='function') _vt(t); else if(typeof _vs==='function') _vs(t); }catch(e){}
-    quiet=false; cur={v:st.v||'s',tab:t};
+    var o=ev.state||{}; quiet=true;
+    try{
+      if(o.ov==='m'){ if(typeof window.closeB5==='function') window.closeB5(); render(o.under); if(o.html&&typeof _bm==='function') _bm(o.html,true); }
+      else if(o.ov==='v'){ if(typeof window.closeViewer==='function') window.closeViewer(); render(o.under); }
+      else render(o);
+    }catch(e){}
+    quiet=false;
+    last = o.ov==='m'?('m:'+String(o.html||'').slice(0,40)) : o.ov==='v'?('v:'+((o.under||{}).tab||'')) : o.sub?('f:'+key(o.sub,o.a||[])) : ((o.v==='t'?'t:':'s:')+(o.tab||'home'));
     try{ window.scrollTo(0,0); }catch(e){}
   });
   try{ history.replaceState({v:'s',tab:'home'},'',location.pathname+location.search); }catch(e){}
