@@ -4024,7 +4024,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f105';
+const BUILD='f106';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
@@ -6248,7 +6248,6 @@ function fitAppFrameSoon(){
     try{ window.scrollTo(0,0); }catch(e){}
   });
   /* زر «رجوع» الداخلي: شكل سهم رجوع الموبايل، وبيرجع للشاشة اللي قبلها */
-  var ARROW='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
   function smartBack(btn){
     var oc=btn&&btn.__navOrig;
     if(idx()>=1){ try{ history.back(); return; }catch(e){} }
@@ -6266,8 +6265,6 @@ function fitAppFrameSoon(){
       b.removeAttribute('onclick');
       b.setAttribute('aria-label','رجوع');
       b.title='رجوع';
-      b.style.cssText+=';width:40px;height:40px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center';
-      b.innerHTML=ARROW;
       b.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); smartBack(this); });
     }
   }
