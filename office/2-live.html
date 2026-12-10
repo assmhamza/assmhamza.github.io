@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>المقر الحيّ — مشي طبيعي وشغل حقيقي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&family=Baloo+Bhaijaan+2:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070d18;--panel:#0f1b2d;--panel2:#14243a;--line:#233650;--txt:#e9eff8;--muted:#93a6c0;
+  --teal:#25d0b4;--gold:#f0c05a;--violet:#8b7cf6;--red:#ef6461;--green:#3ddc97;--blue:#4aa8ff;--orange:#ff9f45;
+  --f-body:'Rubik',system-ui,sans-serif;--f-head:'Baloo Bhaijaan 2','Rubik',sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:radial-gradient(1200px 600px at 70% -10%,#132b3f 0%,var(--bg) 60%) fixed;color:var(--txt);font-family:var(--f-body);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+button,input{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+h1,h2,h3,h4{font-family:var(--f-head);margin:0;line-height:1.25}
+
+.topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;background:rgba(8,16,28,.94);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
+.mark{width:36px;height:36px;border-radius:11px;background:linear-gradient(140deg,var(--teal),#1d7fa8);display:grid;place-items:center;font-family:var(--f-head);font-weight:800;color:#04121a;font-size:18px}
+.brand h1{font-size:16px}
+.brand small{display:block;color:var(--muted);font-size:11.5px;font-weight:400;margin-top:-3px}
+.spacer{flex:1}
+.pill{font-size:12px;padding:5px 11px;border-radius:20px;background:rgba(37,208,180,.12);border:1px solid rgba(37,208,180,.35);color:#8ef0dd}
+
+.wrap{display:grid;grid-template-columns:1fr 330px;gap:14px;padding:14px;max-width:1500px;margin:0 auto}
+@media(max-width:1000px){.wrap{grid-template-columns:1fr}}
+
+.sceneWrap{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#060c16;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.scene{position:relative;height:min(80vh,740px);min-height:400px;overflow:hidden;perspective:1900px;perspective-origin:50% 44%;touch-action:none;cursor:grab;background:radial-gradient(circle at 50% 25%,#16263c 0%,#070d18 68%)}
+.scene.drag{cursor:grabbing}
+.floor{position:absolute;left:50%;top:54%;width:1600px;height:1100px;transform-style:preserve-3d;;transition:transform .18s ease-out}
+.scene.drag .floor{transition:none}
+.grid{position:absolute;inset:0;border-radius:20px;background:
+  linear-gradient(rgba(120,180,220,.07) 1px,transparent 1px) 0 0/60px 60px,
+  linear-gradient(90deg,rgba(120,180,220,.07) 1px,transparent 1px) 0 0/60px 60px,
+  linear-gradient(160deg,#16263a,#101c2c 60%,#0c1624);
+  box-shadow:0 0 0 2px #24384f,0 40px 90px rgba(0,0,0,.6),inset 0 0 120px rgba(0,0,0,.55)}
+.room{position:absolute;border-radius:16px;border:1.5px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03)}
+.room .rl{position:absolute;top:6px;right:10px;font-family:var(--f-head);font-weight:700;font-size:12.5px;text-shadow:0 2px 6px rgba(0,0,0,.7);max-width:94%;line-height:1.2}
+.room .rc{position:absolute;bottom:8px;left:12px;font-size:11px;color:var(--muted)}
+.desk{position:absolute;border-radius:8px;background:linear-gradient(150deg,#2c4059,#1d2d42);box-shadow:0 8px 0 #131f30,0 14px 22px rgba(0,0,0,.4);border:1px solid #3a5271;display:grid;place-items:center;font-size:11px;color:#9fb6cf}
+.pitch{position:absolute;border-radius:14px;background:repeating-linear-gradient(90deg,#14512f 0 34px,#175c36 34px 68px);border:2px solid #2f7a4d;box-shadow:inset 0 0 40px rgba(0,0,0,.5)}
+.pitch .line{position:absolute;border:2px solid rgba(255,255,255,.35)}
+.ball{position:absolute;font-size:18px}
+.plant{position:absolute;width:26px;height:34px;border-radius:50% 50% 40% 40%;background:radial-gradient(circle at 40% 30%,#3ddc97,#1d7a58);box-shadow:0 6px 0 -2px #14283a,0 10px 14px rgba(0,0,0,.35)}
+.chair{position:absolute;width:64px;height:26px;border-radius:9px;background:linear-gradient(150deg,#22364d,#17273a);border:1px solid #35506e;box-shadow:0 6px 0 #101b28,0 10px 14px rgba(0,0,0,.35)}
+.chair::after{content:"";position:absolute;left:6px;right:6px;top:-12px;height:14px;border-radius:7px 7px 4px 4px;background:#1d3049;border:1px solid #35506e}
+
+/* ---- المكتب والكمبيوتر ---- */
+.monitor{position:absolute;left:180px;top:38px;width:72px;height:54px;border-radius:6px;background:#0b1420;border:2px solid #3a5271;box-shadow:0 6px 14px rgba(0,0,0,.5);padding:4px;display:flex;flex-direction:column;gap:3px;overflow:hidden}
+.monitor .screen{position:absolute;inset:4px;background:#0f2436;border-radius:3px;overflow:hidden;padding:4px 5px;display:flex;flex-direction:column;gap:4px}
+.monitor .screen span{display:block;height:3px;border-radius:2px;background:#1f4b63;width:60%;transition:width .2s}
+.monitor .screen .l2{width:80%;background:#24607d}
+.monitor .screen .l3{width:45%}
+.monitor.on .screen{background:#0a2b3a;box-shadow:inset 0 0 14px rgba(37,208,180,.45)}
+.monitor.on .screen span{background:linear-gradient(90deg,#25d0b4,#4aa8ff);animation:type 1.1s infinite}
+.monitor.on .screen .l2{animation-delay:.18s}
+.monitor.on .screen .l3{animation-delay:.36s}
+@keyframes type{0%,100%{width:35%;opacity:.6}45%{width:88%;opacity:1}}
+.monitor .screen .cur{position:absolute;bottom:4px;left:5px;width:4px;height:6px;background:#25d0b4;opacity:0}
+.monitor.on .screen .cur{opacity:1;animation:blink .8s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.monitor .stand{position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);width:16px;height:8px;background:#2a3d55;border-radius:0 0 3px 3px}
+.keyboard{position:absolute;left:192px;top:96px;width:54px;height:14px;border-radius:3px;background:#1b2c40;border:1px solid #3a5271;box-shadow:0 3px 0 #101b28}
+
+/* ---- الطابعة والورقة ---- */
+.printer{position:absolute;left:328px;top:154px;width:52px;height:44px;border-radius:5px;background:linear-gradient(160deg,#33475f,#1d2c3f);border:1px solid #46607e;box-shadow:0 7px 0 #101b28,0 12px 18px rgba(0,0,0,.4)}
+.printer .slot{position:absolute;left:5px;right:5px;top:9px;height:4px;border-radius:2px;background:#0a1420}
+.printer .lbl{position:absolute;bottom:-16px;left:50%;transform:translateX(-50%);font-size:9px;color:#8aa2bd;white-space:nowrap}
+.printer .paper{position:absolute;left:6px;top:11px;width:32px;height:24px;background:#f4f8ff;border-radius:2px;box-shadow:0 2px 6px rgba(0,0,0,.5);opacity:0;transform:translateY(-10px) scaleY(.3);transform-origin:top center;transition:transform .55s ease-out,opacity .3s}
+.printer .paper::after{content:"";position:absolute;left:4px;right:4px;top:5px;height:2px;background:#c3d3e6;box-shadow:0 5px 0 #c3d3e6,0 10px 0 #c3d3e6}
+.printer .paper.out{opacity:1;transform:translateY(10px) scaleY(1)}
+.printer .paper.taken{opacity:0;transform:translateY(6px) scaleY(.5)}
+.printer.busy{box-shadow:0 7px 0 #101b28,0 12px 18px rgba(0,0,0,.4),0 0 0 2px rgba(37,208,180,.5)}
+
+
+/* ---- أثاث الأقسام الجديدة ---- */
+.table{position:absolute;border-radius:50%;background:radial-gradient(circle at 40% 30%,#3a5271,#1d2d42);border:1px solid #46607e;box-shadow:0 6px 0 #131f30,0 10px 16px rgba(0,0,0,.35)}
+.cup{position:absolute;width:14px;height:14px;border-radius:3px;background:#fff;border:1px solid #c3d3e6;opacity:0;transition:opacity .3s}
+.cup.on{opacity:1}
+.counter{position:absolute;border-radius:8px;background:linear-gradient(160deg,#4a3a2a,#2e2418);border:1px solid #6b5238;box-shadow:0 8px 0 #1d160f,0 14px 20px rgba(0,0,0,.4);display:grid;place-items:center;font-size:10.5px;color:#e8c9a0}
+.kettle{position:absolute;width:26px;height:24px;border-radius:8px 8px 12px 12px;background:linear-gradient(160deg,#dfe8f2,#9fb0c4);border:1px solid #7d8ea3;box-shadow:0 4px 8px rgba(0,0,0,.45)}
+.kettle::after{content:"";position:absolute;right:-6px;top:6px;width:8px;height:6px;border-radius:3px;background:#9fb0c4}
+.kettle.boil{box-shadow:0 0 0 3px rgba(37,208,180,.45),0 4px 8px rgba(0,0,0,.45)}
+.kettle.boil .steam{opacity:.85}
+.kettle .steam{position:absolute;left:6px;top:-14px;width:4px;height:12px;border-radius:3px;background:rgba(255,255,255,.55);opacity:0;animation:steam 2.6s infinite}
+.kettle .steam.s2{left:13px;animation-delay:1.1s}
+@keyframes steam{0%{opacity:0;transform:translateY(4px) scaleY(.6)}35%{opacity:.75}100%{opacity:0;transform:translateY(-10px) scaleY(1.3)}}
+.bed{position:absolute;border-radius:8px;background:linear-gradient(160deg,#dfe8f2,#b8c6d6);border:1px solid #8fa3b8;box-shadow:0 8px 0 #6d7f92,0 14px 20px rgba(0,0,0,.35)}
+.bed .pillow{position:absolute;left:6px;top:6px;width:26px;height:16px;border-radius:5px;background:#fff}
+.cabinet{position:absolute;width:70px;height:44px;border-radius:5px;background:linear-gradient(160deg,#e8eef6,#b9c7d6);border:1px solid #8fa3b8;box-shadow:0 6px 0 #6d7f92}
+.cabinet::after{content:"";position:absolute;left:50%;top:4px;bottom:4px;width:2px;background:#8fa3b8}
+.sink{position:absolute;width:46px;height:34px;border-radius:7px;background:linear-gradient(160deg,#f2f7ff,#cfdae8);border:1px solid #9fb0c4;box-shadow:0 5px 0 #93a4b8}
+.sink::after{content:"";position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:6px;height:8px;background:#9fb0c4;border-radius:3px}
+.toilet{position:absolute;width:34px;height:40px;border-radius:10px 10px 14px 14px;background:linear-gradient(160deg,#f2f7ff,#cfdae8);border:1px solid #9fb0c4;box-shadow:0 5px 0 #93a4b8}
+.mirror{position:absolute;width:52px;height:26px;border-radius:6px;background:linear-gradient(150deg,rgba(190,230,255,.75),rgba(120,170,210,.5));border:1px solid #9fb0c4;box-shadow:0 0 14px rgba(140,200,255,.35)}
+.tiles{position:absolute;border-radius:10px;background:
+  linear-gradient(rgba(150,200,240,.16) 1px,transparent 1px) 0 0/26px 26px,
+  linear-gradient(90deg,rgba(150,200,240,.16) 1px,transparent 1px) 0 0/26px 26px,
+  linear-gradient(160deg,#16283c,#101d2c);border:1px solid rgba(150,200,240,.18)}
+.cross{position:absolute;width:44px;height:44px;border-radius:8px;background:rgba(74,168,255,.12);border:1px solid rgba(74,168,255,.4)}
+.cross::before,.cross::after{content:"";position:absolute;background:#4aa8ff;border-radius:2px}
+.cross::before{left:50%;top:10px;bottom:10px;width:8px;transform:translateX(-50%)}
+.cross::after{top:50%;left:10px;right:10px;height:8px;transform:translateY(-50%)}
+
+svg.paths{position:absolute;inset:0;overflow:visible;pointer-events:none}
+
+#actors{position:absolute;inset:0;pointer-events:none;z-index:5}
+.anchor{position:absolute;width:0;height:0}
+.upright{position:absolute;bottom:-22px;left:0;transform:translateX(-50%) scale(var(--sc,1));transform-origin:50% 100%}
+.actor{pointer-events:auto}
+.actor{width:118px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;filter:drop-shadow(0 8px 10px rgba(0,0,0,.5))}
+.actor .av{position:relative;width:72px;height:115px}
+.actor .av svg{width:100%;height:100%;display:block;overflow:visible}
+.actor .nm{font-size:11px;background:rgba(6,14,24,.85);border:1px solid #2b4666;border-radius:7px;padding:1px 7px;white-space:nowrap;font-weight:600}
+.actor .bubble{position:absolute;bottom:128px;right:50%;transform:translateX(50%);background:#0e2233;border:1px solid var(--teal);color:#dffaf4;font-size:11px;padding:4px 9px;border-radius:10px;max-width:172px;text-align:center;line-height:1.4;opacity:0;transition:.2s}
+.actor .bubble.on{opacity:1}
+.actor.sel .nm{background:var(--teal);color:#062a26;border-color:var(--teal)}
+.sel-ring{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);width:46px;height:14px;border-radius:50%;border:2px solid var(--teal);opacity:.85}
+
+/* ---- أطراف الشخصية ---- */
+.char .leg,.char .arm{transform-box:view-box;will-change:transform}
+.char .leg-l,.char .leg-r{transform-origin:51px 96px}
+.char .arm-l{transform-origin:29px 60px}
+.char .arm-r{transform-origin:71px 60px}
+.char .torso{transform-box:view-box;transform-origin:51px 100px}
+.char .head{transform-box:view-box;transform-origin:51px 52px}
+.char .paper-hold{opacity:0;transition:opacity .3s}
+.char .cup-hold{opacity:0;transition:opacity .25s}
+.actor.holds-cup .char .cup-hold{opacity:1}
+.actor.holds .char .paper-hold{opacity:1}
+
+.side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:linear-gradient(165deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:13px}
+.card h3{font-size:14px;margin-bottom:9px;display:flex;align-items:center;gap:7px}
+.cmdrow{display:flex;gap:7px}
+.cmdrow input{flex:1;min-width:0;padding:10px 12px;border-radius:11px;background:#0b1727;border:1px solid #26405c;color:var(--txt);font-size:13.5px}
+.cmdrow input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(37,208,180,.15)}
+.cmdrow button{padding:10px 16px;border-radius:11px;background:linear-gradient(140deg,var(--teal),#22a793);color:#04211d;font-weight:700;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.chip{font-size:11.5px;padding:5px 10px;border-radius:20px;background:#16273d;border:1px solid var(--line);color:#cfe0f2;cursor:pointer}
+.chip:hover{border-color:var(--teal);color:var(--teal)}
+.who{display:flex;gap:6px;margin-bottom:9px;flex-wrap:wrap}
+.who button{font-size:12px;padding:5px 11px;border-radius:9px;background:#16273d;border:1px solid var(--line)}
+.who button.on{background:var(--teal);color:#062a26;border-color:var(--teal);font-weight:700}
+.plist{display:flex;flex-direction:column;gap:7px}
+.prow{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:7px 9px;border-radius:10px;background:#101d2f;border:1px solid #1d2f47;cursor:pointer}
+.prow.on{border-color:var(--teal);background:rgba(37,208,180,.08)}
+.prow .dot{width:8px;height:8px;border-radius:50%;flex:none}
+.prow .st{margin-inline-start:auto;font-size:11px;color:var(--muted);text-align:left;max-width:44%}
+.log{max-height:180px;overflow:auto;display:flex;flex-direction:column;gap:6px;font-size:12px}
+.log div{padding:6px 9px;border-radius:9px;background:#101d2f;border:1px solid #1d2f47;color:#c3d5e8}
+.log b{color:var(--teal);font-weight:600}
+.hint{font-size:11.5px;color:#7f93ad;margin-top:8px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);background:#0e2233;border:1px solid var(--teal);color:#dffaf4;padding:10px 16px;border-radius:11px;font-size:13px;opacity:0;transition:.2s;z-index:99;pointer-events:none;max-width:92vw}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast.err{border-color:var(--red);color:#ffd6d5}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="mark">ب</div>
+  <div class="brand"><h1>المقر الحيّ — شركة البرمجة</h1><small>11 شخصية · 11 مكان: إدارة، برامج ومعمل كمبيوتر، كافيه، عيادة، استقبال، مبيعات، حمام، ملعب</small></div>
+  <div class="spacer"></div>
+  <span class="pill" id="livePill">● مباشر</span>
+</header>
+
+<div class="wrap">
+  <div class="sceneWrap">
+    <div class="scene" id="scene">
+      <div class="floor" id="floor">
+        <div class="grid"></div>
+        <svg class="paths" id="paths" viewBox="0 0 1600 1100"></svg>
+        <div id="rooms"></div>
+      </div>
+      <div id="actors"></div>
+    </div>
+  </div>
+
+  <aside class="side">
+    <div class="card">
+      <h3>اكتب أمرًا</h3>
+      <div class="who" id="who"></div>
+      <div class="cmdrow">
+        <input id="cmd" placeholder="مثال: روح الكافيه يا كريم" autocomplete="off">
+        <button id="send">نفّذ</button>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="hint">أمثلة: «روح الكافيه يا كريم» · «اقعد على الكمبيوتر واطبع ورقة يا طارق» · «روح العيادة يا محمد» · «روح الحمام» · «اذهب للملعب والعب مباراة» · «ارجع لمكتبك»<br>اسحب المشهد بالماوس للتحريك، وبالعجلة للتقريب.</div>
+    </div>
+    <div class="card">
+      <h3>الفريق وحالته</h3>
+      <div class="plist" id="plist"></div>
+    </div>
+    <div class="card">
+      <h3>سجل الأوامر</h3>
+      <div class="log" id="log"></div>
+    </div>
+  </aside>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+/* ================== المقر الحيّ v2: مشي طبيعي + قعدة + طباعة ================== */
+const $ = s => document.querySelector(s);
+
+const ROOMS = [
+  { id:'mgr',      name:'مكتب المدير',        x:40,   y:40,  w:280, h:240, color:'#f0c05a', furn:[['desk',60,150,150,70,'مكتب المدير'],['chair',120,110],['plant',235,60]] },
+  { id:'board',    name:'مجلس الإدارة',       x:340,  y:40,  w:280, h:240, color:'#8b7cf6', furn:[['desk',55,150,165,70,'مكتب الرئيس'],['chair',115,110],['table',40,40,90,60],['plant',240,60]] },
+  { id:'salesroom',name:'رئيسة المبيعات',     x:640,  y:40,  w:280, h:240, color:'#ff9f45', furn:[['desk',60,150,150,70,'مكتب المبيعات'],['chair',120,110],['cabinet',235,150]] },
+  { id:'exec',     name:'مديرة التنفيذ',      x:940,  y:40,  w:280, h:240, color:'#25d0b4', furn:[['desk',60,150,150,70,'مكتب التنفيذ'],['chair',120,110],['plant',235,60]] },
+  { id:'clinic',   name:'عيادة الدكتور',      x:1240, y:40,  w:320, h:280, color:'#4aa8ff', furn:[['desk',50,180,130,64,'مكتب الدكتور'],['chair',95,140],['bed',205,120,100,58],['cabinet',30,50,70,44],['cross',205,45]] },
+  { id:'lab',      name:'قسم البرامج — معمل الكمبيوتر', x:40, y:340, w:720, h:340, color:'#25d0b4',
+    furn:[['desk',70,50,130,64],['pc',70,50,130,64,'lab1'],['chair',105,120],['desk',230,50,130,64],['pc',230,50,130,64,'lab2'],['chair',265,120],
+          ['desk',390,50,130,64],['pc',390,50,130,64,'lab3'],['chair',425,120],['desk',70,190,130,64],['pc',70,190,130,64,'lab4'],['chair',105,260],
+          ['desk',230,190,130,64],['pc',230,190,130,64,'lab5'],['chair',265,260],['desk',390,190,130,64],['pc',390,190,130,64,'lab6'],['chair',425,260],
+          ['printer',580,120],['plant',660,270]] },
+  { id:'cafe',     name:'الكافيه',            x:780,  y:340, w:300, h:340, color:'#ff9f45',
+    furn:[['counter',30,50,220,64,'بار الكافيه'],['kettle',60,80],['table',40,190,70,70],['cup',58,208],['chair',50,265],['table',170,190,70,70],['chair',180,265],['plant',250,60]] },
+  { id:'bath',     name:'الحمام',             x:1100, y:340, w:200, h:220, color:'#4aa8ff',
+    furn:[['tiles',0,0,200,220],['sink',26,60],['mirror',26,20],['toilet',120,60],['plant',150,160]] },
+  { id:'stadium',  name:'الملعب',             x:40,   y:720, w:660, h:340, color:'#3ddc97', furn:[['pitch',30,40,600,270]] },
+  { id:'reception',name:'الاستقبال',          x:720,  y:720, w:360, h:300, color:'#4aa8ff',
+    furn:[['desk',90,150,180,64,'استقبال'],['chair',150,220],['plant',30,60],['plant',300,60]] },
+  { id:'salesfloor',name:'قسم المبيعات',      x:1100, y:720, w:460, h:340, color:'#ff9f45',
+    furn:[['desk',50,90,150,64],['chair',95,160],['desk',250,90,150,64],['chair',295,160],['desk',50,230,150,64],['chair',95,300],['plant',400,60]] }
+];
+const ANCHORS = {
+  mgr_desk:{x:135,y:205,room:'mgr',seat:true}, mgr_door:{x:180,y:282,room:'mgr'},
+  marwa_desk:{x:455,y:275,room:'board',seat:true}, marwa_door:{x:480,y:282,room:'board'},
+  rawan_desk:{x:775,y:275,room:'salesroom',seat:true}, rawan_door:{x:780,y:282,room:'salesroom'},
+  lian_desk:{x:1075,y:275,room:'exec',seat:true}, lian_door:{x:1080,y:282,room:'exec'},
+  dr_desk:{x:1345,y:235,room:'clinic',seat:true}, dr_bed:{x:1495,y:195,room:'clinic'}, dr_door:{x:1400,y:320,room:'clinic'},
+  lab1:{x:145,y:465,room:'lab',seat:true}, lab2:{x:305,y:465,room:'lab',seat:true}, lab3:{x:465,y:465,room:'lab',seat:true},
+  lab4:{x:145,y:605,room:'lab',seat:true}, lab5:{x:305,y:605,room:'lab',seat:true}, lab6:{x:465,y:605,room:'lab',seat:true},
+  printer_spot:{x:600,y:500,room:'lab'}, lab_door:{x:400,y:676,room:'lab'},
+  counter_spot:{x:870,y:470,room:'cafe'}, table1:{x:855,y:610,room:'cafe'}, table2:{x:985,y:610,room:'cafe'}, cafe_door:{x:900,y:676,room:'cafe'},
+  bath_in:{x:1180,y:470,room:'bath'}, bath_door:{x:1200,y:556,room:'bath'},
+  rec_desk:{x:900,y:950,room:'reception',seat:true}, reception_door:{x:900,y:716,room:'reception'},
+  sales1:{x:1205,y:880,room:'salesfloor',seat:true}, sales2:{x:1405,y:880,room:'salesfloor',seat:true},
+  sales3:{x:1205,y:1020,room:'salesfloor',seat:true}, sales_door:{x:1300,y:716,room:'salesfloor'},
+  gate:{x:370,y:716}, field_a:{x:200,y:900,room:'stadium'}, field_b:{x:480,y:900,room:'stadium'},
+  A1:{x:180,y:310}, A2:{x:480,y:310}, A3:{x:780,y:310}, A4:{x:1080,y:310}, A5:{x:1400,y:310},
+  B1:{x:180,y:700}, B2:{x:400,y:700}, B3:{x:780,y:700}, B4:{x:900,y:700}, B5:{x:1090,y:700}, B5b:{x:1200,y:700}, B6:{x:1300,y:700}, B7:{x:1480,y:700}
+};
+const EDGES = [
+  ['A1','A2'],['A2','A3'],['A3','A4'],['A4','A5'],
+  ['B1','B2'],['B2','B3'],['B3','B4'],['B4','B5'],['B5','B5b'],['B5b','B6'],['B6','B7'],
+  ['A3','B3'],['A4','B5'],['A5','B7'],
+  ['mgr_desk','mgr_door'],['mgr_door','A1'],
+  ['marwa_desk','marwa_door'],['marwa_door','A2'],
+  ['rawan_desk','rawan_door'],['rawan_door','A3'],
+  ['lian_desk','lian_door'],['lian_door','A4'],
+  ['dr_desk','dr_door'],['dr_desk','dr_bed'],['dr_door','A5'],
+  ['lab1','lab2'],['lab2','lab3'],['lab4','lab5'],['lab5','lab6'],['lab1','lab4'],['lab2','lab5'],['lab3','lab6'],
+  ['lab3','printer_spot'],['printer_spot','lab_door'],['lab6','lab_door'],['lab_door','B2'],
+  ['counter_spot','table1'],['counter_spot','table2'],['table1','cafe_door'],['table2','cafe_door'],['counter_spot','cafe_door'],['cafe_door','B4'],
+  ['bath_in','bath_door'],['bath_door','B5b'],
+  ['rec_desk','reception_door'],['reception_door','B4'],
+  ['sales1','sales2'],['sales1','sales3'],['sales2','sales_door'],['sales3','sales_door'],['sales_door','B6'],
+  ['gate','field_a'],['field_a','field_b'],['gate','B2']
+];
+const TARGETS = {
+  mgr:{anchor:'mgr_desk',label:'مكتب المدير',doing:'قاعد في مكتبه بيراجع الشغل',seat:true},
+  board:{anchor:'marwa_desk',label:'مجلس الإدارة',doing:'قاعدة في مجلس الإدارة',seat:true},
+  salesroom:{anchor:'rawan_desk',label:'رئيسة المبيعات',doing:'بتشتغل على خطة المبيعات',seat:true},
+  exec:{anchor:'lian_desk',label:'مديرة التنفيذ',doing:'بتتابع التنفيذ',seat:true},
+  clinic:{anchor:'dr_desk',label:'العيادة',doing:'قاعد في العيادة',seat:true},
+  lab:{anchor:'lab1',label:'قسم البرامج',doing:'قاعد يبرمج على الكمبيوتر',seat:true},
+  pc:{anchor:'lab3',label:'الكمبيوتر',doing:'قاعد على الكمبيوتر بيطبع',seat:true},
+  printer:{anchor:'printer_spot',label:'الطابعة',doing:'واقف عند الطابعة'},
+  cafe:{anchor:'counter_spot',label:'الكافيه',doing:'واقف على البار'},
+  bath:{anchor:'bath_in',label:'الحمام',doing:'داخل الحمام'},
+  reception:{anchor:'rec_desk',label:'الاستقبال',doing:'قاعد في الاستقبال',seat:true},
+  sales:{anchor:'sales1',label:'قسم المبيعات',doing:'بيشتغل على ملفات المبيعات',seat:true},
+  stadium:{anchor:'field_a',label:'الملعب',doing:'بيلعب مباراة'}
+};
+
+const PEOPLE = [
+  { id:'mgr',  name:'عاصم',  title:'المدير',              alias:['المدير','عصوم'], home:'mgr',      anchor:'mgr_desk',   role:'boss',   task:'بيراجع تقارير الأسبوع', shirt:'#f0c05a', skin:'#e8b98f', hair:'#2b2b33' },
+  { id:'marwa',name:'مروة',  title:'رئيس مجلس الإدارة',   alias:['مجلس'],          home:'board',    anchor:'marwa_desk', role:'boss',   task:'بتجهز أجندة المجلس',   shirt:'#8b7cf6', skin:'#eec6a0', hair:'#3b2a1e' },
+  { id:'rawan',name:'روان',  title:'رئيسة قسم المبيعات',  alias:['رئيسة المبيعات'], home:'salesroom',anchor:'rawan_desk', role:'sales',  task:'بتشتغل على خطة المبيعات', shirt:'#ff9f45', skin:'#e8b98f', hair:'#241d17' },
+  { id:'lian', name:'ليان',  title:'مديرة التنفيذ',       alias:['التنفيذ'],       home:'exec',     anchor:'lian_desk',  role:'boss',   task:'بتتابع مهام التنفيذ',  shirt:'#25d0b4', skin:'#d9a877', hair:'#3b2a1e' },
+  { id:'doc',  name:'محمد',  title:'دكتور الشركة',        alias:['الدكتور','دكتور'], home:'clinic', anchor:'dr_desk', role:'doctor', task:'قاعد في العيادة', shirt:'#e9eff8', skin:'#e8b98f', hair:'#241d17' },
+  { id:'tarek',name:'طارق',  title:'مطوّر — قسم البرامج', alias:['المطور'],        home:'lab',      anchor:'lab2',       role:'lab',    task:'بيبرمج على الكمبيوتر', shirt:'#4aa8ff', skin:'#d9a877', hair:'#2b2b33' },
+  { id:'nour', name:'نور',   title:'مطوّرة — قسم البرامج',alias:[],                home:'lab',      anchor:'lab5',       role:'lab',    task:'بتبرمج على الكمبيوتر', shirt:'#ff9f45', skin:'#eec6a0', hair:'#3b2a1e' },
+  { id:'hesham',name:'هشام', title:'مطوّر — قسم البرامج', alias:[],                home:'lab',      anchor:'lab6',       role:'lab',    task:'بيختبر الكود',        shirt:'#8b7cf6', skin:'#e8b98f', hair:'#241d17' },
+  { id:'karim',name:'كريم',  title:'جرسون الكافيه',       alias:['الجرسون','شاي'], home:'cafe',     anchor:'counter_spot',role:'waiter',task:'بيجهز شاي',           shirt:'#f0c05a', skin:'#d9a877', hair:'#2b2b33' },
+  { id:'salma',name:'سلمى',  title:'موظفة استقبال',       alias:['الاستقبال'],     home:'reception',anchor:'rec_desk',   role:'recep',  task:'قاعدة في الاستقبال',   shirt:'#3ddc97', skin:'#eec6a0', hair:'#3b2a1e' },
+  { id:'dina', name:'دينا',  title:'مبيعات',              alias:[],                home:'sales',    anchor:'sales2',     role:'sales',  task:'بتجهز عرض سعر',        shirt:'#4aa8ff', skin:'#e8b98f', hair:'#241d17' }
+];
+
+const actors = PEOPLE.map(p => ({
+  ...p,
+  x: ANCHORS[p.anchor].x, y: ANCHORS[p.anchor].y,
+  state: 'idle', path: [], target: p.home || null, facing: 1,
+  pose: ANCHORS[p.anchor].seat ? 'sit' : 'stand',
+  phase: 0, armPhase: 0, job: [], typing: false, hasPaper: false,
+  bubbleUntil: 0, el: null
+}));
+let selected = actors[0];
+const ball = { x: 700, y: 620, vx: 0, active: false, el: null };
+const printer = { busy: false, paperEl: null, at: { x: 392, y: 196 } };
+
+/* ---------------- مسارات ---------------- */
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const neighbors = n => EDGES.filter(e => e[0] === n || e[1] === n).map(e => (e[0] === n ? e[1] : e[0]));
+function nearestNode(p) {
+  let best = null, bd = Infinity;
+  for (const k in ANCHORS) { const d = dist(p, ANCHORS[k]); if (d < bd) { bd = d; best = k; } }
+  return { key: best, d: bd };
+}
+function sameRoom(p, key) {
+  const room = ANCHORS[key].room;
+  if (!room) return false;
+  const r = ROOMS.find(x => x.id === room);
+  return p.x >= r.x - 10 && p.x <= r.x + r.w + 10 && p.y >= r.y - 10 && p.y <= r.y + r.h + 10;
+}
+function findPath(from, toKey) {
+  if (sameRoom(from, toKey)) return [{ x: from.x, y: from.y }, { x: ANCHORS[toKey].x, y: ANCHORS[toKey].y }];
+  const start = nearestNode(from);
+  const nodes = Object.keys(ANCHORS);
+  const distTo = {}, prev = {}, queue = new Set(nodes);
+  nodes.forEach(n => distTo[n] = Infinity);
+  distTo[start.key] = start.d;
+  while (queue.size) {
+    let u = null, ud = Infinity;
+    queue.forEach(n => { if (distTo[n] < ud) { ud = distTo[n]; u = n; } });
+    if (!u || u === toKey) break;
+    queue.delete(u);
+    neighbors(u).forEach(v => {
+      if (!queue.has(v)) return;
+      const nd = distTo[u] + dist(ANCHORS[u], ANCHORS[v]);
+      if (nd < distTo[v]) { distTo[v] = nd; prev[v] = u; }
+    });
+  }
+  const keys = [];
+  let cur = toKey;
+  while (cur) { keys.unshift(cur); cur = prev[cur]; }
+  if (keys[0] !== start.key) keys.unshift(start.key);
+  return [{ x: from.x, y: from.y }, ...keys.map(k => ({ x: ANCHORS[k].x, y: ANCHORS[k].y }))];
+}
+
+/* ---------------- الشخصية (أطراف متحركة) ---------------- */
+function characterSVG(a) {
+  return `<svg viewBox="0 0 100 160" class="char">
+    <ellipse class="shadow" cx="50" cy="151" rx="24" ry="6" fill="rgba(0,0,0,.32)"/>
+    <g class="leg leg-l"><rect x="39" y="94" width="12" height="44" rx="5" fill="#2b3a55"/><rect x="35" y="134" width="18" height="10" rx="4" fill="#1b2434"/></g>
+    <g class="leg leg-r"><rect x="51" y="94" width="12" height="44" rx="5" fill="#22314a"/><rect x="49" y="134" width="18" height="10" rx="4" fill="#161e2c"/></g>
+    <g class="torso"><rect x="33" y="50" width="35" height="50" rx="12" fill="${a.shirt}"/><rect x="45" y="52" width="11" height="18" rx="5" fill="rgba(255,255,255,.14)"/></g>
+    <g class="arm arm-l"><rect x="25" y="55" width="10" height="36" rx="5" fill="${a.shirt}"/><circle cx="30" cy="93" r="5.5" fill="${a.skin}"/></g>
+    <g class="arm arm-r"><rect x="66" y="55" width="10" height="36" rx="5" fill="${a.shirt}"/><circle cx="71" cy="93" r="5.5" fill="${a.skin}"/></g>
+    <g class="paper-hold"><rect x="58" y="82" width="20" height="26" rx="2" fill="#f4f8ff" stroke="#c3d3e6" transform="rotate(-9 68 95)"/></g>
+    <g class="cup-hold"><rect x="60" y="84" width="14" height="15" rx="3" fill="#fff" stroke="#c3d3e6"/><path d="M74 88h4a3.5 3.5 0 0 1 0 7h-4" fill="none" stroke="#c3d3e6" stroke-width="2"/></g>
+    <g class="head">
+      <circle cx="50" cy="30" r="18" fill="${a.skin}"/>
+      <path d="M32 28c0-12 8-20 18-20s18 8 18 20c0-6-3-9-6-9-4 0-6 3-12 3s-8-3-12-3c-3 0-6 3-6 9z" fill="${a.hair}"/>
+      <circle cx="43" cy="30" r="2.1" fill="#2a2a2a"/><circle cx="57" cy="30" r="2.1" fill="#2a2a2a"/>
+      <path d="M45 39c2 2 8 2 10 0" stroke="#a86f52" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    </g>
+  </svg>`;
+}
+
+/* ---------------- المشهد ---------------- */
+const FURN = {
+  desk: f => `<div class="desk" style="left:${f[1]}px;top:${f[2]}px;width:${f[3]}px;height:${f[4]}px">${f[5]||''}</div>`,
+  chair: f => `<div class="chair" style="left:${f[1]}px;top:${f[2]}px"></div>`,
+  plant: f => `<div class="plant" style="left:${f[1]}px;top:${f[2]}px"></div>`,
+  cabinet: f => `<div class="cabinet" style="left:${f[1]}px;top:${f[2]}px"></div>`,
+  table: f => `<div class="table" style="left:${f[1]}px;top:${f[2]}px;width:${f[3]}px;height:${f[4]}px"></div>`,
+  cup: f => `<div class="cup" id="cup" style="left:${f[1]}px;top:${f[2]}px"></div>`,
+  counter: f => `<div class="counter" style="left:${f[1]}px;top:${f[2]}px;width:${f[3]}px;height:${f[4]}px">${f[5]||''}</div>`,
+  kettle: f => `<div class="kettle" id="kettle" style="left:${f[1]}px;top:${f[2]}px"><i class="steam"></i><i class="steam s2"></i></div>`,
+  printer: f => `<div class="printer" id="printer" style="left:${f[1]}px;top:${f[2]}px"><div class="slot"></div><div class="paper" id="paper"></div><span class="lbl">طابعة</span></div>`,
+  pc: f => `<div class="monitor" id="mon-${f[5]||''}" style="left:${f[1]+(f[3]-64)/2}px;top:${f[2]+4}px;width:64px;height:46px"><div class="screen"><span class="l1"></span><span class="l2"></span><span class="l3"></span><i class="cur"></i></div><div class="stand"></div></div>
+            <div class="keyboard" style="left:${f[1]+(f[3]-54)/2}px;top:${f[2]+f[4]-16}px"></div>`,
+  bed: f => `<div class="bed" style="left:${f[1]}px;top:${f[2]}px;width:${f[3]}px;height:${f[4]}px"><i class="pillow"></i></div>`,
+  sink: f => `<div class="sink" style="left:${f[1]}px;top:${f[2]}px"></div>`,
+  toilet: f => `<div class="toilet" style="left:${f[1]}px;top:${f[2]}px"></div>`,
+  mirror: f => `<div class="mirror" style="left:${f[1]}px;top:${f[2]}px"></div>`,
+  tiles: f => `<div class="tiles" style="left:${f[1]}px;top:${f[2]}px;width:${f[3]}px;height:${f[4]}px"></div>`,
+  cross: f => `<div class="cross" style="left:${f[1]}px;top:${f[2]}px"></div>`,
+  pitch: f => `<div class="pitch" style="left:${f[1]}px;top:${f[2]}px;width:${f[3]}px;height:${f[4]}px">
+      <div class="line" style="left:50%;top:0;bottom:0;width:0;transform:translateX(-50%)"></div>
+      <div class="line" style="left:50%;top:50%;width:110px;height:110px;border-radius:50%;transform:translate(-50%,-50%)"></div></div>`
+};
+
+function buildRooms() {
+  const wrap = $('#rooms');
+  wrap.innerHTML = ROOMS.map(r => {
+    const inner = (r.furn || []).map(f => (FURN[f[0]] || (() => ''))(f, r)).join('');
+    return `<div class="room" style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;border-color:${r.color}55;background:${r.color}0d">
+      <div class="rl" style="color:${r.color}">${r.name}</div>${inner}</div>`;
+  }).join('');
+  const b = document.createElement('div');
+  b.className = 'ball'; b.textContent = '⚽'; b.style.left = '200px'; b.style.top = '900px';
+  $('#rooms').appendChild(b);
+  ball.el = b;
+  printer.paperEl = $('#paper');
+  printer.el = $('#printer');
+}
+
+function buildActors() {
+  const wrap = $('#actors');
+  wrap.innerHTML = '';
+  actors.forEach(a => {
+    const anchor = document.createElement('div');
+    anchor.className = 'anchor';
+    anchor.style.left = a.x + 'px'; anchor.style.top = a.y + 'px';
+    anchor.innerHTML = `<div class="upright">
+      <div class="actor" data-id="${a.id}">
+        <div class="bubble"></div>
+        <div class="av">${characterSVG(a)}</div>
+        <div class="nm">${a.name}</div>
+        <div class="sel-ring" style="display:none"></div>
+      </div></div>`;
+    wrap.appendChild(anchor);
+    a.el = anchor;
+    a.actorEl = anchor.querySelector('.actor');
+    a.avEl = anchor.querySelector('.av');
+    a.bubbleEl = anchor.querySelector('.bubble');
+    a.ringEl = anchor.querySelector('.sel-ring');
+    a.limbs = {
+      legL: anchor.querySelector('.leg-l'), legR: anchor.querySelector('.leg-r'),
+      armL: anchor.querySelector('.arm-l'), armR: anchor.querySelector('.arm-r'),
+      torso: anchor.querySelector('.torso'), head: anchor.querySelector('.head')
+    };
+    a.actorEl.addEventListener('click', () => select(a));
+  });
+  actors.forEach(applyPose);
+  paintSelection();
+}
+
+/* ---------------- الأوضاع (pose) ---------------- */
+function setAv(a) {
+  const sit = (a.pose === 'sit' || a.pose === 'type');
+  const parts = [];
+  if (sit) parts.push('scaleY(.86)');
+  if (a.facing < 0) parts.push('scaleX(-1)');
+  a.avEl.style.transform = parts.length ? parts.join(' ') : 'none';
+  a.avEl.style.transformOrigin = '50% 100%';
+}
+function applyPose(a) {
+  const L = a.limbs;
+  if (!L) return;
+  setAv(a);
+  const p = a.pose;
+  const br = Math.sin(a.breath || 0) * 1.3;
+  if (p === 'walk') {
+    const s = Math.sin(a.phase), c = Math.cos(a.phase);
+    L.legL.style.transform = `rotate(${s * 34}deg)`;
+    L.legR.style.transform = `rotate(${-s * 34}deg)`;
+    L.armL.style.transform = `rotate(${-s * 32}deg)`;
+    L.armR.style.transform = `rotate(${s * 32}deg)`;
+    L.torso.style.transform = `translateY(${Math.abs(c) * -3}px)`;
+    L.head.style.transform = `translateY(${Math.abs(c) * -2.5}px)`;
+  } else if (p === 'sit' || p === 'type') {
+    L.legL.style.transform = 'rotate(14deg) scaleY(.62)';
+    L.legR.style.transform = 'rotate(-12deg) scaleY(.62)';
+    L.torso.style.transform = `translateY(${4 + br}px)`;
+    if (p === 'type') {
+      const t = Math.sin(a.armPhase);
+      L.armL.style.transform = `rotate(${24 + t * 10}deg)`;
+      L.armR.style.transform = `rotate(${20 - t * 10}deg)`;
+      L.head.style.transform = `translateY(${1 + Math.abs(t) * 1.4}px)`;
+    } else {
+      L.armL.style.transform = `rotate(${10 + br}deg)`;
+      L.armR.style.transform = `rotate(${8 - br}deg)`;
+      L.head.style.transform = `translateY(${br * .8}px)`;
+    }
+  } else {
+    L.legL.style.transform = 'rotate(0deg)';
+    L.legR.style.transform = 'rotate(0deg)';
+    L.armL.style.transform = `rotate(${br}deg)`;
+    L.armR.style.transform = `rotate(${-br}deg)`;
+    L.torso.style.transform = `translateY(${br * .8}px)`;
+    L.head.style.transform = 'translateY(0)';
+  }
+}
+
+/* ---------------- الحركة ---------------- */
+const SPEED = 150;
+let lastT = performance.now();
+
+function loop(t) {
+  const dt = Math.min(0.05, (t - lastT) / 1000);
+  lastT = t;
+
+  actors.forEach(a => {
+    if (a.state === 'walking' && a.path.length) {
+      const target = a.path[0];
+      const dx = target.x - a.x, dy = target.y - a.y;
+      const d = Math.hypot(dx, dy) || 1;
+      const step = SPEED * dt;
+      if (d <= step) {
+        a.x = target.x; a.y = target.y; a.path.shift();
+        if (!a.path.length) { walkDone(a); }
+      } else {
+        a.x += dx / d * step; a.y += dy / d * step;
+        a.facing = dx < 0 ? -1 : 1;
+        a.phase += (step / 26) * Math.PI * 2 / 2;
+      }
+      a.el.style.left = a.x + 'px';
+      a.el.style.top = a.y + 'px';
+      applyPose(a);
+    }
+    a.breath = (a.breath || 0) + dt * 2.1;
+    if (a.pose === 'type') {
+      a.armPhase += dt * 15;
+      applyPose(a);
+    } else if (a.state !== 'walking') {
+      applyPose(a);
+    }
+    if (a.bubbleUntil && performance.now() > a.bubbleUntil) {
+      a.bubbleEl.classList.remove('on'); a.bubbleUntil = 0;
+    }
+    tickJob(a, dt);
+  });
+
+  if (ball.active) {
+    ball.x += ball.vx * dt;
+    if (ball.x > 1010 || ball.x < 700) ball.vx *= -1;
+    ball.el.style.left = ball.x + 'px';
+    ball.el.style.top = (620 + Math.sin(t / 260) * 24) + 'px';
+  }
+  const nowMs = performance.now();
+  actors.forEach(a => routine(a, nowMs));
+  layoutActors();
+  drawPaths();
+  requestAnimationFrame(loop);
+}
+
+function layoutActors() {
+  const c = window.__cam;
+  if (!c) return;
+  const scene = $('#scene'), W = scene.clientWidth, H = scene.clientHeight;
+  actors.forEach(a => {
+    const p = c.project(a.x, a.y);
+    a.el.style.left = (W / 2 + c.cam.dx + p.x * c.cam.zoom) + 'px';
+    a.el.style.top = (H * 0.54 + c.cam.dy + p.y * c.cam.zoom) + 'px';
+    a.el.style.setProperty('--sc', c.cam.zoom.toFixed(3));
+  });
+}
+
+/* ---------------- الوظائف (jobs) ---------------- */
+function tickJob(a, dt) {
+  const j = a.job[0];
+  if (!j) return;
+  if (j.do === 'wait') {
+    j.left = (j.left ?? j.ms) - dt * 1000;
+    if (j.left <= 0) { a.job.shift(); nextJob(a); }
+  }
+}
+function nextJob(a) {
+  const j = a.job[0];
+  if (!j) {
+    a.state = 'idle';
+    const tgt = a.target;
+    if (tgt && TARGETS[tgt]) {
+      if (TARGETS[tgt].seat) { a.state = 'sitting'; a.pose = 'sit'; }
+      else if (tgt === 'stadium') { a.state = 'playing'; a.pose = 'stand'; ball.active = true; ball.vx = 240; }
+      else { a.pose = 'stand'; }
+      applyPose(a);
+      setTask(a, a.hasPaper && tgt === 'pc' ? 'قاعد بيطبع وبيشيل الورقة' : TARGETS[tgt].doing);
+      say(a, TARGETS[tgt].doing, 3200);
+      log(`<b>${a.name}</b> ${TARGETS[tgt].doing}`);
+      renderPeople();
+    }
+    return;
+  }
+  if (j.do === 'walk') {
+    a.path = findPath({ x: a.x, y: a.y }, j.to).slice(1);
+    a.state = 'walking';
+    a.pose = 'walk';
+    a.actorEl.classList.add('walk');
+    applyPose(a);
+    if (!a.path.length) { walkDone(a); }
+  } else if (j.do === 'sit') {
+    a.state = 'sitting'; a.pose = 'sit'; applyPose(a);
+    a.job.shift(); nextJob(a);
+  } else if (j.do === 'type') {
+    a.state = 'typing'; a.pose = 'type'; a.armPhase = 0; applyPose(a);
+    setScreen(true, a.anchor);
+    say(a, 'بيطبع الورقة…', j.ms + 500);
+    a.job.shift();
+    a.job.unshift({ do: 'wait', ms: j.ms, left: j.ms }, { do: 'afterType' });
+  } else if (j.do === 'afterType') {
+    setScreen(false, a.anchor);
+    a.job.shift(); nextJob(a);
+  } else if (j.do === 'print') {
+    startPrinting();
+    a.job.shift();
+    a.job.unshift({ do: 'wait', ms: 1100 });
+  } else if (j.do === 'pickup') {
+    pickPaper(a);
+    a.job.shift();
+    a.job.unshift({ do: 'wait', ms: 500 });
+  } else if (j.do === 'play') {
+    a.state = 'playing'; ball.active = true; ball.vx = 240;
+    say(a, 'بيلعب مباراة ⚽', 4000);
+    a.job.shift(); nextJob(a);
+  } else {
+    a.job.shift(); nextJob(a);
+  }
+}
+
+function walkDone(a) {
+  a.actorEl.classList.remove('walk');
+  const j = a.job[0];
+  if (j && j.do === 'walk') a.job.shift();
+  if (a.job.length) { nextJob(a); return; }
+  arrive(a);
+}
+
+function arrive(a) {
+  const tgt = a.target;
+  a.actorEl.classList.remove('walk');
+  if (!tgt) { a.state = 'idle'; a.pose = 'stand'; applyPose(a); return; }
+  if (TARGETS[tgt] && TARGETS[tgt].seat) { a.state = 'sitting'; a.pose = 'sit'; }
+  else { a.state = 'idle'; a.pose = 'stand'; }
+  applyPose(a);
+  if (tgt === 'stadium') { a.state = 'playing'; ball.active = true; ball.vx = 240; say(a, 'وصلت الملعب ⚽', 4000); }
+  else say(a, TARGETS[tgt].doing, 3600);
+  setTask(a, TARGETS[tgt] ? TARGETS[tgt].doing : '');
+  log(`<b>${a.name}</b> وصل ${TARGETS[tgt] ? TARGETS[tgt].label : ''}`);
+  renderPeople();
+}
+
+/* ---------------- حياة المكتب: شغل حقيقي لكل دور ---------------- */
+function kettleOn(on) { const k = $('#kettle'); if (k) k.classList.toggle('boil', !!on); }
+function cupOnTable(on) { const c = $('#cup'); if (c) c.classList.toggle('on', !!on); }
+
+function labTick(a, now) {
+  if (!a.actAt) a.actAt = now + 1200 + Math.random() * 2500;
+  if (now < a.actAt) return;
+  if (a.pose === 'type') {
+    a.pose = 'sit'; a.state = 'sitting'; setScreen(false, a.anchor);
+    a.actAt = now + 2200 + Math.random() * 3200;
+  } else {
+    a.pose = 'type'; a.state = 'typing'; a.armPhase = 0; setScreen(true, a.anchor);
+    a.actAt = now + 4000 + Math.random() * 5000;
+  }
+}
+
+function waiterTick(a, now) {
+  if (!a.wt) a.wt = { step: 'brew', at: now + 2500 };
+  const t = a.wt;
+  if (now < t.at) return;
+  if (t.step === 'brew') {
+    kettleOn(true); say(a, 'بحضّر الشاي…', 2200);
+    t.step = 'pour'; t.at = now + 2600;
+  } else if (t.step === 'pour') {
+    kettleOn(false); a.actorEl.classList.add('holds-cup'); say(a, 'الشاي جاهز ☕', 1800);
+    t.step = 'carry'; t.at = now + 800;
+  } else if (t.step === 'carry') {
+    a.job = [{ do: 'walk', to: 'table1' }]; nextJob(a);
+    t.step = 'serve'; t.at = now + 5000;
+  } else if (t.step === 'serve') {
+    cupOnTable(true); a.actorEl.classList.remove('holds-cup'); say(a, 'اتفضل الشاي', 2000);
+    log('<b>' + a.name + '</b> ودّى الشاي للطربيزة');
+    t.step = 'return'; t.at = now + 3200;
+  } else if (t.step === 'return') {
+    cupOnTable(false);
+    a.job = [{ do: 'walk', to: 'counter_spot' }]; nextJob(a);
+    t.step = 'brew'; t.at = now + 6000;
+  }
+}
+
+function doctorTick(a, now) {
+  if (!a.docAt) a.docAt = now + 6000 + Math.random() * 5000;
+  if (now < a.docAt) return;
+  const to = a.docStep === 'bed' ? 'dr_desk' : 'dr_bed';
+  a.docStep = a.docStep === 'bed' ? 'desk' : 'bed';
+  a.job = [{ do: 'walk', to }]; nextJob(a);
+  if (to === 'dr_bed') { say(a, 'بيراجع حالة في العيادة', 2400); setScreen(false, a.anchor); }
+  a.docAt = now + 12000 + Math.random() * 6000;
+}
+
+function routine(a, now) {
+  if (a.job.length || a.state === 'walking') return;
+  if (a.role === 'lab') return labTick(a, now);
+  if (a.role === 'waiter') return waiterTick(a, now);
+  if (a.role === 'doctor') return doctorTick(a, now);
+  if (a.role === 'recep' || a.role === 'sales' || a.role === 'boss') return labTick(a, now);
+}
+
+/* ---------------- الطابعة والورقة ---------------- */
+function setScreen(on, anchor) {
+  const m = anchor ? document.getElementById('mon-' + anchor) : null;
+  if (m) { m.classList.toggle('on', !!on); return; }
+  if (anchor) return;
+  document.querySelectorAll('.monitor').forEach(x => x.classList.toggle('on', !!on));
+}
+function startPrinting() {
+  const p = printer.paperEl;
+  if (!p) return;
+  printer.el.classList.add('busy');
+  setTimeout(() => printer.el.classList.remove('busy'), 1600);
+  setTimeout(() => p.classList.add('out'), 180);
+  log('الطابعة بدأت تطبع ورقة…');
+}
+function pickPaper(a) {
+  const p = printer.paperEl;
+  if (!p) return;
+  p.classList.remove('out');
+  p.classList.add('taken');
+  a.hasPaper = true;
+  a.actorEl.classList.add('holds');
+  say(a, 'شال الورقة ✋', 2500);
+  log(`<b>${a.name}</b> شال الورقة من الطابعة`);
+}
+
+/* ---------------- الأوامر ---------------- */
+function parseCommand(text) {
+  const t = (text || '').trim();
+  if (!t) return null;
+  const who = actors.find(p => t.includes(p.name) || p.alias.some(al => t.includes(al))) || selected;
+  let target = null;
+  const print = /اطبع|طباعة|ورقة|ورق/.test(t);
+  if (/ملعب|مباراة|كرة|العب/.test(t)) target = 'stadium';
+  else if (/حمام|دورة مياه/.test(t)) target = 'bath';
+  else if (/كافيه|كافي|شاي|قهوة|جرسون/.test(t)) target = 'cafe';
+  else if (/عيادة|دكتور|طبيب/.test(t)) target = 'clinic';
+  else if (/برامج|معمل|مطور|تطوير/.test(t)) target = 'lab';
+  else if (/مجلس/.test(t)) target = 'board';
+  else if (/تنفيذ/.test(t)) target = 'exec';
+  else if (/رئيسة|روان/.test(t)) target = 'salesroom';
+  else if (/مبيعات|عروض/.test(t)) target = 'sales';
+  else if (/استقبال/.test(t)) target = 'reception';
+  else if (/كمبيوتر|شاشة|برمجة|كود|اقعد|اطبع|ورقة/.test(t)) target = 'pc';
+  else if (/مكتب|الإدارة|ادارة/.test(t)) target = 'mgr';
+  if (/ارجع|رجع/.test(t) && !target) target = who.home || 'mgr';
+  return { who, target, print, text: t };
+}
+
+function runCommand(text) {
+  const p = parseCommand(text);
+  if (!p || (!p.target && !p.print)) { toast('مش فاهم الأمر. جرّب: «روح قسم المبيعات» أو «اقعد على الكمبيوتر واطبع ورقة»', true); return; }
+  const a = p.who;
+  select(a);
+  a.job = [];
+  a.wt = null; a.actAt = 0; a.docAt = 0;
+  a.actorEl.classList.remove('holds-cup'); cupOnTable(false); kettleOn(false);
+  const to = p.target || 'pc';
+  a.target = to;
+  a.job.push({ do: 'walk', to: TARGETS[to].anchor });
+  if (to === 'stadium') {
+    a.job.push({ do: 'play' });
+  } else if (p.print || to === 'pc') {
+    a.job.push({ do: 'sit' }, { do: 'type', ms: 2600 }, { do: 'afterType' }, { do: 'print' }, { do: 'walk', to: 'printer_spot' }, { do: 'pickup' }, { do: 'walk', to: TARGETS[to].anchor }, { do: 'sit' });
+  } else {
+    a.job.push({ do: 'sit' });
+  }
+  say(a, 'نازل ' + TARGETS[to].label + '…', 2600);
+  setTask(a, 'في الطريق إلى ' + TARGETS[to].label);
+  log(`أمر: «${p.text}» → <b>${a.name}</b>`);
+  nextJob(a);
+  renderPeople();
+}
+
+/* ---------------- الواجهة ---------------- */
+function say(a, text, ms) {
+  a.bubbleEl.textContent = text;
+  a.bubbleEl.classList.add('on');
+  a.bubbleUntil = performance.now() + (ms || 3000);
+}
+function setTask(a, text) {
+  a.task = text;
+  const row = document.querySelector(`[data-prow="${a.id}"] .st`);
+  if (row) row.textContent = text;
+}
+function paintSelection() {
+  actors.forEach(a => {
+    a.actorEl.classList.toggle('sel', a === selected);
+    a.ringEl.style.display = a === selected ? 'block' : 'none';
+  });
+  renderWho(); renderPeople();
+}
+function select(a) { selected = a; paintSelection(); }
+function renderWho() {
+  const w = $('#who');
+  w.innerHTML = actors.map(a => `<button data-who="${a.id}" class="${a === selected ? 'on' : ''}">${a.name}</button>`).join('');
+  w.querySelectorAll('[data-who]').forEach(b => b.onclick = () => select(actors.find(a => a.id === b.dataset.who)));
+}
+function renderPeople() {
+  const list = $('#plist');
+  list.innerHTML = actors.map(a => `<div class="prow ${a === selected ? 'on' : ''}" data-prow="${a.id}">
+      <span class="dot" style="background:${a.state === 'walking' ? '#ff9f45' : a.state === 'playing' ? '#8b7cf6' : a.state === 'typing' ? '#4aa8ff' : '#3ddc97'}"></span>
+      <span><b>${a.name}</b> · ${a.title}</span>
+      <span class="st">${a.task}</span></div>`).join('');
+  list.querySelectorAll('[data-prow]').forEach(r => r.onclick = () => select(actors.find(a => a.id === r.dataset.prow)));
+}
+function log(html) {
+  const l = $('#log');
+  const d = document.createElement('div');
+  d.innerHTML = `<span style="color:#5f7a95">${new Date().toLocaleTimeString('ar-EG', { hour12: false })}</span> · ${html}`;
+  l.prepend(d);
+  if (l.children.length > 40) l.lastChild.remove();
+}
+function toast(msg, err) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.className = 'toast on' + (err ? ' err' : '');
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.className = 'toast' + (err ? ' err' : ''), 2800);
+}
+
+function drawPaths() {
+  const svg = $('#paths');
+  let html = '';
+  actors.forEach(a => {
+    if (!a.path.length) return;
+    const pts = [{ x: a.x, y: a.y }, ...a.path];
+    html += `<polyline points="${pts.map(p => p.x + ',' + p.y).join(' ')}" fill="none" stroke="${a === selected ? '#25d0b4' : '#3f6b8a'}" stroke-width="3" stroke-dasharray="9 7" stroke-linecap="round" opacity=".8"/>`;
+    const last = pts[pts.length - 1];
+    html += `<circle cx="${last.x}" cy="${last.y}" r="16" fill="none" stroke="#25d0b4" stroke-width="2" stroke-dasharray="5 5" opacity=".9"><animate attributeName="r" values="12;20;12" dur="1.6s" repeatCount="indefinite"/></circle>`;
+  });
+  svg.innerHTML = html;
+}
+
+/* ---------------- الكاميرا ---------------- */
+(function camera() {
+  const scene = $('#scene'), floor = $('#floor');
+  let down = false, sx = 0, sy = 0;
+  const cam = { rx: 55, rz: -26, zoom: .54, dx: 0, dy: 0 };
+  const apply = () => {
+    floor.style.setProperty('--rx', cam.rx + 'deg');
+    floor.style.setProperty('--rz', cam.rz + 'deg');
+    floor.style.setProperty('--zoom', cam.zoom);
+    floor.style.transform = `translate(calc(-50% + ${cam.dx}px), calc(-50% + ${cam.dy}px)) rotateX(${cam.rx}deg) rotateZ(${cam.rz}deg) scale(${cam.zoom})`;
+  };
+  const R = 26 * Math.PI / 180, X = 55 * Math.PI / 180;
+  const project = (fx, fy) => {
+    const x = fx - 800, y = fy - 550;
+    const x1 = x * Math.cos(R) + y * Math.sin(R);
+    const y1 = -x * Math.sin(R) + y * Math.cos(R);
+    return { x: x1, y: y1 * Math.cos(X) };
+  };
+  const centerOn = (fx, fy, zoom) => {
+    if (zoom) cam.zoom = zoom;
+    const p = project(fx, fy);
+    cam.dx = -p.x * cam.zoom;
+    cam.dy = -p.y * cam.zoom;
+    apply();
+  };
+  scene.addEventListener('pointerdown', e => { down = true; sx = e.clientX; sy = e.clientY; scene.classList.add('drag'); });
+  scene.addEventListener('pointermove', e => {
+    if (!down) return;
+    cam.dx += e.clientX - sx; cam.dy += e.clientY - sy;
+    sx = e.clientX; sy = e.clientY; apply();
+  });
+  scene.addEventListener('pointerup', () => { down = false; scene.classList.remove('drag'); });
+  scene.addEventListener('wheel', e => { e.preventDefault(); cam.zoom = Math.max(.45, Math.min(2.2, cam.zoom - e.deltaY * .0012)); apply(); }, { passive: false });
+  let fly = null;
+  const flyTo = (fx, fy, zoom, ms = 900) => {
+    const p = project(fx, fy);
+    fly = { dx: -p.x * zoom, dy: -p.y * zoom, zoom, t0: performance.now(), ms, from: { dx: cam.dx, dy: cam.dy, zoom: cam.zoom } };
+  };
+  const tickFly = () => {
+    if (fly) {
+      const k = Math.min(1, (performance.now() - fly.t0) / fly.ms);
+      const e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      cam.dx = fly.from.dx + (fly.dx - fly.from.dx) * e;
+      cam.dy = fly.from.dy + (fly.dy - fly.from.dy) * e;
+      cam.zoom = fly.from.zoom + (fly.zoom - fly.from.zoom) * e;
+      apply();
+      if (k >= 1) fly = null;
+    }
+    requestAnimationFrame(tickFly);
+  };
+  tickFly();
+  apply();
+  window.__cam = { cam, apply, centerOn, flyTo, project, reset: () => { cam.zoom = .48; cam.dx = 0; cam.dy = 0; apply(); } };
+})();
+
+/* ---------------- التشغيل ---------------- */
+buildRooms();
+buildActors();
+renderWho(); renderPeople();
+requestAnimationFrame(t => { lastT = t; loop(t); });
+
+$('#send').onclick = () => { runCommand($('#cmd').value); $('#cmd').value = ''; };
+$('#cmd').addEventListener('keydown', e => { if (e.key === 'Enter') $('#send').click(); });
+const CHIPS = ['روح الكافيه يا كريم', 'اقعد على الكمبيوتر واطبع ورقة يا طارق', 'روح العيادة يا محمد', 'اذهب للملعب والعب مباراة يا عاصم', 'روح الحمام يا روان', 'ارجع لمكتبك يا ليان'];
+$('#chips').innerHTML = CHIPS.map(c => `<span class="chip">${c}</span>`).join('');
+$('#chips').querySelectorAll('.chip').forEach(c => c.onclick = () => runCommand(c.textContent));
+log('النموذج جاهز — اكتب أمر أو اضغط اقتراح.');
+
+window.__live = {
+  runCommand,
+  cam: window.__cam,
+  state: () => actors.map(a => ({ name: a.name, x: Math.round(a.x), y: Math.round(a.y), state: a.state, pose: a.pose, task: a.task })),
+  select: id => select(actors.find(a => a.id === id))
+};
+</script>
+</body>
+</html>
