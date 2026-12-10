@@ -264,10 +264,22 @@ ROOMS.forEach(r=>{
   (tall?tallCol:roomsWrap).appendChild(d); roomEls[r.id]=d;
 });
 gridEl.append(tallCol,roomsWrap);
-(function seats(){
-  [[22,18],[22,50],[22,82],[50,18],[50,50],[50,82],[78,18],[78,50],[78,82],[90,34],[90,66],[9,34],[9,66]]
-   .forEach(p=>{const s=el('div','seat');s.style.left=p[0]+'%';s.style.top=p[1]+'%';mapEl.appendChild(s);});
-})();
+function placeSeats(){
+  mapEl.querySelectorAll('.seat').forEach(e=>e.remove());
+  const m=mapEl.getBoundingClientRect();
+  ROOMS.forEach(r=>{
+    const box=roomEls[r.id]; if(box.classList.contains('teal')||box.classList.contains('lilac')) return;
+    const b=box.getBoundingClientRect(), gap=Math.min(34,Math.max(10,(m.height-b.bottom)*0.42));
+    [0.28,0.72].forEach(f=>{
+      const s=el('div','seat');
+      s.style.left=(b.left-m.left+b.width*f)+'px';
+      s.style.top=(b.bottom-m.top+gap)+'px';
+      mapEl.appendChild(s);
+    });
+  });
+}
+placeSeats();
+addEventListener('resize',()=>setTimeout(placeSeats,150));
 /* ---- character component (SVG blob, same build as the reference) ---- */
 function shade(hex,amt){
   const n=parseInt(hex.slice(1),16), r=(n>>16)&255, g=(n>>8)&255, b=n&255;
