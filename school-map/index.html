@@ -32,15 +32,15 @@ body{font-family:'Baloo Bhaijaan 2',system-ui,'Segoe UI',Tahoma,sans-serif;backg
 .pill[data-k="idle"] i{background:var(--red)}
 .pill b{font-weight:800;color:#fff}
 .clock{font-size:clamp(10px,.82vw,12px);font-weight:700;color:#cfc9c1;font-variant-numeric:tabular-nums;white-space:nowrap;margin-inline-start:clamp(4px,.6vw,10px)}
-main{flex:1 1 auto;min-height:0;display:flex;gap:clamp(8px,.9vw,14px);padding:clamp(8px,.9vw,14px)}
+main{flex:1 1 auto;min-height:0;display:flex;flex-direction:row-reverse;gap:clamp(8px,.9vw,14px);padding:clamp(8px,.9vw,14px)}
 .map{flex:1 1 auto;min-width:0;min-height:0;position:relative;border-radius:16px;background:var(--floor);box-shadow:0 0 0 4px #cfc6ba,0 0 0 6px #b9b0a4,inset 0 2px 6px rgba(120,100,70,.10);overflow:hidden}
 .map::before{content:"";position:absolute;inset:0;background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 2px,rgba(0,0,0,0) 2px 96px);opacity:.5;pointer-events:none}
-.grid{position:absolute;inset:clamp(8px,.8vw,12px);display:grid;grid-template-columns:29% 1fr 1fr 1fr;grid-template-rows:repeat(6,1fr);gap:clamp(7px,.75vw,12px)}
+.grid{position:absolute;inset:clamp(10px,1.1vw,16px);display:grid;grid-template-columns:1fr 1fr 1fr 27%;grid-template-rows:repeat(6,1fr);gap:clamp(16px,3.1vw,44px)}
 .room{position:relative;border-radius:clamp(10px,1vw,15px);background:linear-gradient(180deg,#e7d6c0,#e0ccb2);border:1.5px solid var(--room-line);box-shadow:0 3px 0 rgba(176,155,124,.35),inset 0 1px 0 rgba(255,255,255,.55);transition:box-shadow .3s,border-color .3s}
 .room.busy{border-color:#e2a94a;box-shadow:0 3px 0 rgba(200,150,60,.45),0 0 0 3px rgba(242,162,39,.22),inset 0 1px 0 rgba(255,255,255,.55)}
 .room .bars{position:absolute;top:9%;inset-inline:8%;display:flex;justify-content:space-between;pointer-events:none}
 .room .bars i{display:block;width:33%;height:clamp(6px,.75vh,11px);background:#1c1b1f;border-radius:3px;box-shadow:0 1px 0 rgba(0,0,0,.2)}
-.room .plate{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);background:#fff;border-radius:999px;padding:clamp(2px,.45vh,5px) clamp(8px,1vw,16px);font-size:clamp(8.5px,.85vw,12.5px);font-weight:800;color:#1b1a18;white-space:nowrap;box-shadow:0 2px 5px rgba(140,115,75,.22);z-index:3}
+.room .plate{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);background:#fff;border-radius:999px;padding:clamp(3px,.55vh,6px) clamp(10px,1.1vw,18px);font-size:clamp(9.5px,.98vw,14px);font-weight:800;color:#1b1a18;white-space:nowrap;box-shadow:0 2px 5px rgba(140,115,75,.22);z-index:3}
 .room .desks{position:absolute;bottom:22%;inset-inline:12%;display:flex;justify-content:space-between;pointer-events:none}
 .room .desks i{display:block;width:24%;height:clamp(5px,.62vh,9px);background:#fff;border-radius:3px;box-shadow:0 1px 2px rgba(140,115,75,.18)}
 .room .plant{position:absolute;top:7%;inset-inline-end:5%;width:clamp(13px,1.5vw,22px);height:clamp(13px,1.5vw,22px);border-radius:50%;background:#3f9b62;box-shadow:0 0 0 3px rgba(63,155,98,.28),inset 0 -2px 3px rgba(0,0,0,.18);z-index:2}
@@ -172,17 +172,17 @@ main{flex:1 1 auto;min-height:0;display:flex;gap:clamp(8px,.9vw,14px);padding:cl
 <script>
 /* ================== data ================== */
 const ROOMS=[
- {id:'manager', name:'مكتب المدير', area:'1/1/4/2', kind:'teal'},
- {id:'meeting', name:'الاجتماعات', area:'4/1/7/2', kind:'lilac'},
- {id:'content', name:'المحتوى', area:'1/2/3/3'},
- {id:'design', name:'الكتيب والتصميم', area:'1/3/3/4'},
- {id:'strategy', name:'الحسابات والاستراتيجية', area:'1/4/3/5'},
- {id:'social', name:'السوشيال ميديا', area:'3/2/5/3'},
- {id:'media', name:'الميديا بانج', area:'3/3/5/4'},
- {id:'video', name:'الفيديو والموشن', area:'3/4/5/5'},
- {id:'lab', name:'المعمل', area:'5/2/7/3'},
- {id:'library', name:'المكتبة', area:'5/3/7/4'},
- {id:'exams', name:'الاختبارات', area:'5/4/7/5'}
+ {id:'manager', name:'مكتب المدير', area:'1/4/4/5', kind:'teal'},
+ {id:'meeting', name:'الاجتماعات', area:'4/4/7/5', kind:'lilac'},
+ {id:'content', name:'المحتوى', area:'1/3/3/4'},
+ {id:'design', name:'الكتيب والتصميم', area:'1/2/3/3'},
+ {id:'strategy', name:'الحسابات والاستراتيجية', area:'1/1/3/2'},
+ {id:'social', name:'السوشيال ميديا', area:'3/3/5/4'},
+ {id:'media', name:'الميديا بانج', area:'3/2/5/3'},
+ {id:'video', name:'الفيديو والموشن', area:'3/1/5/2'},
+ {id:'lab', name:'المعمل', area:'5/3/7/4'},
+ {id:'library', name:'المكتبة', area:'5/2/7/3'},
+ {id:'exams', name:'الاختبارات', area:'5/1/7/2'}
 ];
 const PEOPLE=[
  {id:'youssef', name:'يوسف', role:'مصمم', face:'🧑‍🎨', tint:'#2f6fb3'},
@@ -250,7 +250,7 @@ ROOMS.forEach(r=>{
   gridEl.appendChild(d); roomEls[r.id]=d;
 });
 (function seats(){
-  const pts=[[36,20],[36,52],[36,84],[60,18],[60,50],[60,82],[84,20],[84,52],[84,84],[12,34],[12,66]];
+  const pts=[[25,16],[25,50],[25,83],[50,16],[50,50],[50,83],[75,16],[75,50],[75,83],[87,33],[87,66],[12,33],[12,66]];
   pts.forEach(p=>{ const s=el('div','seat'); s.style.left=p[0]+'%'; s.style.top=p[1]+'%'; mapEl.appendChild(s); });
 })();
 const actorEls={};
