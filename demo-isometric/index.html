@@ -32,7 +32,7 @@
         border-radius:999px; padding:3px 12px; font-size:12px; font-weight:600}
   #stage{position:relative; width:100%; max-width:820px; margin:0 auto; overflow:hidden}
   #scene{position:absolute; top:0; left:0; width:800px; height:560px; transform-origin:top left}
-  #scene svg{position:absolute; inset:0; width:800px; height:560px; display:block}
+  #world{position:absolute; inset:0; width:800px; height:560px; display:block}
   .layer{position:absolute; inset:0}
 
   .zone{position:absolute; transform:translate(-50%,-50%); cursor:pointer; border:0; background:transparent; padding:0; font:inherit}
@@ -47,14 +47,14 @@
 
   .actor{position:absolute; width:0; height:0; will-change:transform}
   .actor .body{position:absolute; left:0; bottom:0; transform:translateX(-50%); transform-origin:bottom center}
-  .actor svg.fig{display:block; width:calc(46px * var(--inv)); height:calc(78px * var(--inv)); overflow:visible}
+  .actor svg.fig{display:block; width:calc(56px * var(--inv)); height:calc(96px * var(--inv)); overflow:visible}
   .actor .name{
-    position:absolute; left:0; bottom:calc(80px * var(--inv)); transform:translateX(-50%);
+    position:absolute; left:0; bottom:calc(98px * var(--inv)); transform:translateX(-50%);
     font-size:calc(11px * var(--inv)); font-weight:600; color:#1b3f6b; background:rgba(255,255,255,.85);
     border-radius:999px; padding:1px calc(7px * var(--inv)); white-space:nowrap; opacity:.95;
   }
   .actor .bubble{
-    position:absolute; left:0; bottom:calc(100px * var(--inv)); transform:translate(-50%,6px) scale(.9);
+    position:absolute; left:0; bottom:calc(120px * var(--inv)); transform:translate(-50%,6px) scale(.9);
     background:#fff; color:#17324f; border:1px solid #cfdcf0; border-radius:calc(12px * var(--inv));
     padding:calc(6px * var(--inv)) calc(10px * var(--inv)); font-size:calc(12.5px * var(--inv));
     font-weight:600; white-space:nowrap; box-shadow:0 6px 16px rgba(31,72,128,.18);
@@ -151,12 +151,17 @@
     world.appendChild(e); return e;
   }
 
-  /* ---------- floor ---------- */
+  /* ---------- room ---------- */
+  var ZU=60;                       // pixels per height unit
   var N=12, i, j;
-  poly([P(0,0),P(N,0),P(N,N),P(0,N)], '#ffffff', {opacity:'0.55','stroke':'#cfdcf0','stroke-width':'1'});
+  // back walls (room corner)
+  poly([P(0,0,0),P(0,N,0),P(0,N,105),P(0,0,105)], '#d7e4f6');
+  poly([P(0,0,0),P(N,0,0),P(N,0,105),P(0,0,105)], '#e7effb');
+  // floor
   for(i=0;i<N;i++) for(j=0;j<N;j++){
-    poly([P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1)], ((i+j)%2===0)?'#f9fbff':'#eaf2fc');
+    poly([P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1)], ((i+j)%2===0)?'#f4f8ff':'#dde8f7');
   }
+  poly([P(0,0),P(N,0),P(N,N),P(0,N)], 'none', {stroke:'#c4d5ec','stroke-width':'1.5'});
 
   /* ---------- zones ---------- */
   var ZONES={
@@ -185,7 +190,7 @@
     }
   }
   function paint(b){
-    var x=b.x,y=b.y,w=b.w,d=b.d,h=b.h,z0=b.z0,zt=z0+h;
+    var x=b.x,y=b.y,w=b.w,d=b.d,h=b.h,z0=b.z0*ZU,zt=(b.z0+b.h)*ZU;
     var A=P(x,y,zt), B=P(x+w,y,zt), C=P(x+w,y+d,zt), D=P(x,y+d,zt);
     poly([A,B,C,D], b.c.top);
     poly([B,C,P(x+w,y+d,z0),P(x+w,y,z0)], b.c.right);
@@ -227,15 +232,21 @@
   box(5.6,7.5,1.9,1.9,0.14,{top:'#ffe9a8',right:'#f2cf72',front:'#f7d98b'});
   // chalk marks
   function chalk(x1,x2,z,c,t){
+    z=z*ZU; t=t*ZU;
     poly([P(x1,1.235,z),P(x2,1.235,z),P(x2,1.235,z-t),P(x1,1.235,z-t)], c, {opacity:'0.9'});
   }
   chalk(1.95,3.55,1.18,'#5b8def',0.07); chalk(1.95,3.15,1.00,'#8a63d2',0.06);
   chalk(1.95,4.35,0.82,'#2f9e6b',0.06); chalk(1.95,2.95,0.64,'#d98a2b',0.06);
+  // soft contact shadows on the floor
+  BOXES.forEach(function(b){
+    if(b.z0>0) return;
+    poly([P(b.x,b.y),P(b.x+b.w,b.y),P(b.x+b.w,b.y+b.d),P(b.x,b.y+b.d)], '#1f3b63', {opacity:'0.07','transform':'translate(0,2)'});
+  });
   // paint back-to-front
   BOXES.sort(function(a,b){ return (a.x+a.w+a.y+a.d)-(b.x+b.w+b.y+b.d); });
   BOXES.forEach(paint);
   // glow ring on the challenge platform
-  var ring=poly([P(6.15,8.05,0.16),P(6.95,8.05,0.16),P(6.95,8.85,0.16),P(6.15,8.85,0.16)],'none',{'stroke':'#e0a800','stroke-width':'3','stroke-opacity':'0.55'});
+  var ring=poly([P(6.15,8.05,0.25*ZU),P(6.95,8.05,0.25*ZU),P(6.95,8.85,0.25*ZU),P(6.15,8.85,0.25*ZU)],'none',{'stroke':'#e0a800','stroke-width':'3','stroke-opacity':'0.55'});
   ring.classList.add('ring');
   var st=document.createElementNS(NS,'style');
   st.textContent='.ring{animation:ringPulse 2.2s infinite ease-in-out}@keyframes ringPulse{0%,100%{stroke-opacity:.25}50%{stroke-opacity:.75}}';
