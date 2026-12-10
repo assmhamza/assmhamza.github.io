@@ -4064,7 +4064,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f118';
+const BUILD='f119';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
@@ -5448,6 +5448,7 @@ async function sDaily(body){ /* daily2-f115 */
     }
     h+='</div>';
   });
+  if(items.some(x=>x.stale)) h+='<div class="hint" style="background:#eff6ff;border-radius:10px;padding:8px 10px;margin-bottom:10px">السؤال ده اتعدّل بعد ما جاوبته — إجابتك محفوظة زي ما هي والنقاط ما اتغيرتش.</div>';
   body.innerHTML=h+'<div id="dc-box"></div>';
   sDailyCode();
 }
@@ -5492,6 +5493,26 @@ async function sDailyPick(slot,i){
   }catch(e){ toast(errMsg(e),true); }
 }
 
+/* ---- المدرس: تعديل أسئلة تحدي اليوم ---- */
+let dqAll=null;
+async function tdLoadList(force){
+  const box=document.getElementById('dq-list'); if(!box) return;
+  if(!dqAll||force){
+    box.innerHTML='<div class="hint">بجيب الأسئلة...</div>';
+    try{ dqAll=(await api(sb.from('daily_q').select('id,section,unit_or_topic,question,options,correct_index,active').order('id')))||[]; }
+    catch(e){ dqAll=[]; }
+  }
+  tdRows();
+}
+function tdRows(){
+  const box=document.getElementById('dq-list'); if(!box) return;
+  const q=(document.getElementById('dq-q')||{}).value||'';
+  const t=q.trim().toLowerCase();
+  const rows=(dqAll||[]).filter(r=>!t||(r.question||'').toLowerCase().includes(t)||(r.unit_or_topic||'').toLowerCase().includes(t));
+  box.innerHTML='<div class="hint" style="margin-bottom:6px">'+rows.length+' سؤال</div>'+rows.map(r=>'<div class="frow"><div class="grow"><b>'+esc((r.question||'').slice(0,90))+'</b><div class="hint">#'+r.id+' · '+(r.section==='python'?'بايثون':'منهج')+' · '+esc(r.unit_or_topic||'')+' · الصح: '+esc((r.options||[])[r.correct_index]||'')+(r.active?'':' · موقوف')+'</div></div>'+qeBtn('daily',r.id,'','')+'</div>').join('');
+}
+function tdFilter(){ tdRows(); }
+
 /* ---- المدرس: معاينة تحدي اليوم (قراءة فقط) ---- */
 let tdCur=null;
 async function tDaily(body){
@@ -5515,7 +5536,7 @@ function tdRender(){
    +'<div class="row mt" style="gap:8px;flex-wrap:wrap"><span class="badge b">'+d.n_py+' سؤال بايثون</span><span class="badge b">'+d.n_cu+' سؤال منهج</span><span class="badge b">بايثون + منهج كل يوم</span></div></div>';
   (d.items||[]).forEach(function(it,k){
     const chosen=tdCur.pick[it.slot];
-    h+='<div class="card"><div class="sec-title"><span class="tic">'+ic('spark',15)+'</span><h2 class="h3k">التحدي '+(k+1)+' · '+(it.section==='python'?'بايثون':'منهج')+'</h2>'+(it.topic?'<span class="badge b">'+esc(it.topic)+'</span>':'')+'</div>';
+    h+='<div class="card"><div class="sec-title"><span class="tic">'+ic('spark',15)+'</span><h2 class="h3k">التحدي '+(k+1)+' · '+(it.section==='python'?'بايثون':'منهج')+'</h2>'+(it.topic?'<span class="badge b">'+esc(it.topic)+'</span>':'')+qeBtn('daily',it.q,'','')+'</div>';
     h+='<div style="font-weight:700;margin:6px 0 12px">'+dqText(it.question)+'</div>';
     if(chosen==null){
       h+=it.options.map(function(o,i){return '<button class="btn sec" style="width:100%;margin-bottom:8px;text-align:right;white-space:pre-wrap" onclick="tdPick('+it.slot+','+i+')">'+('أبجدهو'[i]||i+1)+'. '+dqOpt(o)+'</button>';}).join('');
@@ -5528,7 +5549,11 @@ function tdRender(){
     h+='</div>';
   });
   h+='<div class="card"><div class="sec-title"><span class="tic">'+ic('book',17)+'</span><h2 class="h3k">ملاحظات</h2></div><p class="mut">كل الطلبة بيشوفوا نفس التحديين في نفس اليوم (واحد بايثون وواحد منهج). الطالب اللي كان جاوب على سؤال قبل ما نخلي التحدي سؤالين بيفضل على سؤاله المجاب لحد بكرة.</p></div>';
+  h+='<div class="card"><div class="sec-title"><span class="tic">'+ic('edit',17)+'</span><h2 class="h3k">كل أسئلة التحدي</h2></div>'
+   +'<p class="mut">اضغط «تعديل» على أي سؤال تغيّر نصه أو اختياراته أو الإجابة الصح أو الشرح، والحفظ بيظهر للطلبة على طول. التعديل لحساب المدرس بس — أي حساب تاني مرفوض من قاعدة البيانات.</p>'
+   +'<div class="field"><input id="dq-q" placeholder="ابحث بنص السؤال أو الموضوع..." oninput="tdFilter()"></div><div id="dq-list"></div></div>';
   body.innerHTML=h;
+  tdLoadList();
 }
 function tdPick(slot,i){ if(!tdCur) return; tdCur.pick[slot]=i; tdRender(); }
 function tdReset(slot){ if(!tdCur) return; delete tdCur.pick[slot]; tdRender(); }
@@ -6056,7 +6081,7 @@ const QE={
   exam:{t:'exam_questions',max:4,after:(c)=>tExamEdit(c.parent)},
   quiz:{t:'live_quiz_q',max:6,secs:1,after:(c)=>{tQuizOpen.sig='';tQuizDraw(c.parent);}},
   oc:{t:'oc_q',max:6,after:(c)=>tOcDraw(c.parent)},
-  qbank:{t:'qbank',max:6,expl:1,after:()=>viewTeacher('qbank')}
+  qbank:{t:'qbank',max:6,expl:1,after:()=>viewTeacher('qbank')},daily:{t:'daily_q',max:6,expl:1,after:()=>viewTeacher('daily')}
 };
 function qeClose(){ const m=document.getElementById('qe-m'); if(m) m.remove(); }
 async function qeOpen(kind,id,parent,affected){
