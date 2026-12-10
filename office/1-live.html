@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>المقر الحيّ — مشي طبيعي وشغل حقيقي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&family=Baloo+Bhaijaan+2:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070d18;--panel:#0f1b2d;--panel2:#14243a;--line:#233650;--txt:#e9eff8;--muted:#93a6c0;
+  --teal:#25d0b4;--gold:#f0c05a;--violet:#8b7cf6;--red:#ef6461;--green:#3ddc97;--blue:#4aa8ff;--orange:#ff9f45;
+  --f-body:'Rubik',system-ui,sans-serif;--f-head:'Baloo Bhaijaan 2','Rubik',sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:radial-gradient(1200px 600px at 70% -10%,#132b3f 0%,var(--bg) 60%) fixed;color:var(--txt);font-family:var(--f-body);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+button,input{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+h1,h2,h3,h4{font-family:var(--f-head);margin:0;line-height:1.25}
+
+.topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;background:rgba(8,16,28,.94);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
+.mark{width:36px;height:36px;border-radius:11px;background:linear-gradient(140deg,var(--teal),#1d7fa8);display:grid;place-items:center;font-family:var(--f-head);font-weight:800;color:#04121a;font-size:18px}
+.brand h1{font-size:16px}
+.brand small{display:block;color:var(--muted);font-size:11.5px;font-weight:400;margin-top:-3px}
+.spacer{flex:1}
+.pill{font-size:12px;padding:5px 11px;border-radius:20px;background:rgba(37,208,180,.12);border:1px solid rgba(37,208,180,.35);color:#8ef0dd}
+
+.wrap{display:grid;grid-template-columns:1fr 330px;gap:14px;padding:14px;max-width:1500px;margin:0 auto}
+@media(max-width:1000px){.wrap{grid-template-columns:1fr}}
+
+.sceneWrap{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#060c16;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.scene{position:relative;height:min(80vh,740px);min-height:400px;overflow:hidden;perspective:1900px;perspective-origin:50% 44%;touch-action:none;cursor:grab;background:radial-gradient(circle at 50% 25%,#16263c 0%,#070d18 68%)}
+.scene.drag{cursor:grabbing}
+.floor{position:absolute;left:50%;top:54%;width:1200px;height:820px;transform-style:preserve-3d;;transition:transform .18s ease-out}
+.scene.drag .floor{transition:none}
+.grid{position:absolute;inset:0;border-radius:20px;background:
+  linear-gradient(rgba(120,180,220,.07) 1px,transparent 1px) 0 0/60px 60px,
+  linear-gradient(90deg,rgba(120,180,220,.07) 1px,transparent 1px) 0 0/60px 60px,
+  linear-gradient(160deg,#16263a,#101c2c 60%,#0c1624);
+  box-shadow:0 0 0 2px #24384f,0 40px 90px rgba(0,0,0,.6),inset 0 0 120px rgba(0,0,0,.55)}
+.room{position:absolute;border-radius:16px;border:1.5px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03)}
+.room .rl{position:absolute;top:8px;right:12px;font-family:var(--f-head);font-weight:700;font-size:15px;text-shadow:0 2px 6px rgba(0,0,0,.7)}
+.room .rc{position:absolute;bottom:8px;left:12px;font-size:11px;color:var(--muted)}
+.desk{position:absolute;border-radius:8px;background:linear-gradient(150deg,#2c4059,#1d2d42);box-shadow:0 8px 0 #131f30,0 14px 22px rgba(0,0,0,.4);border:1px solid #3a5271;display:grid;place-items:center;font-size:11px;color:#9fb6cf}
+.pitch{position:absolute;border-radius:14px;background:repeating-linear-gradient(90deg,#14512f 0 34px,#175c36 34px 68px);border:2px solid #2f7a4d;box-shadow:inset 0 0 40px rgba(0,0,0,.5)}
+.pitch .line{position:absolute;border:2px solid rgba(255,255,255,.35)}
+.ball{position:absolute;font-size:18px}
+.plant{position:absolute;width:26px;height:34px;border-radius:50% 50% 40% 40%;background:radial-gradient(circle at 40% 30%,#3ddc97,#1d7a58);box-shadow:0 6px 0 -2px #14283a,0 10px 14px rgba(0,0,0,.35)}
+.chair{position:absolute;width:64px;height:26px;border-radius:9px;background:linear-gradient(150deg,#22364d,#17273a);border:1px solid #35506e;box-shadow:0 6px 0 #101b28,0 10px 14px rgba(0,0,0,.35)}
+.chair::after{content:"";position:absolute;left:6px;right:6px;top:-12px;height:14px;border-radius:7px 7px 4px 4px;background:#1d3049;border:1px solid #35506e}
+
+/* ---- المكتب والكمبيوتر ---- */
+.monitor{position:absolute;left:180px;top:38px;width:72px;height:54px;border-radius:6px;background:#0b1420;border:2px solid #3a5271;box-shadow:0 6px 14px rgba(0,0,0,.5);padding:4px;display:flex;flex-direction:column;gap:3px;overflow:hidden}
+.monitor .screen{position:absolute;inset:4px;background:#0f2436;border-radius:3px;overflow:hidden;padding:4px 5px;display:flex;flex-direction:column;gap:4px}
+.monitor .screen span{display:block;height:3px;border-radius:2px;background:#1f4b63;width:60%;transition:width .2s}
+.monitor .screen .l2{width:80%;background:#24607d}
+.monitor .screen .l3{width:45%}
+.monitor.on .screen{background:#0a2b3a;box-shadow:inset 0 0 14px rgba(37,208,180,.45)}
+.monitor.on .screen span{background:linear-gradient(90deg,#25d0b4,#4aa8ff);animation:type 1.1s infinite}
+.monitor.on .screen .l2{animation-delay:.18s}
+.monitor.on .screen .l3{animation-delay:.36s}
+@keyframes type{0%,100%{width:35%;opacity:.6}45%{width:88%;opacity:1}}
+.monitor .screen .cur{position:absolute;bottom:4px;left:5px;width:4px;height:6px;background:#25d0b4;opacity:0}
+.monitor.on .screen .cur{opacity:1;animation:blink .8s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.monitor .stand{position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);width:16px;height:8px;background:#2a3d55;border-radius:0 0 3px 3px}
+.keyboard{position:absolute;left:192px;top:96px;width:54px;height:14px;border-radius:3px;background:#1b2c40;border:1px solid #3a5271;box-shadow:0 3px 0 #101b28}
+
+/* ---- الطابعة والورقة ---- */
+.printer{position:absolute;left:328px;top:154px;width:52px;height:44px;border-radius:5px;background:linear-gradient(160deg,#33475f,#1d2c3f);border:1px solid #46607e;box-shadow:0 7px 0 #101b28,0 12px 18px rgba(0,0,0,.4)}
+.printer .slot{position:absolute;left:5px;right:5px;top:9px;height:4px;border-radius:2px;background:#0a1420}
+.printer .lbl{position:absolute;bottom:-16px;left:50%;transform:translateX(-50%);font-size:9px;color:#8aa2bd;white-space:nowrap}
+.printer .paper{position:absolute;left:6px;top:11px;width:32px;height:24px;background:#f4f8ff;border-radius:2px;box-shadow:0 2px 6px rgba(0,0,0,.5);opacity:0;transform:translateY(-10px) scaleY(.3);transform-origin:top center;transition:transform .55s ease-out,opacity .3s}
+.printer .paper::after{content:"";position:absolute;left:4px;right:4px;top:5px;height:2px;background:#c3d3e6;box-shadow:0 5px 0 #c3d3e6,0 10px 0 #c3d3e6}
+.printer .paper.out{opacity:1;transform:translateY(10px) scaleY(1)}
+.printer .paper.taken{opacity:0;transform:translateY(6px) scaleY(.5)}
+.printer.busy{box-shadow:0 7px 0 #101b28,0 12px 18px rgba(0,0,0,.4),0 0 0 2px rgba(37,208,180,.5)}
+
+svg.paths{position:absolute;inset:0;overflow:visible;pointer-events:none}
+
+#actors{position:absolute;inset:0;pointer-events:none;z-index:5}
+.anchor{position:absolute;width:0;height:0}
+.upright{position:absolute;bottom:-22px;left:0;transform:translateX(-50%) scale(var(--sc,1));transform-origin:50% 100%}
+.actor{pointer-events:auto}
+.actor{width:118px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;filter:drop-shadow(0 8px 10px rgba(0,0,0,.5))}
+.actor .av{position:relative;width:72px;height:115px}
+.actor .av svg{width:100%;height:100%;display:block;overflow:visible}
+.actor .nm{font-size:11px;background:rgba(6,14,24,.85);border:1px solid #2b4666;border-radius:7px;padding:1px 7px;white-space:nowrap;font-weight:600}
+.actor .bubble{position:absolute;bottom:128px;right:50%;transform:translateX(50%);background:#0e2233;border:1px solid var(--teal);color:#dffaf4;font-size:11px;padding:4px 9px;border-radius:10px;max-width:172px;text-align:center;line-height:1.4;opacity:0;transition:.2s}
+.actor .bubble.on{opacity:1}
+.actor.sel .nm{background:var(--teal);color:#062a26;border-color:var(--teal)}
+.sel-ring{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);width:46px;height:14px;border-radius:50%;border:2px solid var(--teal);opacity:.85}
+
+/* ---- أطراف الشخصية ---- */
+.char .leg,.char .arm{transform-box:view-box;will-change:transform}
+.char .leg-l,.char .leg-r{transform-origin:51px 96px}
+.char .arm-l{transform-origin:29px 60px}
+.char .arm-r{transform-origin:71px 60px}
+.char .torso{transform-box:view-box;transform-origin:51px 100px}
+.char .head{transform-box:view-box;transform-origin:51px 52px}
+.char .paper-hold{opacity:0;transition:opacity .3s}
+.actor.holds .char .paper-hold{opacity:1}
+
+.side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:linear-gradient(165deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:13px}
+.card h3{font-size:14px;margin-bottom:9px;display:flex;align-items:center;gap:7px}
+.cmdrow{display:flex;gap:7px}
+.cmdrow input{flex:1;min-width:0;padding:10px 12px;border-radius:11px;background:#0b1727;border:1px solid #26405c;color:var(--txt);font-size:13.5px}
+.cmdrow input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(37,208,180,.15)}
+.cmdrow button{padding:10px 16px;border-radius:11px;background:linear-gradient(140deg,var(--teal),#22a793);color:#04211d;font-weight:700;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.chip{font-size:11.5px;padding:5px 10px;border-radius:20px;background:#16273d;border:1px solid var(--line);color:#cfe0f2;cursor:pointer}
+.chip:hover{border-color:var(--teal);color:var(--teal)}
+.who{display:flex;gap:6px;margin-bottom:9px;flex-wrap:wrap}
+.who button{font-size:12px;padding:5px 11px;border-radius:9px;background:#16273d;border:1px solid var(--line)}
+.who button.on{background:var(--teal);color:#062a26;border-color:var(--teal);font-weight:700}
+.plist{display:flex;flex-direction:column;gap:7px}
+.prow{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:7px 9px;border-radius:10px;background:#101d2f;border:1px solid #1d2f47;cursor:pointer}
+.prow.on{border-color:var(--teal);background:rgba(37,208,180,.08)}
+.prow .dot{width:8px;height:8px;border-radius:50%;flex:none}
+.prow .st{margin-inline-start:auto;font-size:11px;color:var(--muted);text-align:left;max-width:44%}
+.log{max-height:180px;overflow:auto;display:flex;flex-direction:column;gap:6px;font-size:12px}
+.log div{padding:6px 9px;border-radius:9px;background:#101d2f;border:1px solid #1d2f47;color:#c3d5e8}
+.log b{color:var(--teal);font-weight:600}
+.hint{font-size:11.5px;color:#7f93ad;margin-top:8px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);background:#0e2233;border:1px solid var(--teal);color:#dffaf4;padding:10px 16px;border-radius:11px;font-size:13px;opacity:0;transition:.2s;z-index:99;pointer-events:none;max-width:92vw}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast.err{border-color:var(--red);color:#ffd6d5}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="mark">ب</div>
+  <div class="brand"><h1>المقر الحيّ — شركة البرمجة</h1><small>مشي طبيعي · قعدة على الكمبيوتر والكتابة · طباعة ورقة</small></div>
+  <div class="spacer"></div>
+  <span class="pill" id="livePill">● مباشر</span>
+</header>
+
+<div class="wrap">
+  <div class="sceneWrap">
+    <div class="scene" id="scene">
+      <div class="floor" id="floor">
+        <div class="grid"></div>
+        <svg class="paths" id="paths" viewBox="0 0 1200 820"></svg>
+        <div id="rooms"></div>
+      </div>
+      <div id="actors"></div>
+    </div>
+  </div>
+
+  <aside class="side">
+    <div class="card">
+      <h3>اكتب أمرًا</h3>
+      <div class="who" id="who"></div>
+      <div class="cmdrow">
+        <input id="cmd" placeholder="مثال: روح قسم المبيعات" autocomplete="off">
+        <button id="send">نفّذ</button>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="hint">أمثلة: «روح قسم المبيعات» · «اقعد على الكمبيوتر واطبع ورقة» · «اذهب للملعب والعب مباراة» · «ارجع لمكتبك»<br>اسحب المشهد بالماوس للتحريك، وبالعجلة للتقريب.</div>
+    </div>
+    <div class="card">
+      <h3>الفريق وحالته</h3>
+      <div class="plist" id="plist"></div>
+    </div>
+    <div class="card">
+      <h3>سجل الأوامر</h3>
+      <div class="log" id="log"></div>
+    </div>
+  </aside>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+/* ================== المقر الحيّ v2: مشي طبيعي + قعدة + طباعة ================== */
+const $ = s => document.querySelector(s);
+
+const ROOMS = [
+  { id:'office',  name:'مكتب المدير',  x:60,  y:60,  w:380, h:360, color:'#f0c05a' },
+  { id:'sales',   name:'قسم المبيعات',  x:760, y:60,  w:380, h:340, color:'#ff9f45' },
+  { id:'stadium', name:'الملعب',        x:380, y:480, w:760, h:310, color:'#3ddc97' },
+  { id:'lobby',   name:'الاستقبال',     x:70,  y:500, w:270, h:250, color:'#4aa8ff' }
+];
+const ANCHORS = {
+  office_desk:  { x:210, y:280, room:'office', seat:true },
+  pc_seat:      { x:355, y:185, room:'office', seat:true },
+  printer_spot: { x:348, y:252, room:'office' },
+  office_door:  { x:428, y:300, room:'office' },
+  corr_w:       { x:520, y:330 },
+  corr_c:       { x:650, y:345 },
+  sales_door:   { x:748, y:270 },
+  sales_desk:   { x:900, y:255, room:'sales', seat:true },
+  gate:         { x:700, y:468 },
+  field_a:      { x:770, y:640, room:'stadium' },
+  field_b:      { x:980, y:640, room:'stadium' }
+};
+const EDGES = [
+  ['office_desk','pc_seat'],['office_desk','office_door'],['pc_seat','printer_spot'],['pc_seat','office_door'],
+  ['printer_spot','office_door'],['office_door','corr_w'],['corr_w','corr_c'],['corr_c','sales_door'],
+  ['sales_door','sales_desk'],['corr_c','gate'],['gate','field_a'],['field_a','field_b']
+];
+const TARGETS = {
+  desk:    { anchor:'office_desk',  label:'مكتب المدير',  doing:'قاعد في مكتبه بيراجع الشغل',  seat:true },
+  pc:      { anchor:'pc_seat',      label:'الكمبيوتر',    doing:'قاعد على الكمبيوتر بيطبع',     seat:true },
+  sales:   { anchor:'sales_desk',   label:'قسم المبيعات', doing:'بيشتغل على ملفات المبيعات',    seat:true },
+  stadium: { anchor:'field_a',      label:'الملعب',       doing:'بيلعب مباراة' }
+};
+
+const PEOPLE = [
+  { id:'mgr', name:'عاصم', title:'المدير',  alias:['المدير','عصوم'], anchor:'office_desk', task:'بيراجع تقارير الأسبوع', shirt:'#f0c05a', skin:'#e8b98f', hair:'#2b2b33' },
+  { id:'dev', name:'يوسف', title:'مطوّر',   alias:['المطور'],        anchor:'pc_seat',     task:'قاعد بيطبع ورقة',      shirt:'#8b7cf6', skin:'#d9a877', hair:'#241d17' },
+  { id:'sal', name:'مريم', title:'مبيعات',  alias:['مريم'],          anchor:'sales_desk',  task:'بتجهز عرض سعر',        shirt:'#ff9f45', skin:'#eec6a0', hair:'#3b2a1e' }
+];
+
+const actors = PEOPLE.map(p => ({
+  ...p,
+  x: ANCHORS[p.anchor].x, y: ANCHORS[p.anchor].y,
+  state: 'idle', path: [], target: null, facing: 1,
+  pose: ANCHORS[p.anchor].seat ? 'sit' : 'stand',
+  phase: 0, armPhase: 0, job: [], typing: false, hasPaper: false,
+  bubbleUntil: 0, el: null
+}));
+let selected = actors[0];
+const ball = { x: 700, y: 620, vx: 0, active: false, el: null };
+const printer = { busy: false, paperEl: null, at: { x: 392, y: 196 } };
+
+/* ---------------- مسارات ---------------- */
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const neighbors = n => EDGES.filter(e => e[0] === n || e[1] === n).map(e => (e[0] === n ? e[1] : e[0]));
+function nearestNode(p) {
+  let best = null, bd = Infinity;
+  for (const k in ANCHORS) { const d = dist(p, ANCHORS[k]); if (d < bd) { bd = d; best = k; } }
+  return { key: best, d: bd };
+}
+function sameRoom(p, key) {
+  const room = ANCHORS[key].room;
+  if (!room) return false;
+  const r = ROOMS.find(x => x.id === room);
+  return p.x >= r.x - 10 && p.x <= r.x + r.w + 10 && p.y >= r.y - 10 && p.y <= r.y + r.h + 10;
+}
+function findPath(from, toKey) {
+  if (sameRoom(from, toKey)) return [{ x: from.x, y: from.y }, { x: ANCHORS[toKey].x, y: ANCHORS[toKey].y }];
+  const start = nearestNode(from);
+  const nodes = Object.keys(ANCHORS);
+  const distTo = {}, prev = {}, queue = new Set(nodes);
+  nodes.forEach(n => distTo[n] = Infinity);
+  distTo[start.key] = start.d;
+  while (queue.size) {
+    let u = null, ud = Infinity;
+    queue.forEach(n => { if (distTo[n] < ud) { ud = distTo[n]; u = n; } });
+    if (!u || u === toKey) break;
+    queue.delete(u);
+    neighbors(u).forEach(v => {
+      if (!queue.has(v)) return;
+      const nd = distTo[u] + dist(ANCHORS[u], ANCHORS[v]);
+      if (nd < distTo[v]) { distTo[v] = nd; prev[v] = u; }
+    });
+  }
+  const keys = [];
+  let cur = toKey;
+  while (cur) { keys.unshift(cur); cur = prev[cur]; }
+  if (keys[0] !== start.key) keys.unshift(start.key);
+  return [{ x: from.x, y: from.y }, ...keys.map(k => ({ x: ANCHORS[k].x, y: ANCHORS[k].y }))];
+}
+
+/* ---------------- الشخصية (أطراف متحركة) ---------------- */
+function characterSVG(a) {
+  return `<svg viewBox="0 0 100 160" class="char">
+    <ellipse class="shadow" cx="50" cy="151" rx="24" ry="6" fill="rgba(0,0,0,.32)"/>
+    <g class="leg leg-l"><rect x="39" y="94" width="12" height="44" rx="5" fill="#2b3a55"/><rect x="35" y="134" width="18" height="10" rx="4" fill="#1b2434"/></g>
+    <g class="leg leg-r"><rect x="51" y="94" width="12" height="44" rx="5" fill="#22314a"/><rect x="49" y="134" width="18" height="10" rx="4" fill="#161e2c"/></g>
+    <g class="torso"><rect x="33" y="50" width="35" height="50" rx="12" fill="${a.shirt}"/><rect x="45" y="52" width="11" height="18" rx="5" fill="rgba(255,255,255,.14)"/></g>
+    <g class="arm arm-l"><rect x="25" y="55" width="10" height="36" rx="5" fill="${a.shirt}"/><circle cx="30" cy="93" r="5.5" fill="${a.skin}"/></g>
+    <g class="arm arm-r"><rect x="66" y="55" width="10" height="36" rx="5" fill="${a.shirt}"/><circle cx="71" cy="93" r="5.5" fill="${a.skin}"/></g>
+    <g class="paper-hold"><rect x="58" y="82" width="20" height="26" rx="2" fill="#f4f8ff" stroke="#c3d3e6" transform="rotate(-9 68 95)"/></g>
+    <g class="head">
+      <circle cx="50" cy="30" r="18" fill="${a.skin}"/>
+      <path d="M32 28c0-12 8-20 18-20s18 8 18 20c0-6-3-9-6-9-4 0-6 3-12 3s-8-3-12-3c-3 0-6 3-6 9z" fill="${a.hair}"/>
+      <circle cx="43" cy="30" r="2.1" fill="#2a2a2a"/><circle cx="57" cy="30" r="2.1" fill="#2a2a2a"/>
+      <path d="M45 39c2 2 8 2 10 0" stroke="#a86f52" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    </g>
+  </svg>`;
+}
+
+/* ---------------- المشهد ---------------- */
+function buildRooms() {
+  const wrap = $('#rooms');
+  wrap.innerHTML = ROOMS.map(r => {
+    if (r.id === 'stadium') {
+      return `<div class="room" style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;border-color:rgba(61,220,151,.35)">
+        <div class="rl" style="color:${r.color}">${r.name}</div>
+        <div class="pitch" style="left:40px;top:52px;width:${r.w - 80}px;height:${r.h - 96}px">
+          <div class="line" style="left:50%;top:0;bottom:0;width:0;transform:translateX(-50%)"></div>
+          <div class="line" style="left:50%;top:50%;width:110px;height:110px;border-radius:50%;transform:translate(-50%,-50%)"></div>
+        </div>
+        <div class="rc">اكتب «اذهب للملعب والعب مباراة»</div>
+      </div>`;
+    }
+    if (r.id === 'office') {
+      return `<div class="room" style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;border-color:${r.color}55;background:${r.color}0d">
+        <div class="rl" style="color:${r.color}">${r.name}</div>
+        <div class="desk" style="left:50px;top:120px;width:190px;height:84px">مكتب المدير</div>
+        <div class="chair" style="left:${ANCHORS.office_desk.x - 32 - r.x}px;top:${ANCHORS.office_desk.y - 22 - r.y}px"></div>
+        <div class="desk" style="left:175px;top:32px;width:160px;height:76px">مكتب المطوّر</div>
+        <div class="monitor" id="monitor"><div class="screen"><span class="l1"></span><span class="l2"></span><span class="l3"></span><i class="cur"></i></div><div class="stand"></div></div>
+        <div class="keyboard"></div>
+        <div class="chair" style="left:${ANCHORS.pc_seat.x - 32 - r.x}px;top:${ANCHORS.pc_seat.y - 22 - r.y}px"></div>
+        <div class="printer" id="printer"><div class="slot"></div><div class="paper" id="paper"></div><span class="lbl">طابعة</span></div>
+        <div class="rc">المدير + المطوّر</div>
+      </div>`;
+    }
+    if (r.id === 'lobby') {
+      return `<div class="room" style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;border-color:${r.color}44;background:${r.color}08">
+        <div class="rl" style="color:${r.color}">${r.name}</div>
+        <div class="desk" style="left:70px;top:150px;width:130px;height:60px">استقبال</div>
+        <div class="plant" style="left:24px;top:30px"></div>
+        <div class="plant" style="left:220px;top:34px"></div>
+        <div class="rc">استقبال الزوار</div>
+      </div>`;
+    }
+    return `<div class="room" style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;border-color:${r.color}55;background:${r.color}0d">
+      <div class="rl" style="color:${r.color}">${r.name}</div>
+      <div class="desk" style="left:30px;top:90px;width:170px;height:78px">مبيعات</div>
+      <div class="desk" style="left:220px;top:100px;width:150px;height:72px">عروض</div>
+      <div class="chair" style="left:${ANCHORS.sales_desk.x - 32 - r.x}px;top:${ANCHORS.sales_desk.y - 22 - r.y}px"></div>
+      <div class="rc">فريق المبيعات</div>
+    </div>`;
+  }).join('');
+  const b = document.createElement('div');
+  b.className = 'ball'; b.textContent = '⚽'; b.style.left = '700px'; b.style.top = '620px';
+  $('#rooms').appendChild(b);
+  ball.el = b;
+  printer.paperEl = $('#paper');
+  printer.el = $('#printer');
+}
+
+function buildActors() {
+  const wrap = $('#actors');
+  wrap.innerHTML = '';
+  actors.forEach(a => {
+    const anchor = document.createElement('div');
+    anchor.className = 'anchor';
+    anchor.style.left = a.x + 'px'; anchor.style.top = a.y + 'px';
+    anchor.innerHTML = `<div class="upright">
+      <div class="actor" data-id="${a.id}">
+        <div class="bubble"></div>
+        <div class="av">${characterSVG(a)}</div>
+        <div class="nm">${a.name}</div>
+        <div class="sel-ring" style="display:none"></div>
+      </div></div>`;
+    wrap.appendChild(anchor);
+    a.el = anchor;
+    a.actorEl = anchor.querySelector('.actor');
+    a.avEl = anchor.querySelector('.av');
+    a.bubbleEl = anchor.querySelector('.bubble');
+    a.ringEl = anchor.querySelector('.sel-ring');
+    a.limbs = {
+      legL: anchor.querySelector('.leg-l'), legR: anchor.querySelector('.leg-r'),
+      armL: anchor.querySelector('.arm-l'), armR: anchor.querySelector('.arm-r'),
+      torso: anchor.querySelector('.torso'), head: anchor.querySelector('.head')
+    };
+    a.actorEl.addEventListener('click', () => select(a));
+  });
+  actors.forEach(applyPose);
+  paintSelection();
+}
+
+/* ---------------- الأوضاع (pose) ---------------- */
+function setAv(a) {
+  const sit = (a.pose === 'sit' || a.pose === 'type');
+  const parts = [];
+  if (sit) parts.push('scaleY(.86)');
+  if (a.facing < 0) parts.push('scaleX(-1)');
+  a.avEl.style.transform = parts.length ? parts.join(' ') : 'none';
+  a.avEl.style.transformOrigin = '50% 100%';
+}
+function applyPose(a) {
+  const L = a.limbs;
+  if (!L) return;
+  setAv(a);
+  const p = a.pose;
+  const br = Math.sin(a.breath || 0) * 1.3;
+  if (p === 'walk') {
+    const s = Math.sin(a.phase), c = Math.cos(a.phase);
+    L.legL.style.transform = `rotate(${s * 34}deg)`;
+    L.legR.style.transform = `rotate(${-s * 34}deg)`;
+    L.armL.style.transform = `rotate(${-s * 32}deg)`;
+    L.armR.style.transform = `rotate(${s * 32}deg)`;
+    L.torso.style.transform = `translateY(${Math.abs(c) * -3}px)`;
+    L.head.style.transform = `translateY(${Math.abs(c) * -2.5}px)`;
+  } else if (p === 'sit' || p === 'type') {
+    L.legL.style.transform = 'rotate(14deg) scaleY(.62)';
+    L.legR.style.transform = 'rotate(-12deg) scaleY(.62)';
+    L.torso.style.transform = `translateY(${4 + br}px)`;
+    if (p === 'type') {
+      const t = Math.sin(a.armPhase);
+      L.armL.style.transform = `rotate(${24 + t * 10}deg)`;
+      L.armR.style.transform = `rotate(${20 - t * 10}deg)`;
+      L.head.style.transform = `translateY(${1 + Math.abs(t) * 1.4}px)`;
+    } else {
+      L.armL.style.transform = `rotate(${10 + br}deg)`;
+      L.armR.style.transform = `rotate(${8 - br}deg)`;
+      L.head.style.transform = `translateY(${br * .8}px)`;
+    }
+  } else {
+    L.legL.style.transform = 'rotate(0deg)';
+    L.legR.style.transform = 'rotate(0deg)';
+    L.armL.style.transform = `rotate(${br}deg)`;
+    L.armR.style.transform = `rotate(${-br}deg)`;
+    L.torso.style.transform = `translateY(${br * .8}px)`;
+    L.head.style.transform = 'translateY(0)';
+  }
+}
+
+/* ---------------- الحركة ---------------- */
+const SPEED = 150;
+let lastT = performance.now();
+
+function loop(t) {
+  const dt = Math.min(0.05, (t - lastT) / 1000);
+  lastT = t;
+
+  actors.forEach(a => {
+    if (a.state === 'walking' && a.path.length) {
+      const target = a.path[0];
+      const dx = target.x - a.x, dy = target.y - a.y;
+      const d = Math.hypot(dx, dy) || 1;
+      const step = SPEED * dt;
+      if (d <= step) {
+        a.x = target.x; a.y = target.y; a.path.shift();
+        if (!a.path.length) { walkDone(a); }
+      } else {
+        a.x += dx / d * step; a.y += dy / d * step;
+        a.facing = dx < 0 ? -1 : 1;
+        a.phase += (step / 26) * Math.PI * 2 / 2;
+      }
+      a.el.style.left = a.x + 'px';
+      a.el.style.top = a.y + 'px';
+      applyPose(a);
+    }
+    a.breath = (a.breath || 0) + dt * 2.1;
+    if (a.pose === 'type') {
+      a.armPhase += dt * 15;
+      applyPose(a);
+    } else if (a.state !== 'walking') {
+      applyPose(a);
+    }
+    if (a.bubbleUntil && performance.now() > a.bubbleUntil) {
+      a.bubbleEl.classList.remove('on'); a.bubbleUntil = 0;
+    }
+    tickJob(a, dt);
+  });
+
+  if (ball.active) {
+    ball.x += ball.vx * dt;
+    if (ball.x > 1010 || ball.x < 700) ball.vx *= -1;
+    ball.el.style.left = ball.x + 'px';
+    ball.el.style.top = (620 + Math.sin(t / 260) * 24) + 'px';
+  }
+  ambient(dt);
+  layoutActors();
+  drawPaths();
+  requestAnimationFrame(loop);
+}
+
+function layoutActors() {
+  const c = window.__cam;
+  if (!c) return;
+  const scene = $('#scene'), W = scene.clientWidth, H = scene.clientHeight;
+  actors.forEach(a => {
+    const p = c.project(a.x, a.y);
+    a.el.style.left = (W / 2 + c.cam.dx + p.x * c.cam.zoom) + 'px';
+    a.el.style.top = (H * 0.54 + c.cam.dy + p.y * c.cam.zoom) + 'px';
+    a.el.style.setProperty('--sc', c.cam.zoom.toFixed(3));
+  });
+}
+
+/* ---------------- الوظائف (jobs) ---------------- */
+function tickJob(a, dt) {
+  const j = a.job[0];
+  if (!j) return;
+  if (j.do === 'wait') {
+    j.left = (j.left ?? j.ms) - dt * 1000;
+    if (j.left <= 0) { a.job.shift(); nextJob(a); }
+  }
+}
+function nextJob(a) {
+  const j = a.job[0];
+  if (!j) {
+    a.state = 'idle';
+    const tgt = a.target;
+    if (tgt && TARGETS[tgt]) {
+      if (TARGETS[tgt].seat) { a.state = 'sitting'; a.pose = 'sit'; }
+      else if (tgt === 'stadium') { a.state = 'playing'; a.pose = 'stand'; ball.active = true; ball.vx = 240; }
+      else { a.pose = 'stand'; }
+      applyPose(a);
+      setTask(a, a.hasPaper && tgt === 'pc' ? 'قاعد بيطبع وبيشيل الورقة' : TARGETS[tgt].doing);
+      say(a, TARGETS[tgt].doing, 3200);
+      log(`<b>${a.name}</b> ${TARGETS[tgt].doing}`);
+      renderPeople();
+    }
+    return;
+  }
+  if (j.do === 'walk') {
+    a.path = findPath({ x: a.x, y: a.y }, j.to).slice(1);
+    a.state = 'walking';
+    a.pose = 'walk';
+    a.actorEl.classList.add('walk');
+    applyPose(a);
+    if (!a.path.length) { walkDone(a); }
+  } else if (j.do === 'sit') {
+    a.state = 'sitting'; a.pose = 'sit'; applyPose(a);
+    a.job.shift(); nextJob(a);
+  } else if (j.do === 'type') {
+    a.state = 'typing'; a.pose = 'type'; a.armPhase = 0; applyPose(a);
+    setScreen(true);
+    say(a, 'بيطبع الورقة…', j.ms + 500);
+    a.job.shift();
+    a.job.unshift({ do: 'wait', ms: j.ms, left: j.ms }, { do: 'afterType' });
+  } else if (j.do === 'afterType') {
+    setScreen(false);
+    a.job.shift(); nextJob(a);
+  } else if (j.do === 'print') {
+    startPrinting();
+    a.job.shift();
+    a.job.unshift({ do: 'wait', ms: 1100 });
+  } else if (j.do === 'pickup') {
+    pickPaper(a);
+    a.job.shift();
+    a.job.unshift({ do: 'wait', ms: 500 });
+  } else if (j.do === 'play') {
+    a.state = 'playing'; ball.active = true; ball.vx = 240;
+    say(a, 'بيلعب مباراة ⚽', 4000);
+    a.job.shift(); nextJob(a);
+  } else {
+    a.job.shift(); nextJob(a);
+  }
+}
+
+function walkDone(a) {
+  a.actorEl.classList.remove('walk');
+  const j = a.job[0];
+  if (j && j.do === 'walk') a.job.shift();
+  if (a.job.length) { nextJob(a); return; }
+  arrive(a);
+}
+
+function arrive(a) {
+  const tgt = a.target;
+  a.actorEl.classList.remove('walk');
+  if (!tgt) { a.state = 'idle'; a.pose = 'stand'; applyPose(a); return; }
+  if (TARGETS[tgt] && TARGETS[tgt].seat) { a.state = 'sitting'; a.pose = 'sit'; }
+  else { a.state = 'idle'; a.pose = 'stand'; }
+  applyPose(a);
+  if (tgt === 'stadium') { a.state = 'playing'; ball.active = true; ball.vx = 240; say(a, 'وصلت الملعب ⚽', 4000); }
+  else say(a, TARGETS[tgt].doing, 3600);
+  setTask(a, TARGETS[tgt] ? TARGETS[tgt].doing : '');
+  log(`<b>${a.name}</b> وصل ${TARGETS[tgt] ? TARGETS[tgt].label : ''}`);
+  renderPeople();
+}
+
+/* ---------------- حياة خفيفة في المكتب ---------------- */
+let ambientT = 0;
+function ambient(dt) {
+  ambientT += dt;
+  if (ambientT < 8) return;
+  ambientT = 0;
+  const idle = actors.filter(a => (a.state === 'idle' || a.state === 'sitting') && !a.job.length);
+  if (!idle.length) return;
+  const a = idle[Math.floor(Math.random() * idle.length)];
+  if (!TARGETS[a.target || ''] || !TARGETS[a.target || ''].seat) return;
+  a.state = 'typing'; a.pose = 'type'; a.armPhase = 0;
+  setTimeout(() => {
+    if (a.state === 'typing') { a.state = 'idle'; a.pose = 'sit'; applyPose(a); }
+  }, 2600);
+}
+
+/* ---------------- الطابعة والورقة ---------------- */
+function setScreen(on) {
+  const m = $('#monitor');
+  if (m) m.classList.toggle('on', !!on);
+}
+function startPrinting() {
+  const p = printer.paperEl;
+  if (!p) return;
+  printer.el.classList.add('busy');
+  setTimeout(() => printer.el.classList.remove('busy'), 1600);
+  setTimeout(() => p.classList.add('out'), 180);
+  log('الطابعة بدأت تطبع ورقة…');
+}
+function pickPaper(a) {
+  const p = printer.paperEl;
+  if (!p) return;
+  p.classList.remove('out');
+  p.classList.add('taken');
+  a.hasPaper = true;
+  a.actorEl.classList.add('holds');
+  say(a, 'شال الورقة ✋', 2500);
+  log(`<b>${a.name}</b> شال الورقة من الطابعة`);
+}
+
+/* ---------------- الأوامر ---------------- */
+function parseCommand(text) {
+  const t = (text || '').trim();
+  if (!t) return null;
+  const who = actors.find(p => t.includes(p.name) || p.alias.some(al => t.includes(al))) || selected;
+  let target = null, print = /اطبع|طباعة|ورقة|ورق/.test(t);
+  if (/ملعب|الملعب|مباراة|يلعب|العب|كرة/.test(t)) target = 'stadium';
+  else if (/مبيعات|المبيعات|بيع|عروض|عميل/.test(t)) target = 'sales';
+  else if (/كمبيوتر|الكمبيوتر|شاشة|برمجة|كود|اقعد|اطبع|ورقة/.test(t)) target = 'pc';
+  else if (/مكتب|مكتبك|الإدارة|ادارة/.test(t)) target = 'desk';
+  if (/ارجع|رجع/.test(t) && !target) target = 'desk';
+  return { who, target, print, text: t };
+}
+
+function runCommand(text) {
+  const p = parseCommand(text);
+  if (!p || (!p.target && !p.print)) { toast('مش فاهم الأمر. جرّب: «روح قسم المبيعات» أو «اقعد على الكمبيوتر واطبع ورقة»', true); return; }
+  const a = p.who;
+  select(a);
+  a.job = [];
+  const to = p.target || 'pc';
+  a.target = to;
+  a.job.push({ do: 'walk', to: TARGETS[to].anchor });
+  if (to === 'stadium') {
+    a.job.push({ do: 'play' });
+  } else if (p.print || to === 'pc') {
+    a.job.push({ do: 'sit' }, { do: 'type', ms: 2600 }, { do: 'afterType' }, { do: 'print' }, { do: 'walk', to: 'printer_spot' }, { do: 'pickup' }, { do: 'walk', to: TARGETS[to].anchor }, { do: 'sit' });
+  } else {
+    a.job.push({ do: 'sit' });
+  }
+  say(a, 'نازل ' + TARGETS[to].label + '…', 2600);
+  setTask(a, 'في الطريق إلى ' + TARGETS[to].label);
+  log(`أمر: «${p.text}» → <b>${a.name}</b>`);
+  nextJob(a);
+  renderPeople();
+}
+
+/* ---------------- الواجهة ---------------- */
+function say(a, text, ms) {
+  a.bubbleEl.textContent = text;
+  a.bubbleEl.classList.add('on');
+  a.bubbleUntil = performance.now() + (ms || 3000);
+}
+function setTask(a, text) {
+  a.task = text;
+  const row = document.querySelector(`[data-prow="${a.id}"] .st`);
+  if (row) row.textContent = text;
+}
+function paintSelection() {
+  actors.forEach(a => {
+    a.actorEl.classList.toggle('sel', a === selected);
+    a.ringEl.style.display = a === selected ? 'block' : 'none';
+  });
+  renderWho(); renderPeople();
+}
+function select(a) { selected = a; paintSelection(); }
+function renderWho() {
+  const w = $('#who');
+  w.innerHTML = actors.map(a => `<button data-who="${a.id}" class="${a === selected ? 'on' : ''}">${a.name}</button>`).join('');
+  w.querySelectorAll('[data-who]').forEach(b => b.onclick = () => select(actors.find(a => a.id === b.dataset.who)));
+}
+function renderPeople() {
+  const list = $('#plist');
+  list.innerHTML = actors.map(a => `<div class="prow ${a === selected ? 'on' : ''}" data-prow="${a.id}">
+      <span class="dot" style="background:${a.state === 'walking' ? '#ff9f45' : a.state === 'playing' ? '#8b7cf6' : a.state === 'typing' ? '#4aa8ff' : '#3ddc97'}"></span>
+      <span><b>${a.name}</b> · ${a.title}</span>
+      <span class="st">${a.task}</span></div>`).join('');
+  list.querySelectorAll('[data-prow]').forEach(r => r.onclick = () => select(actors.find(a => a.id === r.dataset.prow)));
+}
+function log(html) {
+  const l = $('#log');
+  const d = document.createElement('div');
+  d.innerHTML = `<span style="color:#5f7a95">${new Date().toLocaleTimeString('ar-EG', { hour12: false })}</span> · ${html}`;
+  l.prepend(d);
+  if (l.children.length > 40) l.lastChild.remove();
+}
+function toast(msg, err) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.className = 'toast on' + (err ? ' err' : '');
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.className = 'toast' + (err ? ' err' : ''), 2800);
+}
+
+function drawPaths() {
+  const svg = $('#paths');
+  let html = '';
+  actors.forEach(a => {
+    if (!a.path.length) return;
+    const pts = [{ x: a.x, y: a.y }, ...a.path];
+    html += `<polyline points="${pts.map(p => p.x + ',' + p.y).join(' ')}" fill="none" stroke="${a === selected ? '#25d0b4' : '#3f6b8a'}" stroke-width="3" stroke-dasharray="9 7" stroke-linecap="round" opacity=".8"/>`;
+    const last = pts[pts.length - 1];
+    html += `<circle cx="${last.x}" cy="${last.y}" r="16" fill="none" stroke="#25d0b4" stroke-width="2" stroke-dasharray="5 5" opacity=".9"><animate attributeName="r" values="12;20;12" dur="1.6s" repeatCount="indefinite"/></circle>`;
+  });
+  svg.innerHTML = html;
+}
+
+/* ---------------- الكاميرا ---------------- */
+(function camera() {
+  const scene = $('#scene'), floor = $('#floor');
+  let down = false, sx = 0, sy = 0;
+  const cam = { rx: 55, rz: -26, zoom: .92, dx: 0, dy: 0 };
+  const apply = () => {
+    floor.style.setProperty('--rx', cam.rx + 'deg');
+    floor.style.setProperty('--rz', cam.rz + 'deg');
+    floor.style.setProperty('--zoom', cam.zoom);
+    floor.style.transform = `translate(calc(-50% + ${cam.dx}px), calc(-50% + ${cam.dy}px)) rotateX(${cam.rx}deg) rotateZ(${cam.rz}deg) scale(${cam.zoom})`;
+  };
+  const R = 26 * Math.PI / 180, X = 55 * Math.PI / 180;
+  const project = (fx, fy) => {
+    const x = fx - 600, y = fy - 410;
+    const x1 = x * Math.cos(R) + y * Math.sin(R);
+    const y1 = -x * Math.sin(R) + y * Math.cos(R);
+    return { x: x1, y: y1 * Math.cos(X) };
+  };
+  const centerOn = (fx, fy, zoom) => {
+    if (zoom) cam.zoom = zoom;
+    const p = project(fx, fy);
+    cam.dx = -p.x * cam.zoom;
+    cam.dy = -p.y * cam.zoom;
+    apply();
+  };
+  scene.addEventListener('pointerdown', e => { down = true; sx = e.clientX; sy = e.clientY; scene.classList.add('drag'); });
+  scene.addEventListener('pointermove', e => {
+    if (!down) return;
+    cam.dx += e.clientX - sx; cam.dy += e.clientY - sy;
+    sx = e.clientX; sy = e.clientY; apply();
+  });
+  scene.addEventListener('pointerup', () => { down = false; scene.classList.remove('drag'); });
+  scene.addEventListener('wheel', e => { e.preventDefault(); cam.zoom = Math.max(.45, Math.min(2.2, cam.zoom - e.deltaY * .0012)); apply(); }, { passive: false });
+  let fly = null;
+  const flyTo = (fx, fy, zoom, ms = 900) => {
+    const p = project(fx, fy);
+    fly = { dx: -p.x * zoom, dy: -p.y * zoom, zoom, t0: performance.now(), ms, from: { dx: cam.dx, dy: cam.dy, zoom: cam.zoom } };
+  };
+  const tickFly = () => {
+    if (fly) {
+      const k = Math.min(1, (performance.now() - fly.t0) / fly.ms);
+      const e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      cam.dx = fly.from.dx + (fly.dx - fly.from.dx) * e;
+      cam.dy = fly.from.dy + (fly.dy - fly.from.dy) * e;
+      cam.zoom = fly.from.zoom + (fly.zoom - fly.from.zoom) * e;
+      apply();
+      if (k >= 1) fly = null;
+    }
+    requestAnimationFrame(tickFly);
+  };
+  tickFly();
+  apply();
+  window.__cam = { cam, apply, centerOn, flyTo, project, reset: () => { cam.zoom = .92; cam.dx = 0; cam.dy = 0; apply(); } };
+})();
+
+/* ---------------- التشغيل ---------------- */
+buildRooms();
+buildActors();
+renderWho(); renderPeople();
+requestAnimationFrame(t => { lastT = t; loop(t); });
+
+$('#send').onclick = () => { runCommand($('#cmd').value); $('#cmd').value = ''; };
+$('#cmd').addEventListener('keydown', e => { if (e.key === 'Enter') $('#send').click(); });
+const CHIPS = ['روح قسم المبيعات', 'اقعد على الكمبيوتر واطبع ورقة', 'اذهب للملعب والعب مباراة', 'ارجع لمكتبك'];
+$('#chips').innerHTML = CHIPS.map(c => `<span class="chip">${c}</span>`).join('');
+$('#chips').querySelectorAll('.chip').forEach(c => c.onclick = () => runCommand(c.textContent));
+log('النموذج جاهز — اكتب أمر أو اضغط اقتراح.');
+
+window.__live = {
+  runCommand,
+  cam: window.__cam,
+  state: () => actors.map(a => ({ name: a.name, x: Math.round(a.x), y: Math.round(a.y), state: a.state, pose: a.pose, task: a.task })),
+  select: id => select(actors.find(a => a.id === id))
+};
+</script>
+</body>
+</html>
