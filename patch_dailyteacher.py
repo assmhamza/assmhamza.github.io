@@ -57,7 +57,7 @@ function tdReset(slot){ if(!tdCur) return; delete tdCur.pick[slot]; tdRender(); 
 '''
 rep("/* ---- المشاريع ---- */", BLOCK+"\n/* ---- المشاريع ---- */", 'tDaily block')
 if "const BUILD='f118';" not in s:
-    s2=re.sub(r"const BUILD='f\\d+';","const BUILD='f118';",s,count=1)
+    s2=re.sub(r"const BUILD='f\d+';","const BUILD='f118';",s,count=1)
     if s2==s: sys.exit('build bump failed')
     s=s2
     print('patched: build f118')
