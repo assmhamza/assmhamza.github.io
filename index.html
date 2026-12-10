@@ -4064,7 +4064,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f115';
+const BUILD='f116';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
@@ -5440,7 +5440,7 @@ async function sDaily(body){ /* daily2-f115 */
       h+=shufIdx(it.options.length).map(function(i,j){return `<button class="btn sec" style="width:100%;margin-bottom:8px;text-align:right;white-space:pre-wrap" onclick="sDailyPick(${it.slot},${i})">${'أبجدهو'[j]||j+1}. ${esc(it.options[i])}</button>`;}).join('');
     }else{
       h+=it.options.map(function(o,i){const ok=i===it.correct_index, mine=i===it.choice; return `<div style="padding:11px 14px;margin-bottom:8px;border-radius:12px;border:2px solid ${ok?'#16a34a':mine?'#dc2626':'var(--line)'};background:${ok?'#dcfce7':mine?'#fee2e2':'#fff'};white-space:pre-wrap">${'أبجدهو'[i]||i+1}. ${esc(o)}${ok?' ✔':''}</div>`;}).join('');
-      h+=`<div class="pendbar" style="background:${it.correct?'#f0fdf4':'#fef2f2'};border-color:${it.correct?'#86efac':'#fecaca'};color:${it.correct?'#166534':'#991b1b'}">${it.correct?'إجابة صح! +'+pt.per_correct+' نقطة':'إجابة غلط'}${it.explanation?' · '+esc(it.explanation):''}</div>`;
+      h+=`<div class="pendbar" style="background:${it.correct?'#f0fdf4':'#fef2f2'};border-color:${it.correct?'#86efac':'#fecaca'};color:${it.correct?'#166534':'#991b1b'}">${it.correct?(it.points>0?'إجابة صح! +'+it.points+' نقطة':'إجابة صح! اتحسب قبل كده'):'إجابة غلط'}${it.explanation?' · '+esc(it.explanation):''}</div>`;
     }
     h+='</div>';
   });
@@ -5483,7 +5483,7 @@ async function sDailyPick(slot,i){
   try{
     const r=await api(sb.rpc('daily_answer',{p_slot:slot,p_choice:i}));
     if(!r.ok&&r.error!=='already') throw new Error('تعذر تسجيل الإجابة');
-    if(r.ok&&r.correct) toast('إجابة صح! +'+(r.points||0)+' نقطة');
+    if(r.ok&&r.correct) toast(r.points>0?'إجابة صح! +'+r.points+' نقطة':'إجابة صح! السؤال ده اتحسب قبل كده'); /* dailypts-f116 */
     viewStudent('daily');
   }catch(e){ toast(errMsg(e),true); }
 }
