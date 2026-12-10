@@ -32,30 +32,36 @@ body{font-family:'Baloo Bhaijaan 2',system-ui,'Segoe UI',Tahoma,sans-serif;backg
 .pill[data-k="idle"] i{background:var(--red)}
 .pill b{font-weight:800;color:#fff}
 .clock{font-size:clamp(10px,.82vw,12px);font-weight:700;color:#cfc9c1;font-variant-numeric:tabular-nums;white-space:nowrap;margin-inline-start:clamp(4px,.6vw,10px)}
-main{flex:1 1 auto;min-height:0;display:flex;flex-direction:row-reverse;gap:clamp(8px,.9vw,14px);padding:clamp(8px,.9vw,14px)}
-.map{flex:1 1 auto;min-width:0;min-height:0;position:relative;border-radius:16px;background:var(--floor);box-shadow:0 0 0 5px #d5ccc0,0 0 0 8px #b9b0a4,inset 0 2px 8px rgba(120,100,70,.10);overflow:hidden}
-.map::before{content:"";position:absolute;inset:0;background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 2px,rgba(0,0,0,0) 2px 96px);opacity:.5;pointer-events:none}
-.grid{position:absolute;inset:clamp(10px,1.1vw,16px);display:grid;grid-template-columns:1fr 1fr 1fr 27%;grid-template-rows:repeat(6,1fr);gap:clamp(16px,3.1vw,44px)}
-.room{position:relative;border-radius:clamp(10px,1vw,15px);background:linear-gradient(180deg,#e7d6c0,#e0ccb2);border:1.5px solid var(--room-line);box-shadow:0 3px 0 rgba(176,155,124,.35),inset 0 1px 0 rgba(255,255,255,.55);transition:box-shadow .3s,border-color .3s}
-.room.busy{border-color:#e2a94a;box-shadow:0 3px 0 rgba(200,150,60,.45),0 0 0 3px rgba(242,162,39,.22),inset 0 1px 0 rgba(255,255,255,.55)}
-.room .bars{position:absolute;top:9%;inset-inline:8%;display:flex;justify-content:space-between;pointer-events:none}
-.room .bars i{display:block;width:33%;height:clamp(6px,.75vh,11px);background:#1c1b1f;border-radius:3px;box-shadow:0 1px 0 rgba(0,0,0,.2)}
-.room .plate{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);background:#fff;border-radius:999px;padding:clamp(3px,.55vh,6px) clamp(10px,1.1vw,18px);font-size:clamp(9.5px,.98vw,14px);font-weight:800;color:#1b1a18;white-space:nowrap;box-shadow:0 2px 5px rgba(140,115,75,.22);z-index:3}
-.room .desks{position:absolute;bottom:22%;inset-inline:12%;display:flex;justify-content:space-between;pointer-events:none}
-.room .desks i{display:block;width:24%;height:clamp(5px,.62vh,9px);background:#fff;border-radius:3px;box-shadow:0 1px 2px rgba(140,115,75,.18)}
-.room .plant{position:absolute;top:7%;inset-inline-end:5%;width:clamp(13px,1.5vw,22px);height:clamp(13px,1.5vw,22px);border-radius:50%;background:#3f9b62;box-shadow:0 0 0 3px rgba(63,155,98,.28),inset 0 -2px 3px rgba(0,0,0,.18);z-index:2}
-.room.teal{background:linear-gradient(180deg,#e7efe9,#dcebe4);border-color:#c3d6cc}
-.room.lilac{background:linear-gradient(180deg,#e9e9f1,#e2e2ee);border-color:#cbcbdd}
-.room .roundTable{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:46%;aspect-ratio:1;border-radius:50%;background:#dcc8ab;border:2px solid #cbb597;box-shadow:0 4px 0 rgba(150,125,90,.2)}
-.room .chairs i{position:absolute;width:clamp(10px,1.1vw,16px);height:clamp(10px,1.1vw,16px);border-radius:50%;background:#cfc8bb;box-shadow:0 1px 2px rgba(0,0,0,.12)}
-.room .mplate{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);background:#fff;border-radius:999px;padding:2px clamp(7px,.8vw,12px);font-size:clamp(8px,.78vw,11px);font-weight:800;box-shadow:0 2px 5px rgba(140,115,75,.2);z-index:3}
-.seat{position:absolute;width:clamp(14px,1.55vw,26px);height:clamp(14px,1.55vw,26px);border-radius:50%;background:#dad4c9;box-shadow:inset 0 -2px 3px rgba(0,0,0,.07),0 1px 2px rgba(120,100,70,.16);transform:translate(-50%,-50%);z-index:1}
+main{flex:1 1 auto;min-height:0;display:flex;flex-direction:row-reverse;gap:clamp(8px,.9vw,14px);padding:clamp(6px,.8vw,12px)}
+.map{flex:1 1 auto;min-width:0;min-height:0;position:relative;border-radius:16px;background:var(--floor);box-shadow:0 0 0 4px #d9d0c4,0 0 0 6px #c3bab0,inset 0 1px 4px rgba(120,100,70,.10);overflow:hidden}
+.map::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(0,0,0,0) 0 24px,rgba(0,0,0,.024) 24px 48px,rgba(0,0,0,.008) 48px 72px,rgba(0,0,0,.017) 72px 96px);pointer-events:none}
+.grid{position:absolute;inset:clamp(10px,1.1vw,18px);display:flex;flex-direction:row-reverse;gap:clamp(12px,2.2vw,38px)}
+.tallcol{width:25%;flex:0 0 25%;display:flex;flex-direction:column;gap:clamp(10px,2vh,26px)}
+.rooms{flex:1 1 auto;min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,auto);align-content:space-between;column-gap:clamp(12px,2.2vw,38px);row-gap:clamp(10px,2vh,26px)}
+/* ---------- room card ---------- */
+.room{position:relative;background:linear-gradient(180deg,#ead9c4,#e4d0b8);border:1px solid rgba(186,160,126,.55);border-radius:clamp(12px,1.6vw,22px);box-shadow:0 12px 20px -12px rgba(150,125,90,.75),0 3px 6px -3px rgba(150,125,90,.25),inset 0 1px 0 rgba(255,255,255,.6);transition:box-shadow .3s,border-color .3s}
+.room.r{aspect-ratio:2.44}
+.room.busy{border-color:rgba(226,169,74,.85);box-shadow:0 12px 20px -12px rgba(150,125,90,.75),0 0 0 3px rgba(242,162,39,.22),inset 0 1px 0 rgba(255,255,255,.6)}
+.room .bars{position:absolute;top:9%;inset-inline:12%;display:flex;justify-content:space-between;pointer-events:none}
+.room .bars i{display:block;width:24%;height:clamp(4px,.72vh,11px);background:#1a191e;border-radius:999px}
+.room .plate{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);background:#fffdfa;border:1px solid rgba(120,100,70,.10);border-radius:999px;padding:clamp(1px,.45vh,5px) clamp(8px,1vw,16px);font-size:clamp(8px,1.05vw,15px);font-weight:800;color:#1b1a18;white-space:nowrap;z-index:3}
+.room .desks{position:absolute;top:79%;inset-inline:14%;display:flex;justify-content:space-between;pointer-events:none}
+.room .desks i{display:block;width:17%;height:clamp(3px,.6vh,9px);background:#fffdfa;border-radius:3px;box-shadow:0 1px 1px rgba(140,115,75,.10)}
+.room .plant{position:absolute;top:2%;right:-1%;width:clamp(11px,1.6vw,22px);height:clamp(11px,1.6vw,22px);border-radius:50%;background:radial-gradient(circle at 36% 30%,#93bd8f,#6f9a6e 66%,#5c845c);box-shadow:0 2px 5px -1px rgba(80,100,75,.45);z-index:2}
+.room.teal{background:linear-gradient(180deg,#e1ebe4,#d6e4dc);border-color:rgba(160,190,175,.55)}
+.room.lilac{background:linear-gradient(180deg,#e8e6f0,#dedcec);border-color:rgba(175,172,200,.55)}
+.room .roundTable{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);width:45%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 34%,#e6d3b6,#d7c1a1);box-shadow:0 8px 14px -8px rgba(140,115,80,.65)}
+.room .chairs i{position:absolute;width:clamp(8px,1.15vw,16px);height:clamp(8px,1.15vw,16px);border-radius:50%;background:#cdc7ba;box-shadow:0 1px 2px rgba(0,0,0,.10)}
+.room .mplate{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);background:#fffdfa;border:1px solid rgba(120,100,70,.10);border-radius:999px;padding:1px clamp(7px,.8vw,13px);font-size:clamp(8px,.85vw,12px);font-weight:800;white-space:nowrap;z-index:3}
+/* floor seats */
+.seat{position:absolute;width:clamp(13px,1.65vw,23px);height:clamp(13px,1.65vw,23px);border-radius:50%;background:#c7c1b7;transform:translate(-50%,-50%);z-index:1}
 /* ---------- actors ---------- */
 .actor{position:absolute;left:0;top:0;width:0;height:0;z-index:8;transition:left 1.35s cubic-bezier(.42,.02,.58,1),top 1.35s cubic-bezier(.42,.02,.58,1)}
-.actor .av{position:absolute;left:0;bottom:0;transform:translate(-50%,0);width:clamp(22px,2.35vw,34px);height:clamp(22px,2.35vw,34px);border-radius:50%;display:grid;place-items:center;font-size:clamp(11px,1.2vw,17px);background:#e9e2d8;box-shadow:0 0 0 2.5px #fff,0 4px 10px -4px rgba(60,45,20,.55)}
-.actor .nm{position:absolute;left:0;bottom:clamp(24px,2.6vw,37px);transform:translateX(-50%);background:#fff;font-size:clamp(8.5px,.8vw,11.5px);font-weight:800;padding:1px clamp(6px,.7vw,11px);border-radius:999px;white-space:nowrap;border:1.5px solid #d9d2c7;box-shadow:0 2px 5px rgba(120,96,54,.2)}
-.actor .tk{position:absolute;left:0;bottom:clamp(46px,5vw,70px);transform:translateX(-50%);display:none;align-items:center;gap:5px;max-width:clamp(110px,14vw,200px);background:#131215;color:#fff;font-size:clamp(8px,.76vw,11px);font-weight:700;padding:clamp(3px,.4vh,5px) clamp(7px,.7vw,11px);border-radius:9px;white-space:nowrap;overflow:hidden;box-shadow:0 6px 16px -8px rgba(0,0,0,.65)}
-.actor .tk::after{content:"";position:absolute;left:50%;bottom:-4px;width:8px;height:8px;background:#131215;transform:translateX(-50%) rotate(45deg);border-radius:1px}
+.actor .av{position:absolute;left:0;bottom:0;transform:translate(-50%,0);width:clamp(26px,2.75vw,40px);height:clamp(24px,2.5vw,36px)}
+.actor .av svg{display:block;width:100%;height:100%;overflow:visible}
+.actor .nm{position:absolute;left:0;bottom:clamp(25px,2.6vw,37px);transform:translateX(-50%);background:#fff;font-size:clamp(8px,.78vw,11.5px);font-weight:800;line-height:1.6;padding:0 clamp(5px,.6vw,9px);border-radius:999px;white-space:nowrap;border:1.6px solid var(--ring,#d9d2c7);box-shadow:0 2px 5px -1px rgba(120,96,54,.3)}
+.actor .tk{position:absolute;left:0;bottom:clamp(44px,4.7vw,68px);transform:translateX(-50%);display:none;align-items:center;gap:5px;max-width:clamp(110px,14vw,210px);background:#131215;color:#fff;font-size:clamp(7.5px,.75vw,11px);font-weight:700;padding:clamp(2px,.4vh,5px) clamp(6px,.7vw,11px);border-radius:999px;white-space:nowrap;overflow:hidden;box-shadow:0 6px 16px -8px rgba(0,0,0,.65)}
+.actor .tk::after{content:"";position:absolute;left:50%;bottom:-3px;width:7px;height:7px;background:#131215;transform:translateX(-50%) rotate(45deg);border-radius:1px}
 .actor.has-task .tk{display:flex}
 .actor .tk .dot{width:5px;height:5px;border-radius:50%;flex:0 0 auto}
 .actor[data-st="work"] .tk .dot{background:var(--yellow)}
@@ -108,9 +114,15 @@ main{flex:1 1 auto;min-height:0;display:flex;flex-direction:row-reverse;gap:clam
   .h-title{margin-inline-end:0;flex:1 1 auto}
   .pills{order:3;width:100%;justify-content:space-between}
   .clock{order:4;margin:0}
-  .map{flex:0 0 auto;height:min(72vh,560px)}
-  .grid{grid-template-columns:1fr 1fr;grid-template-rows:repeat(7,minmax(52px,1fr));inset:8px}
-  .grid .room{grid-area:auto!important}
+  .map{flex:0 0 auto;height:auto;min-height:0;padding:8px}
+  .grid{position:relative;inset:auto;flex-direction:column;gap:8px}
+  .tallcol{width:auto;flex:0 0 auto;flex-direction:row;gap:8px}
+  .tallcol .room{flex:1 1 0;min-height:clamp(120px,26vh,190px)}
+  .rooms{grid-template-columns:1fr 1fr;row-gap:8px;column-gap:8px}
+  .room.r{aspect-ratio:2.1}
+  .room .plate{font-size:11px}
+  .room .bars i{height:7px}
+  .seat{width:16px;height:16px}
   .panel{width:auto;flex:0 0 auto;min-width:0;overflow:visible}
   .list{overflow:visible}
   .card{padding:11px}
@@ -172,26 +184,26 @@ main{flex:1 1 auto;min-height:0;display:flex;flex-direction:row-reverse;gap:clam
 <script>
 /* ================== data ================== */
 const ROOMS=[
- {id:'manager', name:'مكتب المدير', area:'1/4/4/5', kind:'teal'},
- {id:'meeting', name:'الاجتماعات', area:'4/4/7/5', kind:'lilac'},
- {id:'content', name:'المحتوى', area:'1/3/3/4'},
- {id:'design', name:'الكتيب والتصميم', area:'1/2/3/3'},
- {id:'strategy', name:'الحسابات والاستراتيجية', area:'1/1/3/2'},
- {id:'social', name:'السوشيال ميديا', area:'3/3/5/4'},
- {id:'media', name:'الميديا بانج', area:'3/2/5/3'},
- {id:'video', name:'الفيديو والموشن', area:'3/1/5/2'},
- {id:'lab', name:'المعمل', area:'5/3/7/4'},
- {id:'library', name:'المكتبة', area:'5/2/7/3'},
- {id:'exams', name:'الاختبارات', area:'5/1/7/2'}
+ {id:'manager', name:'مكتب المدير', kind:'teal'},
+ {id:'meeting', name:'الاجتماعات', kind:'lilac'},
+ {id:'strategy', name:'الحسابات والاستراتيجية'},
+ {id:'design', name:'الكتيب والتصميم'},
+ {id:'content', name:'المحتوى'},
+ {id:'video', name:'الفيديو والموشن'},
+ {id:'media', name:'الميديا بانج'},
+ {id:'social', name:'السوشيال ميديا'},
+ {id:'library', name:'المكتبة'},
+ {id:'lab', name:'المعمل'},
+ {id:'exams', name:'الاختبارات'}
 ];
 const PEOPLE=[
- {id:'youssef', name:'يوسف', role:'مصمم', face:'🧑‍🎨', tint:'#2f6fb3'},
- {id:'mariam', name:'مريم', role:'كوبي رايتر', face:'👩‍💼', tint:'#c46a9b'},
- {id:'karim', name:'كريم', role:'مونتير وموشن', face:'🧑‍💻', tint:'#3d8f63'},
- {id:'salma', name:'سلمى', role:'سوشيال ميديا', face:'👩‍🔬', tint:'#a3569b'},
- {id:'nour', name:'نور', role:'جرافيك ديزاينر', face:'🧑‍🏫', tint:'#8a6ad0'},
- {id:'shahd', name:'شهد', role:'كاتبة محتوى', face:'👩‍💻', tint:'#3f7fbf'},
- {id:'hoda', name:'هدى', role:'كوبي رايتر', face:'👩‍🎨', tint:'#c99a2e'}
+ {id:'youssef', name:'يوسف', role:'مصمم', tint:'#4a5a7d', hair:'#8d5a38'},
+ {id:'mariam', name:'مريم', role:'كوبي رايتر', tint:'#b5638f', hair:'#3a2a22'},
+ {id:'karim', name:'كريم', role:'مونتير وموشن', tint:'#4e9695', hair:'#a4653c'},
+ {id:'salma', name:'سلمى', role:'سوشيال ميديا', tint:'#7d6bb0', hair:'#4a3226'},
+ {id:'nour', name:'نور', role:'جرافيك ديزاينر', tint:'#b58b4a', hair:'#2f231c'},
+ {id:'shahd', name:'شهد', role:'كاتبة محتوى', tint:'#4a7fa5', hair:'#5a3b2a'},
+ {id:'hoda', name:'هدى', role:'كوبي رايتر', tint:'#a85f4e', hair:'#33241d'}
 ];
 const ROUTES=[
  {room:'library', re:/(مراجع|واجب|كتاب|مكتبه|مذاكره)/},
@@ -231,13 +243,14 @@ const roomById=id=>ROOMS.find(r=>r.id===id)||ROOMS[0];
 const personById=id=>PEOPLE.find(p=>p.id===id);
 /* ================== build ================== */
 const mapEl=$('#map'), gridEl=$('#grid'), roomEls={};
+const tallCol=el('div','tallcol'), roomsWrap=el('div','rooms');
 ROOMS.forEach(r=>{
-  const d=el('div','room'+(r.kind?' '+r.kind:'')); d.dataset.room=r.id; d.style.gridArea=r.area;
-  if(r.kind==='teal'||r.kind==='lilac'){
+  const tall=(r.kind==='teal'||r.kind==='lilac');
+  const d=el('div','room'+(tall?' '+r.kind:' r')); d.dataset.room=r.id;
+  if(tall){
     const rt=el('div','roundTable');
     const ch=el('div','chairs');
-    const pos=[[14,12],[64,12],[6,44],[76,44],[30,74],[58,74]];
-    pos.forEach(p=>{ const i=el('i'); i.style.left=p[0]+'%'; i.style.top=p[1]+'%'; ch.appendChild(i); });
+    [[16,10],[62,10],[6,42],[74,42],[30,72],[56,72]].forEach(p=>{const i=el('i');i.style.left=p[0]+'%';i.style.top=p[1]+'%';ch.appendChild(i);});
     const mp=el('div','mplate'); mp.textContent=r.name;
     d.append(rt,ch,mp);
   }else{
@@ -247,17 +260,38 @@ ROOMS.forEach(r=>{
     const plant=el('div','plant');
     d.append(bars,plate,desks,plant);
   }
-  gridEl.appendChild(d); roomEls[r.id]=d;
+  (tall?tallCol:roomsWrap).appendChild(d); roomEls[r.id]=d;
 });
+gridEl.append(tallCol,roomsWrap);
 (function seats(){
-  const pts=[[25,16],[25,50],[25,83],[50,16],[50,50],[50,83],[75,16],[75,50],[75,83],[87,33],[87,66],[12,33],[12,66]];
-  pts.forEach(p=>{ const s=el('div','seat'); s.style.left=p[0]+'%'; s.style.top=p[1]+'%'; mapEl.appendChild(s); });
+  [[22,18],[22,50],[22,82],[50,18],[50,50],[50,82],[78,18],[78,50],[78,82],[90,34],[90,66],[9,34],[9,66]]
+   .forEach(p=>{const s=el('div','seat');s.style.left=p[0]+'%';s.style.top=p[1]+'%';mapEl.appendChild(s);});
 })();
+/* ---- character component (SVG blob, same build as the reference) ---- */
+function shade(hex,amt){
+  const n=parseInt(hex.slice(1),16), r=(n>>16)&255, g=(n>>8)&255, b=n&255;
+  const f=a=>Math.max(0,Math.min(255,Math.round(amt<0?a+a*amt:a+(255-a)*amt)));
+  return '#'+[f(r),f(g),f(b)].map(v=>v.toString(16).padStart(2,'0')).join('');
+}
+function personSVG(p){
+  const gid='g_'+p.id, bid='b_'+p.id, l=shade(p.tint,.32), d=shade(p.tint,-.34), hair=p.hair||'#a4653c';
+  return '<svg viewBox="0 0 60 54" aria-hidden="true">'
+   +'<defs><radialGradient id="'+gid+'" cx="37%" cy="28%" r="80%">'
+   +'<stop offset="0" stop-color="'+l+'"/><stop offset=".52" stop-color="'+p.tint+'"/><stop offset="1" stop-color="'+d+'"/></radialGradient>'
+   +'<filter id="'+bid+'" x="-70%" y="-70%" width="240%" height="240%"><feGaussianBlur stdDeviation="2.4"/></filter></defs>'
+   +'<ellipse cx="30" cy="38" rx="19" ry="7" fill="#6f6a5e" opacity=".28" filter="url(#'+bid+')"/>'
+   +'<ellipse cx="14.4" cy="26" rx="4" ry="4.8" fill="#b06a45"/>'
+   +'<ellipse cx="45.6" cy="26" rx="4" ry="4.8" fill="#b06a45"/>'
+   +'<ellipse cx="30" cy="27" rx="15.2" ry="11.8" fill="url(#'+gid+')"/>'
+   +'<ellipse cx="30" cy="20.6" rx="11.4" ry="8.7" fill="'+hair+'"/>'
+   +'<ellipse cx="30" cy="26.6" rx="9.4" ry="8.3" fill="#241816"/>'
+   +'</svg>';
+}
 const actorEls={};
 PEOPLE.forEach(p=>{
   const a=el('div','actor'); a.dataset.p=p.id; a.dataset.st='idle';
-  const av=el('div','av'); av.textContent=p.face;
-  const nm=el('div','nm'); nm.textContent=p.name; nm.style.borderColor=p.tint;
+  const av=el('div','av'); av.innerHTML=personSVG(p);
+  const nm=el('div','nm'); nm.textContent=p.name; nm.style.setProperty('--ring',shade(p.tint,-.12));
   const tk=el('div','tk'); const dot=el('span','dot'); const tkt=el('span'); tkt.className='tktxt';
   tk.append(dot,tkt); a.append(av,nm,tk); mapEl.appendChild(a); actorEls[p.id]=a;
 });
