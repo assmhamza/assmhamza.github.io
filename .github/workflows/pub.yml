@@ -1,0 +1,16 @@
+name: pub
+on:
+  push:
+    paths:
+      - 'patch_dailyteacher.py'
+      - '.github/workflows/pub.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  run:
+    if: ${{ hashFiles('patch_dailyteacher.py') != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 patch_dailyteacher.py
