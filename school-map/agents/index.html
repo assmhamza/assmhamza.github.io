@@ -290,14 +290,14 @@ ROOMS.forEach(r=>{
   if(r.wide) d.style.gridColumn='span 2';
   const f=el('div','floor'); f.style.background=r.floor;
   const nm=el('div','name'); const sp=el('span'); sp.textContent=r.name; nm.appendChild(sp);
-  const desk=el('div','desk'); desk.style.cssText='inset-inline-start:14%;top:56%;width:52%';
+  const desk=el('div','desk'); desk.style.cssText='inset-inline-start:'+(r.wide?'30%':'14%')+';top:56%;width:'+(r.wide?'26%':'52%')+'';
   const mon=el('div','mon'); const top=el('div','top'); desk.append(mon,top);
   const pl1=el('div','plant l'), pl2=el('div','plant r');
   d.append(f,nm,desk,pl1,pl2);
   const a=agentByRoom(r.id);
   if(a){
     const p=el('div','person'); p.dataset.p=a.id;
-    p.style.cssText='left:30%;top:20%;width:34%;--ring:'+shade(a.tint,-.1);
+    p.style.cssText='left:'+(r.wide?'25%':'30%')+';top:20%;width:'+(r.wide?'17%':'34%')+';--ring:'+shade(a.tint,-.1);
     p.innerHTML=personSVG(a);
     const lbl=el('div','lbl'); lbl.textContent=a.name;
     const tk=el('div','task'); tk.className='task tk';
