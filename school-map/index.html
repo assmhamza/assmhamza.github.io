@@ -33,7 +33,7 @@ body{font-family:'Baloo Bhaijaan 2',system-ui,'Segoe UI',Tahoma,sans-serif;backg
 .pill b{font-weight:800;color:#fff}
 .clock{font-size:clamp(10px,.82vw,12px);font-weight:700;color:#cfc9c1;font-variant-numeric:tabular-nums;white-space:nowrap;margin-inline-start:clamp(4px,.6vw,10px)}
 main{flex:1 1 auto;min-height:0;display:flex;flex-direction:row-reverse;gap:clamp(8px,.9vw,14px);padding:clamp(8px,.9vw,14px)}
-.map{flex:1 1 auto;min-width:0;min-height:0;position:relative;border-radius:16px;background:var(--floor);box-shadow:0 0 0 4px #cfc6ba,0 0 0 6px #b9b0a4,inset 0 2px 6px rgba(120,100,70,.10);overflow:hidden}
+.map{flex:1 1 auto;min-width:0;min-height:0;position:relative;border-radius:16px;background:var(--floor);box-shadow:0 0 0 5px #d5ccc0,0 0 0 8px #b9b0a4,inset 0 2px 8px rgba(120,100,70,.10);overflow:hidden}
 .map::before{content:"";position:absolute;inset:0;background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 2px,rgba(0,0,0,0) 2px 96px);opacity:.5;pointer-events:none}
 .grid{position:absolute;inset:clamp(10px,1.1vw,16px);display:grid;grid-template-columns:1fr 1fr 1fr 27%;grid-template-rows:repeat(6,1fr);gap:clamp(16px,3.1vw,44px)}
 .room{position:relative;border-radius:clamp(10px,1vw,15px);background:linear-gradient(180deg,#e7d6c0,#e0ccb2);border:1.5px solid var(--room-line);box-shadow:0 3px 0 rgba(176,155,124,.35),inset 0 1px 0 rgba(255,255,255,.55);transition:box-shadow .3s,border-color .3s}
@@ -267,11 +267,10 @@ function roomPoint(roomId,slot){
   const slots=3, i=(slot||0)%slots, step=r.width/(slots+1);
   return {x:r.left-m.left+step*(i+1), y:r.top-m.top+r.height*0.78};
 }
+const HOME_SLOTS=[[25,20],[25,52],[25,84],[50,20],[50,52],[50,84],[75,20],[75,52],[75,84],[87,36],[87,68],[12,36]];
 function homePoint(pi){
-  const m=mapBox(), cols=4, band=26, row=Math.floor(pi/cols);
-  const x=m.width*0.06+(pi%cols)*(m.width*0.235)+(row%2)*m.width*0.10;
-  const y=m.height-band-row*30;
-  return {x,y};
+  const m=mapBox(), s=HOME_SLOTS[pi%HOME_SLOTS.length];
+  return {x:m.width*s[0]/100, y:m.height*s[1]/100};
 }
 function place(id,x,y,walk){
   const a=actorEls[id];
