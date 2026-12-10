@@ -37,6 +37,7 @@ main{flex:1 1 auto;min-height:0;display:flex;flex-direction:row-reverse;gap:clam
 .map::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(0,0,0,0) 0 24px,rgba(0,0,0,.024) 24px 48px,rgba(0,0,0,.008) 48px 72px,rgba(0,0,0,.017) 72px 96px);pointer-events:none}
 .grid{position:absolute;inset:clamp(10px,1.1vw,18px);display:flex;flex-direction:row-reverse;gap:clamp(12px,2.2vw,38px)}
 .tallcol{width:25%;flex:0 0 25%;display:flex;flex-direction:column;gap:clamp(10px,2vh,26px)}
+.tallcol .room{flex:1 1 0;min-height:0}
 .rooms{flex:1 1 auto;min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,auto);align-content:space-between;column-gap:clamp(12px,2.2vw,38px);row-gap:clamp(10px,2vh,26px)}
 /* ---------- room card ---------- */
 .room{position:relative;background:linear-gradient(180deg,#ead9c4,#e4d0b8);border:1px solid rgba(186,160,126,.55);border-radius:clamp(12px,1.6vw,22px);box-shadow:0 12px 20px -12px rgba(150,125,90,.75),0 3px 6px -3px rgba(150,125,90,.25),inset 0 1px 0 rgba(255,255,255,.6);transition:box-shadow .3s,border-color .3s}
@@ -57,10 +58,10 @@ main{flex:1 1 auto;min-height:0;display:flex;flex-direction:row-reverse;gap:clam
 .seat{position:absolute;width:clamp(13px,1.65vw,23px);height:clamp(13px,1.65vw,23px);border-radius:50%;background:#c7c1b7;transform:translate(-50%,-50%);z-index:1}
 /* ---------- actors ---------- */
 .actor{position:absolute;left:0;top:0;width:0;height:0;z-index:8;transition:left 1.35s cubic-bezier(.42,.02,.58,1),top 1.35s cubic-bezier(.42,.02,.58,1)}
-.actor .av{position:absolute;left:0;bottom:0;transform:translate(-50%,0);width:clamp(26px,2.75vw,40px);height:clamp(24px,2.5vw,36px)}
+.actor .av{position:absolute;left:0;bottom:0;transform:translate(-50%,0);width:clamp(30px,3.2vw,46px);height:clamp(28px,3vw,43px)}
 .actor .av svg{display:block;width:100%;height:100%;overflow:visible}
-.actor .nm{position:absolute;left:0;bottom:clamp(25px,2.6vw,37px);transform:translateX(-50%);background:#fff;font-size:clamp(8px,.78vw,11.5px);font-weight:800;line-height:1.6;padding:0 clamp(5px,.6vw,9px);border-radius:999px;white-space:nowrap;border:1.6px solid var(--ring,#d9d2c7);box-shadow:0 2px 5px -1px rgba(120,96,54,.3)}
-.actor .tk{position:absolute;left:0;bottom:clamp(44px,4.7vw,68px);transform:translateX(-50%);display:none;align-items:center;gap:5px;max-width:clamp(110px,14vw,210px);background:#131215;color:#fff;font-size:clamp(7.5px,.75vw,11px);font-weight:700;padding:clamp(2px,.4vh,5px) clamp(6px,.7vw,11px);border-radius:999px;white-space:nowrap;overflow:hidden;box-shadow:0 6px 16px -8px rgba(0,0,0,.65)}
+.actor .nm{position:absolute;left:0;bottom:clamp(28px,2.95vw,42px);transform:translateX(-50%);background:#fff;font-size:clamp(8px,.78vw,11.5px);font-weight:800;line-height:1.6;padding:0 clamp(5px,.6vw,9px);border-radius:999px;white-space:nowrap;border:1.6px solid var(--ring,#d9d2c7);box-shadow:0 2px 5px -1px rgba(120,96,54,.3)}
+.actor .tk{position:absolute;left:0;bottom:clamp(48px,5.1vw,74px);transform:translateX(-50%);display:none;align-items:center;gap:5px;max-width:clamp(110px,14vw,210px);background:#131215;color:#fff;font-size:clamp(7.5px,.75vw,11px);font-weight:700;padding:clamp(2px,.4vh,5px) clamp(6px,.7vw,11px);border-radius:999px;white-space:nowrap;overflow:hidden;box-shadow:0 6px 16px -8px rgba(0,0,0,.65)}
 .actor .tk::after{content:"";position:absolute;left:50%;bottom:-3px;width:7px;height:7px;background:#131215;transform:translateX(-50%) rotate(45deg);border-radius:1px}
 .actor.has-task .tk{display:flex}
 .actor .tk .dot{width:5px;height:5px;border-radius:50%;flex:0 0 auto}
