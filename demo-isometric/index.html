@@ -173,7 +173,7 @@
     desks:   {label:'المكاتب',     color:'#2f9e6b', mat:[1.7,3.6,6.5,6.7],  spots:[[2.9,3.4],[5.3,3.4],[2.0,5.4]], labelPt:[2.2,4.0,0]},
     lab:     {label:'المعمل',      color:'#8a63d2', mat:[7.2,2.2,10.5,6.2], spots:[[8.2,5.8],[9.6,5.8],[7.3,5.9]], labelPt:[8.0,2.5,0]},
     library: {label:'المكتبة',     color:'#d98a2b', mat:[0.9,6.5,3.8,9.7],  spots:[[2.4,8.1],[2.3,9.2],[3.6,8.6]], labelPt:[1.0,7.0,0]},
-    challenge:{label:'تحدي اليوم', color:'#e0a800', mat:[5.3,7.2,7.8,9.7],  spots:[[5.85,7.85],[7.15,8.35],[6.5,9.15]], labelPt:[6.2,7.7,0]}
+    challenge:{label:'تحدي اليوم', color:'#e0a800', mat:[5.3,7.2,7.8,9.7],  spots:[[5.85,7.85],[7.15,8.35],[6.5,9.15]], labelPt:[7.3,9.6,0]}
   };
   Object.keys(ZONES).forEach(function(id){
     var z=ZONES[id], m=z.mat;
@@ -470,7 +470,8 @@
   var stage=document.getElementById('stage'), scene=document.getElementById('scene');
   function fit(){
     var w=stage.clientWidth||800;
-    var s=Math.min(1, w/SW);
+    var hRoom=(window.innerHeight||800)-330;
+    var s=Math.max(0.42, Math.min(1, w/SW, hRoom/SH));
     scene.style.transform='scale('+s+')';
     stage.style.height=(SH*s)+'px';
     document.documentElement.style.setProperty('--inv',(1/s).toFixed(3));
