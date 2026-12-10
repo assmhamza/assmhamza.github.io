@@ -45,7 +45,7 @@
   .zone:hover .tag, .zone:focus-visible .tag{background:#2f6fd0; color:#fff; border-color:#2f6fd0}
   .zone:active .tag{transform:scale(.96)}
 
-  .actor{position:absolute; width:0; height:0; will-change:transform}
+  .actor{position:absolute; left:0; top:0; width:0; height:0; will-change:transform}
   .actor .body{position:absolute; left:0; bottom:0; transform:translateX(-50%); transform-origin:bottom center}
   .actor svg.fig{display:block; width:calc(56px * var(--inv)); height:calc(96px * var(--inv)); overflow:visible}
   .actor .name{
@@ -165,11 +165,11 @@
 
   /* ---------- zones ---------- */
   var ZONES={
-    board:   {label:'السبورة',     color:'#5b8def', mat:[1.3,0.8,5.6,2.8],  spots:[[2.6,2.3],[3.9,2.3],[5.0,2.3]], labelPt:[2.7,0.9,150]},
-    desks:   {label:'المكاتب',     color:'#2f9e6b', mat:[1.7,3.6,6.5,6.7],  spots:[[2.9,3.4],[5.3,3.4],[2.0,5.4]], labelPt:[2.4,6.35,55]},
-    lab:     {label:'المعمل',      color:'#8a63d2', mat:[7.2,2.2,10.5,6.2], spots:[[8.2,5.8],[9.6,5.8],[7.3,5.9]], labelPt:[10.3,4.6,60]},
-    library: {label:'المكتبة',     color:'#d98a2b', mat:[0.9,6.5,3.8,9.7],  spots:[[2.4,8.1],[2.3,9.2],[3.6,8.6]], labelPt:[1.4,9.7,60]},
-    challenge:{label:'تحدي اليوم', color:'#e0a800', mat:[5.3,7.2,7.8,9.7],  spots:[[6.0,7.9],[6.9,8.1],[6.5,9.0]], labelPt:[6.5,10.5,45]}
+    board:   {label:'السبورة',     color:'#5b8def', mat:[1.3,0.8,5.6,2.8],  spots:[[2.6,2.3],[3.9,2.3],[5.0,2.3]], labelPt:[3.4,1.9,175]},
+    desks:   {label:'المكاتب',     color:'#2f9e6b', mat:[1.7,3.6,6.5,6.7],  spots:[[2.9,3.4],[5.3,3.4],[2.0,5.4]], labelPt:[3.7,5.0,155]},
+    lab:     {label:'المعمل',      color:'#8a63d2', mat:[7.2,2.2,10.5,6.2], spots:[[8.2,5.8],[9.6,5.8],[7.3,5.9]], labelPt:[8.6,3.7,165]},
+    library: {label:'المكتبة',     color:'#d98a2b', mat:[0.9,6.5,3.8,9.7],  spots:[[2.4,8.1],[2.3,9.2],[3.6,8.6]], labelPt:[2.3,7.2,150]},
+    challenge:{label:'تحدي اليوم', color:'#e0a800', mat:[5.3,7.2,7.8,9.7],  spots:[[6.0,7.9],[6.9,8.1],[6.5,9.0]], labelPt:[6.5,10.3,45]}
   };
   Object.keys(ZONES).forEach(function(id){
     var z=ZONES[id], m=z.mat;
@@ -178,9 +178,9 @@
 
   /* ---------- furniture ---------- */
   var BOXES=[], BLOCK=new Set();
-  function box(x,y,w,d,h,c,z0){
+  function box(x,y,w,d,h,c,z0,first){
     z0=z0||0;
-    BOXES.push({x:x,y:y,w:w,d:d,h:h,z0:z0,c:c});
+    BOXES.push({x:x,y:y,w:w,d:d,h:h,z0:z0,c:c,first:!!first});
     if(z0+h>0.3){
       var pad=0.22;
       for(var cx=0;cx<=24;cx++) for(var cy=0;cy<=24;cy++){
@@ -220,8 +220,8 @@
     }
   }
   // whiteboard
-  box(1.55,1.00,3.70,0.18,1.62,{top:'#a8c0e2',right:'#8aa8d2',front:'#a8c0e2'});
-  box(1.66,1.18,3.48,0.05,1.42,{top:'#ffffff',right:'#f2f7ff',front:'#ffffff'});
+  box(1.55,1.00,3.70,0.18,1.62,{top:'#a8c0e2',right:'#8aa8d2',front:'#a8c0e2'},0,true);
+  box(1.66,1.18,3.48,0.05,1.42,{top:'#ffffff',right:'#f2f7ff',front:'#ffffff'},0,true);
   // desks
   desk(2.0,4.0); desk(4.4,4.0); desk(3.4,5.5);
   // lab
@@ -242,9 +242,9 @@
     if(b.z0>0) return;
     poly([P(b.x,b.y),P(b.x+b.w,b.y),P(b.x+b.w,b.y+b.d),P(b.x,b.y+b.d)], '#1f3b63', {opacity:'0.07','transform':'translate(0,2)'});
   });
-  // paint back-to-front
-  BOXES.sort(function(a,b){ return (a.x+a.w+a.y+a.d)-(b.x+b.w+b.y+b.d); });
-  BOXES.forEach(paint);
+  // paint back-to-front (the whiteboard is painted first, it sits at the back)
+  BOXES.filter(function(b){return b.first;}).forEach(paint);
+  BOXES.filter(function(b){return !b.first;}).sort(function(a,b){ return (a.x+a.w+a.y+a.d)-(b.x+b.w+b.y+b.d); }).forEach(paint);
   // glow ring on the challenge platform
   var ring=poly([P(6.15,8.05,0.25*ZU),P(6.95,8.05,0.25*ZU),P(6.95,8.85,0.25*ZU),P(6.15,8.85,0.25*ZU)],'none',{'stroke':'#e0a800','stroke-width':'3','stroke-opacity':'0.55'});
   ring.classList.add('ring');
