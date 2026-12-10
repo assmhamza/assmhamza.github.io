@@ -31,8 +31,8 @@
   .pill{display:inline-block; margin-bottom:6px; background:#fff; border:1px solid #cfdcf0; color:#2f6fd0;
         border-radius:999px; padding:3px 12px; font-size:12px; font-weight:600}
   #stage{position:relative; width:100%; max-width:820px; margin:0 auto; overflow:hidden}
-  #scene{position:absolute; top:0; left:0; width:800px; height:560px; transform-origin:top left}
-  #world{position:absolute; inset:0; width:800px; height:560px; display:block}
+  #scene{position:absolute; top:0; left:0; width:800px; height:520px; transform-origin:top left}
+  #world{position:absolute; inset:0; width:800px; height:520px; display:block}
   .layer{position:absolute; inset:0}
 
   .zone{position:absolute; transform:translate(-50%,-100%); cursor:pointer; border:0; background:transparent; padding:0; font:inherit;
@@ -43,8 +43,8 @@
   .zone .tag{
     display:inline-block; white-space:nowrap; font-weight:600; color:#1b3f6b;
     background:rgba(255,255,255,.94); border:1px solid #cfdcf0; border-radius:999px;
-    padding:4px 11px; box-shadow:0 3px 8px rgba(31,72,128,.14);
-    font-size:calc(12px * var(--inv));
+    padding:3px 9px; box-shadow:0 3px 8px rgba(31,72,128,.14);
+    font-size:calc(11px * var(--inv));
   }
   .zone:hover .tag, .zone:focus-visible .tag{background:#2f6fd0; color:#fff; border-color:#2f6fd0}
   .zone:active .tag{transform:scale(.96)}
@@ -124,7 +124,7 @@
 <main>
   <div id="stage">
     <div id="scene">
-      <svg id="world" viewBox="0 0 800 560" aria-hidden="true"></svg>
+      <svg id="world" viewBox="0 0 800 520" aria-hidden="true"></svg>
       <div class="layer" id="zones"></div>
       <div class="layer" id="actors"></div>
       <div class="layer" id="fx"></div>
@@ -144,7 +144,7 @@
 <script>
 (function(){
   'use strict';
-  var SW=800, SH=560, TW=64, TH=32, O={x:400, y:110};
+  var SW=800, SH=520, TW=64, TH=32, O={x:400, y:110};
   function P(x,y,z){ z=z||0; return [O.x+(x-y)*TW/2, O.y+(x+y)*TH/2-z]; }
   var world=document.getElementById('world');
   var NS='http://www.w3.org/2000/svg';
@@ -169,7 +169,7 @@
 
   /* ---------- zones ---------- */
   var ZONES={
-    board:   {label:'السبورة',     color:'#5b8def', mat:[1.5,0.2,5.3,2.7],  spots:[[2.6,2.3],[3.9,2.3],[5.0,2.3]], labelPt:[3.4,2.55,0]},
+    board:   {label:'السبورة',     color:'#5b8def', mat:[1.5,0.05,5.3,2.7],  spots:[[2.6,2.3],[3.9,2.3],[5.0,2.3]], labelPt:[2.0,3.0,0]},
     desks:   {label:'المكاتب',     color:'#2f9e6b', mat:[1.7,3.6,6.5,6.7],  spots:[[2.9,3.4],[5.3,3.4],[2.0,5.4]], labelPt:[4.1,6.5,0]},
     lab:     {label:'المعمل',      color:'#8a63d2', mat:[7.2,2.2,10.5,6.2], spots:[[8.2,5.8],[9.6,5.8],[7.3,5.9]], labelPt:[8.9,6.0,0]},
     library: {label:'المكتبة',     color:'#d98a2b', mat:[0.9,6.5,3.8,9.7],  spots:[[2.4,8.1],[2.3,9.2],[3.6,8.6]], labelPt:[2.3,9.4,0]},
@@ -224,8 +224,8 @@
     }
   }
   // whiteboard
-  box(1.70,0.35,3.20,0.16,1.38,{top:'#a8c0e2',right:'#8aa8d2',front:'#a8c0e2'},0,true);
-  box(1.80,0.51,3.00,0.05,1.20,{top:'#ffffff',right:'#f2f7ff',front:'#ffffff'},0,true);
+  box(1.70,0.15,3.20,0.16,1.38,{top:'#a8c0e2',right:'#8aa8d2',front:'#a8c0e2'},0,true);
+  box(1.80,0.31,3.00,0.05,1.20,{top:'#ffffff',right:'#f2f7ff',front:'#ffffff'},0,true);
   // desks
   desk(2.0,4.0); desk(4.4,4.0); desk(3.4,5.5);
   // lab
@@ -237,7 +237,7 @@
   // chalk marks
   function chalk(x1,x2,z,c,t){
     z=z*ZU; t=t*ZU;
-    poly([P(x1,0.565,z),P(x2,0.565,z),P(x2,0.565,z-t),P(x1,0.565,z-t)], c, {opacity:'0.9'});
+    poly([P(x1,0.365,z),P(x2,0.365,z),P(x2,0.365,z-t),P(x1,0.365,z-t)], c, {opacity:'0.9'});
   }
   chalk(2.05,3.60,1.02,'#5b8def',0.06); chalk(2.05,3.25,0.86,'#8a63d2',0.05);
   chalk(2.05,4.35,0.70,'#2f9e6b',0.05); chalk(2.05,3.05,0.54,'#d98a2b',0.05);
