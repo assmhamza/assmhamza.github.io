@@ -51,14 +51,14 @@
 
   .actor{position:absolute; left:0; top:0; width:0; height:0; will-change:transform}
   .actor .body{position:absolute; left:0; bottom:0; transform:translateX(-50%); transform-origin:bottom center}
-  .actor svg.fig{display:block; width:calc(56px * var(--inv)); height:calc(96px * var(--inv)); overflow:visible}
+  .actor svg.fig{display:block; width:calc(50px * var(--inv)); height:calc(86px * var(--inv)); overflow:visible}
   .actor .name{
-    position:absolute; left:0; bottom:calc(98px * var(--inv)); transform:translateX(-50%);
+    position:absolute; left:0; bottom:calc(88px * var(--inv)); transform:translateX(-50%);
     font-size:calc(11px * var(--inv)); font-weight:600; color:#1b3f6b; background:rgba(255,255,255,.85);
     border-radius:999px; padding:1px calc(7px * var(--inv)); white-space:nowrap; opacity:.95;
   }
   .actor .bubble{
-    position:absolute; left:0; bottom:calc(120px * var(--inv)); transform:translate(-50%,6px) scale(.9);
+    position:absolute; left:0; bottom:calc(110px * var(--inv)); transform:translate(-50%,6px) scale(.9);
     background:#fff; color:#17324f; border:1px solid #cfdcf0; border-radius:calc(12px * var(--inv));
     padding:calc(6px * var(--inv)) calc(10px * var(--inv)); font-size:calc(12.5px * var(--inv));
     font-weight:600; white-space:nowrap; box-shadow:0 6px 16px rgba(31,72,128,.18);
@@ -330,9 +330,9 @@
       +'</svg>';
   }
   var PEOPLE=[
-    {name:'يوسف', shirt:'#3b82f6', skin:'#f0c39a', hair:'#243b53', start:[6.5,6.7]},
-    {name:'مريم', shirt:'#e4639b', skin:'#f6d0ae', hair:'#3a2a22', start:[7.9,6.9]},
-    {name:'كريم', shirt:'#2f9e6b', skin:'#e0aa7d', hair:'#1f2a36', start:[5.2,7.0]}
+    {name:'يوسف', shirt:'#3b82f6', skin:'#f0c39a', hair:'#243b53', start:[4.2,8.4]},
+    {name:'مريم', shirt:'#e4639b', skin:'#f6d0ae', hair:'#3a2a22', start:[5.3,8.8]},
+    {name:'كريم', shirt:'#2f9e6b', skin:'#e0aa7d', hair:'#1f2a36', start:[3.5,9.1]}
   ];
   function place(a){
     var p=P(a.x,a.y,0);
