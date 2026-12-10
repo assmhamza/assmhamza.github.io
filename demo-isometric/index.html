@@ -89,6 +89,26 @@
   @keyframes hop{0%,100%{transform:translateX(-50%) translateY(0)} 45%{transform:translateX(-50%) translateY(calc(-12px * var(--inv)))}}
   .actor.task-cheer .armL{transform:rotate(150deg)} .actor.task-cheer .armR{transform:rotate(-150deg)}
 
+
+  /* ---- seated, listening, lit screens ---- */
+  .actor.seated .body{transform:translateX(-50%) translateY(calc(9px * var(--inv)))}
+  .actor.seated.flip .body{transform:translateX(-50%) translateY(calc(9px * var(--inv))) scaleX(-1)}
+  .actor.seated .legL{transform:rotate(78deg)}
+  .actor.seated .legR{transform:rotate(100deg)}
+  .actor.seated .armL{transform:rotate(-30deg)}
+  .actor.seated .armR{transform:rotate(-38deg)}
+  .actor.seated.task-type .armL{animation:sTypeA .26s infinite alternate ease-in-out}
+  .actor.seated.task-type .armR{animation:sTypeA .26s infinite alternate-reverse ease-in-out}
+  @keyframes sTypeA{from{transform:rotate(-22deg)} to{transform:rotate(-46deg)}}
+  .actor.seated.listening .armL{transform:rotate(-6deg)}
+  .actor.seated.listening .armR{transform:rotate(-10deg)}
+  .actor.seated.listening .body{animation:nod 2.6s infinite ease-in-out}
+  @keyframes nod{
+    0%,100%{transform:translateX(-50%) translateY(calc(9px * var(--inv))) rotate(0deg)}
+    50%{transform:translateX(-50%) translateY(calc(9px * var(--inv))) rotate(-2.5deg)}
+  }
+  #world .monitor{transition:fill .25s ease}
+  #world .monitor.lit{fill:#8fd3ff}
   .spark{position:absolute; font-size:calc(12px * var(--inv)); font-weight:700; color:#1f9d55; pointer-events:none;
          animation:sparkUp 1.1s ease-out forwards}
   @keyframes sparkUp{0%{opacity:0; transform:translate(-50%,0) scale(.7)} 25%{opacity:1} 100%{opacity:0; transform:translate(-50%,calc(-46px * var(--inv))) scale(1)}}
@@ -217,8 +237,8 @@
   /* ---------- zones ---------- */
   var ZONES={
     board:   {label:'السبورة',     color:'#5b8def', mat:[1.5,0.05,5.3,2.7],  spots:[[2.6,2.3],[3.9,2.3],[5.0,2.3]], labelPt:[1.9,0.6,0]},
-    desks:   {label:'المكاتب',     color:'#2f9e6b', mat:[1.7,3.6,6.5,6.7],  spots:[[2.9,3.4],[5.3,3.4],[2.0,5.4]], labelPt:[2.2,4.0,0]},
-    lab:     {label:'المعمل',      color:'#8a63d2', mat:[7.2,2.2,10.5,6.2], spots:[[8.2,5.8],[9.6,5.8],[7.3,5.9]], labelPt:[8.0,2.5,0]},
+    desks:   {label:'المكاتب',     color:'#2f9e6b', mat:[1.7,3.6,6.5,6.7],  spots:[[2.85,5.27],[5.25,5.27],[4.25,6.77]], labelPt:[2.2,4.0,0]},
+    lab:     {label:'المعمل',      color:'#8a63d2', mat:[7.2,2.2,10.5,6.2], spots:[[7.9,5.32],[8.9,5.32],[9.7,5.32]], labelPt:[8.0,2.5,0]},
     library: {label:'المكتبة',     color:'#d98a2b', mat:[0.9,6.5,3.8,9.7],  spots:[[2.4,8.1],[2.3,9.2],[3.6,8.6]], labelPt:[1.0,7.0,0]},
     challenge:{label:'تحدي اليوم', color:'#e0a800', mat:[5.3,7.2,7.8,9.7],  spots:[[5.85,7.85],[7.15,8.35],[6.5,9.15]], labelPt:[7.3,9.6,0]}
   };
@@ -228,10 +248,10 @@
   });
 
   /* ---------- furniture ---------- */
-  var BOXES=[], BLOCK=new Set();
-  function box(x,y,w,d,h,c,z0,first){
+  var BOXES=[], BLOCK=new Set(), MONITORS=[];
+  function box(x,y,w,d,h,c,z0,first,mon){
     z0=z0||0;
-    BOXES.push({x:x,y:y,w:w,d:d,h:h,z0:z0,c:c,first:!!first});
+    BOXES.push({x:x,y:y,w:w,d:d,h:h,z0:z0,c:c,first:!!first,mon:!!mon});
     if(z0+h>0.3){
       var pad=0.22;
       for(var cx=0;cx<=24;cx++) for(var cy=0;cy<=24;cy++){
@@ -245,12 +265,13 @@
     var A=P(x,y,zt), B=P(x+w,y,zt), C=P(x+w,y+d,zt), D=P(x,y+d,zt);
     poly([A,B,C,D], b.c.top);
     poly([B,C,P(x+w,y+d,z0),P(x+w,y,z0)], b.c.right);
-    poly([D,C,P(x+w,y+d,z0),P(x,y+d,z0)], b.c.front);
+    var front=poly([D,C,P(x+w,y+d,z0),P(x,y+d,z0)], b.c.front);
+    if(b.mon){ front.classList.add('monitor'); MONITORS.push({el:front, x:x+w/2, y:y+d/2}); }
   }
   function desk(x,y){
     box(x,y,1.7,0.9,0.5,{top:'#ffffff',right:'#ccd9ec',front:'#e6eef8'});
     box(x+0.48,y+0.30,0.74,0.10,0.04,{top:'#c7d2e3',right:'#b3c1d6',front:'#c7d2e3'},0.5);
-    box(x+0.48,y+0.16,0.74,0.05,0.40,{top:'#3a5a86',right:'#22303f',front:'#3a5a86'},0.5);
+    box(x+0.48,y+0.16,0.74,0.05,0.40,{top:'#3a5a86',right:'#22303f',front:'#3a5a86'},0.5,false,true);
     box(x+0.55,y+1.02,0.6,0.5,0.40,{top:'#9fd3bd',right:'#7cbca3',front:'#8fc9b2'});
     box(x+0.55,y+1.44,0.6,0.07,0.80,{top:'#8fc9b2',right:'#6fb096',front:'#8fc9b2'});
   }
@@ -258,7 +279,7 @@
     box(x,y,1.0,2.6,0.55,{top:'#f7faff',right:'#cddcee',front:'#e8f0fa'});
     for(var k=0;k<3;k++){
       var my=y+0.30+k*0.78;
-      box(x+0.34,my,0.52,0.09,0.32,{top:'#3a5a86',right:'#22303f',front:'#3a5a86'},0.55);
+      box(x+0.34,my,0.52,0.09,0.32,{top:'#3a5a86',right:'#22303f',front:'#3a5a86'},0.55,false,true);
       box(x+0.28,my+0.18,0.6,0.11,0.035,{top:'#c7d2e3',right:'#b3c1d6',front:'#c7d2e3'},0.55);
     }
   }
@@ -437,12 +458,29 @@
     clearTimers(a);
     var t=TASKS[zone]||TASKS.desks;
     var mission=a.mission; a.mission=null;
+
+    if(zone==='listen'){
+      a.el.classList.add('seated','listening');
+      a.el.classList.remove('flip');
+      setTask(a,null);
+      return;
+    }
+    var seated=(zone==='lab'||zone==='desks');
+    a.el.classList.toggle('seated', seated);
+    a.el.classList.remove('listening');
+    if(seated){ a.el.classList.remove('flip'); lightMonitor(a,true); }
+    if(zone==='board'){
+      var others=actors.filter(function(o){ return o!==a; });
+      others.forEach(function(o,i){ var s=seatFor('desks',i); goTo(o,s[0],s[1],'listen'); });
+    }
+    function finish(){ setTask(a,null); lightMonitor(a,false); }
+
     if(mission){
       setTask(a, zone==='challenge'?'task-cheer':t.cls);
       say(a, mission, 9000);
       later(a,1500,function(){ spark(a,'+10 نقاط'); if(zone==='challenge') confetti(a); });
       later(a,2600,function(){ say(a,'خلصت ✅',3200); });
-      later(a,4400,function(){ setTask(a,null); });
+      later(a,4400,finish);
       return;
     }
     if(zone==='challenge'){
@@ -451,17 +489,32 @@
         setTask(a,'task-cheer'); say(a,['خلصت التحدي! 🎉','عملت المهمة! ✅','جمعت 10 نقاط! ⭐'][a.idx%3],3200);
         spark(a,'+10 نقاط'); confetti(a);
       });
-      later(a,5200,function(){ setTask(a,null); });
+      later(a,5200,finish);
     } else {
       setTask(a,t.cls); say(a,t.say,2600);
       later(a,1400,function(){ spark(a,'+5 نقاط'); });
-      later(a,3800,function(){ setTask(a,null); });
+      later(a,3800,finish);
     }
   }
   function goTo(a,x,y,zone){
     a.path=findPath(a.x,a.y,x,y);
     a.pending=zone; a.target=[x,y].join(',');
     clearTimers(a); setTask(a,null);
+    a.el.classList.remove('seated','listening');
+  }
+  function seatFor(zone,idx){
+    var arr=ZONES[zone].spots;
+    return arr[idx % arr.length];
+  }
+  function lightMonitor(a,on){
+    if(!on){ MONITORS.forEach(function(m){ m.el.classList.remove('lit'); }); return; }
+    var best=null, bd=1e9;
+    MONITORS.forEach(function(m){
+      var d=Math.sqrt((m.x-a.x)*(m.x-a.x)+(m.y-a.y)*(m.y-a.y));
+      if(d<bd){ bd=d; best=m; }
+    });
+    MONITORS.forEach(function(m){ m.el.classList.remove('lit'); });
+    if(best && bd<2.4) best.el.classList.add('lit');
   }
   function step(a,dt){
     if(!a.path.length) return;
