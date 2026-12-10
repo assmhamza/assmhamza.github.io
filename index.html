@@ -4064,7 +4064,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f114';
+const BUILD='f115';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
@@ -5425,20 +5425,29 @@ async function tHintsSave(){
 }
 
 /* ---- تحدي اليوم ---- */
-async function sDaily(body){
+async function sDaily(body){ /* daily2-f115 */
   const d=await api(sb.rpc('daily_get')); if(!d) throw new Error('حسابك مش مفعّل');
   const st=d.stats||{streak:0,best:0,days:0,correct_days:0};
-  const stats=`<div class="row mb" style="gap:10px;flex-wrap:wrap"><span class="badge g">${ic('spark',13)} ${st.streak} ${st.streak===1?'يوم':'أيام'} ورا بعض</span><span class="badge b">أحسن سلسلة ${st.best}</span><span class="badge y">صح ${st.correct_days} من ${st.days}</span></div>`;
-  if(!d.has){ body.innerHTML=`<div class="card"><div class="sec-title"><span class="tic">${ic('spark',17)}</span><h2 class="h3k">تحدي اليوم</h2></div>${stats}<div class="empty">مفيش سؤال اختيار من متعدد النهارده. المدرس لسه ما ضافش أسئلة.</div></div><div id="dc-box"></div>`; sDailyCode(); return; }
-  let h=`<div class="card"><div class="sec-title"><span class="tic">${ic('spark',17)}</span><h2 class="h3k">تحدي اليوم</h2></div>${stats}<p class="mut">جاوب كل يوم عشان سلسلتك متتقطعش. السلسلة بتتحسب بالأيام اللي جاوبت فيها (صح أو غلط) بتوقيت القاهرة.</p><h2 class="h3k" style="margin:8px 0 12px">${esc(d.question)}</h2>`;
-  if(!d.answered) h+=shufIdx(d.options.length).map((i,k)=>`<button class="btn sec" style="width:100%;margin-bottom:8px;text-align:right" onclick="sDailyPick(${i})">${'أبجدهو'[k]||k+1}. ${esc(d.options[i])}</button>`).join('');
-  else{
-    h+=d.options.map((o,i)=>{const ok=i===d.correct_index, mine=i===d.choice; return `<div style="padding:11px 14px;margin-bottom:8px;border-radius:12px;border:2px solid ${ok?'#16a34a':mine?'#dc2626':'var(--line)'};background:${ok?'#dcfce7':mine?'#fee2e2':'#fff'}">${'أبجدهو'[i]||i+1}. ${esc(o)}${ok?' ✔':''}</div>`;}).join('');
-    h+=`<div class="pendbar" style="background:${d.correct?'#f0fdf4':'#fef2f2'};border-color:${d.correct?'#86efac':'#fecaca'};color:${d.correct?'#166534':'#991b1b'}">${d.correct?'إجابة صح!':'إجابة غلط'}${d.explanation?' · '+esc(d.explanation):''}<br>تعالى بكرة لتحدي جديد.</div>`;
-  }
-  body.innerHTML=h+'</div><div id="dc-box"></div>';
+  const pt=d.points||{per_correct:2,today:0,total:0,n:0};
+  const stats=`<div class="row mb" style="gap:10px;flex-wrap:wrap"><span class="badge g">${ic('spark',13)} ${st.streak} ${st.streak===1?'يوم':'أيام'} ورا بعض</span><span class="badge b">أحسن سلسلة ${st.best}</span><span class="badge y">صح ${st.correct_days} من ${st.days}</span><span class="badge ${pt.today>0?'g':'b'}">${ic('medal',13)} ${pt.today} نقطة النهارده</span><span class="badge b">مجموع نقاط التحدي ${pt.total}</span></div>`;
+  const items=(d.items||[]);
+  if(!d.has||!items.length){ body.innerHTML=`<div class="card"><div class="sec-title"><span class="tic">${ic('spark',17)}</span><h2 class="h3k">تحدي اليوم</h2></div>${stats}<div class="empty">مفيش أسئلة تحدي النهارده. المدرس لسه ما ضافش أسئلة.</div></div><div id="dc-box"></div>`; sDailyCode(); return; }
+  let h=`<div class="card"><div class="sec-title"><span class="tic">${ic('spark',17)}</span><h2 class="h3k">تحدي اليوم</h2></div>${stats}<p class="mut">جاوب التحديين كل يوم عشان سلسلتك متتقطعش. كل إجابة صح بتضيف ${pt.per_correct} نقطة لسجلك، ومرة واحدة بس لكل سؤال.</p></div>`;
+  items.forEach(function(it,k){
+    h+=`<div class="card"><div class="sec-title"><span class="tic">${ic('spark',15)}</span><h2 class="h3k">التحدي ${k+1}</h2>${it.topic?'<span class="badge b">'+esc(it.topic)+'</span>':''}</div>`;
+    h+=`<div style="white-space:pre-wrap;font-weight:700;margin:6px 0 12px">${esc(it.question)}</div>`;
+    if(!it.answered){
+      h+=shufIdx(it.options.length).map(function(i,j){return `<button class="btn sec" style="width:100%;margin-bottom:8px;text-align:right;white-space:pre-wrap" onclick="sDailyPick(${it.slot},${i})">${'أبجدهو'[j]||j+1}. ${esc(it.options[i])}</button>`;}).join('');
+    }else{
+      h+=it.options.map(function(o,i){const ok=i===it.correct_index, mine=i===it.choice; return `<div style="padding:11px 14px;margin-bottom:8px;border-radius:12px;border:2px solid ${ok?'#16a34a':mine?'#dc2626':'var(--line)'};background:${ok?'#dcfce7':mine?'#fee2e2':'#fff'};white-space:pre-wrap">${'أبجدهو'[i]||i+1}. ${esc(o)}${ok?' ✔':''}</div>`;}).join('');
+      h+=`<div class="pendbar" style="background:${it.correct?'#f0fdf4':'#fef2f2'};border-color:${it.correct?'#86efac':'#fecaca'};color:${it.correct?'#166534':'#991b1b'}">${it.correct?'إجابة صح! +'+pt.per_correct+' نقطة':'إجابة غلط'}${it.explanation?' · '+esc(it.explanation):''}</div>`;
+    }
+    h+='</div>';
+  });
+  body.innerHTML=h+'<div id="dc-box"></div>';
   sDailyCode();
 }
+
 let dcCur=null;
 async function sDailyCode(){
   const box=document.getElementById('dc-box'); if(!box) return;
@@ -5470,8 +5479,13 @@ async function sDailyCodeRun(){
   }catch(e){ toast(errMsg(e),true); st.textContent='فشل'; st.className='badge r'; }
   btn.disabled=false;
 }
-async function sDailyPick(i){
-  try{ const r=await api(sb.rpc('daily_answer',{p_choice:i})); if(!r.ok&&r.error!=='already') throw new Error('تعذر تسجيل الإجابة'); viewStudent('daily'); }catch(e){ toast(errMsg(e),true); }
+async function sDailyPick(slot,i){
+  try{
+    const r=await api(sb.rpc('daily_answer',{p_slot:slot,p_choice:i}));
+    if(!r.ok&&r.error!=='already') throw new Error('تعذر تسجيل الإجابة');
+    if(r.ok&&r.correct) toast('إجابة صح! +'+(r.points||0)+' نقطة');
+    viewStudent('daily');
+  }catch(e){ toast(errMsg(e),true); }
 }
 
 /* ---- المشاريع ---- */
