@@ -371,7 +371,7 @@ function buildMap(){
   const minX=P(0,2*STEP+RS)[0]-20, maxX=P(3*STEP+RS,0)[0]+20;
   const minY=P(0,0,WALL)[1]-20, maxY=P(3*STEP+RS,2*STEP+RS)[1]+30;
   FULL={x:minX,y:minY,w:maxX-minX,h:maxY-minY};
-  zoomTo(window.innerWidth<=1100?1.15:1.75);
+  zoomTo(window.innerWidth<=1100?1.05:1.4);
   mapEl.setAttribute('preserveAspectRatio','xMidYMid meet');
   mapEl.innerHTML=body;
   ROOMS.forEach(r=>{ roomEls[r.id]=mapEl.querySelector('.room[data-room="'+r.id+'"]'); });
