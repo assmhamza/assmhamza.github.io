@@ -38,7 +38,7 @@ body{
 main{flex:1 1 auto;min-height:0;display:flex;flex-direction:row-reverse;gap:14px;padding:14px}
 .mapwrap{flex:1 1 auto;min-width:0;min-height:0;position:relative;border-radius:24px;background:radial-gradient(120% 90% at 85% 0%,#f7f0e2 0%,var(--floor) 45%,var(--floor2) 100%);box-shadow:inset 0 0 0 1px rgba(150,125,80,.14),0 10px 30px rgba(120,96,54,.08);overflow:hidden}
 .mapwrap::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:24px;background-image:linear-gradient(rgba(160,135,90,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(160,135,90,.055) 1px,transparent 1px);background-size:46px 46px}
-.rooms{position:absolute;inset:0;display:grid;gap:16px;padding:18px 18px 70px;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr)}
+.rooms{position:absolute;inset:0;display:grid;gap:16px;padding:18px 18px 94px;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr)}
 .room{position:relative;background:linear-gradient(180deg,#fbf3e3,var(--room));border:2px solid var(--room-line);border-radius:var(--r);box-shadow:0 4px 0 var(--room-shadow),0 12px 22px -14px rgba(120,96,54,.5);transition:box-shadow .35s,border-color .35s;overflow:hidden}
 .room.busy{border-color:#e9c489;box-shadow:0 4px 0 var(--room-shadow),0 0 0 3px rgba(242,162,39,.16),0 14px 26px -14px rgba(150,110,40,.55)}
 .room .plate{position:absolute;top:9px;inset-inline-start:10px;z-index:3;background:#fff;border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:800;color:#2a2620;box-shadow:0 2px 6px rgba(120,96,54,.14);white-space:nowrap}
@@ -292,9 +292,9 @@ function roomPoint(roomId, slot){
   return { x: r.left-m.left + step*(i+1), y: r.top-m.top + r.height*0.82 };
 }
 function homePoint(pi){
-  const m=mapBox(), cols=4, band=30, row=Math.floor(pi/cols);
-  const x = m.width*0.09 + (pi%cols)*(m.width*0.225) + (row%2)*m.width*0.10;
-  const y = m.height - band - row*40;
+  const m=mapBox(), cols=5, band=42, row=Math.floor(pi/cols);
+  const x = m.width*0.07 + (pi%cols)*(m.width*0.185) + (row%2)*m.width*0.092;
+  const y = m.height - band - row*46;
   return {x,y};
 }
 function place(actorId,x,y,walk){
