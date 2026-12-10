@@ -61,7 +61,8 @@
     position:absolute; left:0; bottom:calc(110px * var(--inv)); transform:translate(-50%,6px) scale(.9);
     background:#fff; color:#17324f; border:1px solid #cfdcf0; border-radius:calc(12px * var(--inv));
     padding:calc(6px * var(--inv)) calc(10px * var(--inv)); font-size:calc(12.5px * var(--inv));
-    font-weight:600; white-space:nowrap; box-shadow:0 6px 16px rgba(31,72,128,.18);
+    font-weight:600; white-space:normal; max-width:calc(185px * var(--inv)); text-align:center; line-height:1.35;
+    box-shadow:0 6px 16px rgba(31,72,128,.18);
     opacity:0; pointer-events:none; transition:opacity .18s ease, transform .18s ease;
   }
   .actor .bubble::after{
@@ -94,6 +95,30 @@
   .confetti{position:absolute; width:7px; height:7px; border-radius:2px; pointer-events:none; animation:conf .95s ease-out forwards}
   @keyframes conf{0%{opacity:1; transform:translate(0,0) rotate(0)} 100%{opacity:0; transform:translate(var(--dx),var(--dy)) rotate(var(--rot))}}
 
+
+  /* ---- mission panel ---- */
+  .panel{max-width:820px; margin:14px auto 0; background:#fff; border:1px solid #d7e2f2; border-radius:18px;
+         padding:12px; box-shadow:0 6px 18px rgba(31,72,128,.10)}
+  .panel .row{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+  .panel .row + .row{margin-top:10px}
+  .panel .lbl{font-size:13px; font-weight:600; color:#41628a; white-space:nowrap}
+  .chips{display:flex; gap:6px; flex-wrap:wrap}
+  .chip{font:inherit; font-size:14px; font-weight:600; color:#1b3f6b; background:#f4f8ff; border:1px solid #d7e2f2;
+        border-radius:999px; padding:7px 12px; min-height:38px; display:inline-flex; align-items:center; gap:6px; cursor:pointer}
+  .chip .dot2{width:9px; height:9px; border-radius:50%; display:inline-block}
+  .chip[aria-pressed="true"]{color:#fff; border-color:transparent}
+  .field{flex:1 1 200px; min-width:0; font:inherit; font-size:15px; color:#17324f; background:#f9fbff;
+         border:1px solid #d7e2f2; border-radius:14px; padding:11px 13px; min-height:46px}
+  .field:focus{outline:2px solid #bcd3f2; border-color:#9dbde8}
+  .btn.go{background:#2f6fd0; border-color:#2a63bb; color:#fff; font-size:15px; padding:11px 20px}
+  .btn.mini{font-size:13.5px; padding:9px 12px; min-height:40px; font-weight:600; background:#f4f8ff}
+  .btn.mini::before{content:'＋'; margin-inline-end:4px; color:#2f6fd0; font-weight:700}
+  @media (max-width:520px){
+    .panel{padding:10px; border-radius:16px}
+    .panel .lbl{font-size:12px}
+    .chip{font-size:13px; padding:6px 10px; min-height:36px}
+    .btn.mini{font-size:12.5px; padding:8px 10px}
+  }
   .controls{max-width:820px; margin:14px auto 0; display:flex; flex-wrap:wrap; gap:8px; justify-content:center}
   .btn{
     font:inherit; font-weight:600; font-size:15px; border-radius:14px; border:1px solid #cfdcf0;
@@ -130,6 +155,28 @@
       <div class="layer" id="fx"></div>
     </div>
   </div>
+  <section class="panel" aria-label="تكليف الشخصية بمهمة">
+    <div class="row">
+      <span class="lbl">الشخصية:</span>
+      <div class="chips" id="chips">
+        <button type="button" class="chip" data-p="0" aria-pressed="false"><span class="dot2" style="background:#3b82f6"></span>يوسف</button>
+        <button type="button" class="chip" data-p="1" aria-pressed="false"><span class="dot2" style="background:#e4639b"></span>مريم</button>
+        <button type="button" class="chip" data-p="2" aria-pressed="false"><span class="dot2" style="background:#2f9e6b"></span>كريم</button>
+      </div>
+    </div>
+    <div class="row">
+      <input id="mission" class="field" type="text" maxlength="60" dir="rtl" autocomplete="off"
+             placeholder="اكتب مهمة… مثال: راجع واجبات الطلاب">
+      <button type="button" class="btn go" id="assign">كلّف</button>
+    </div>
+    <div class="row">
+      <span class="lbl">مهام جاهزة:</span>
+      <button type="button" class="btn mini" data-q="راجع واجبات الطلاب">راجع واجبات الطلاب</button>
+      <button type="button" class="btn mini" data-q="حضّر أسئلة الدرس">حضّر أسئلة الدرس</button>
+      <button type="button" class="btn mini" data-q="اشرح درس النهاردة">اشرح درس النهاردة</button>
+      <button type="button" class="btn mini" data-q="اعمل تحدي النقاط">اعمل تحدي النقاط</button>
+    </div>
+  </section>
   <div class="controls">
     <button class="btn primary" data-go="challenge">تحدي اليوم</button>
     <button class="btn" data-go="lab">المعمل</button>
@@ -137,7 +184,7 @@
     <button class="btn" data-go="board">السبورة</button>
     <button class="btn" data-go="desks">المكاتب</button>
   </div>
-  <p class="hint">كل مكان فيه مهمة مختلفة. «تحدي اليوم» بيجمع الشخصيات كلها على المنصة.</p>
+  <p class="hint">اكتب مهمة واختار شخصية، وهي بتروح المكان المناسب وتعملها. أو دوس على مكان في المشهد نفسه.</p>
 </main>
 
 <footer>معاينة تجريبية — من غير أي بيانات حقيقية للطلاب.</footer>
@@ -389,6 +436,15 @@
   function startTask(a,zone){
     clearTimers(a);
     var t=TASKS[zone]||TASKS.desks;
+    var mission=a.mission; a.mission=null;
+    if(mission){
+      setTask(a, zone==='challenge'?'task-cheer':t.cls);
+      say(a, mission, 9000);
+      later(a,1500,function(){ spark(a,'+10 نقاط'); if(zone==='challenge') confetti(a); });
+      later(a,2600,function(){ say(a,'خلصت ✅',3200); });
+      later(a,4400,function(){ setTask(a,null); });
+      return;
+    }
     if(zone==='challenge'){
       setTask(a,'task-type'); say(a,'هبدأ تحدي اليوم 💪',1600);
       later(a,1300,function(){
@@ -466,6 +522,58 @@
     });
   });
 
+  /* ---------- mission assignment ---------- */
+  var missionInput=document.getElementById('mission');
+  var chips=Array.prototype.slice.call(document.querySelectorAll('#chips .chip'));
+  var picked=null;
+  chips.forEach(function(c){
+    c.addEventListener('click',function(){
+      var i=+c.getAttribute('data-p');
+      picked = (picked===i) ? null : i;
+      chips.forEach(function(x){
+        var on = (+x.getAttribute('data-p')===picked);
+        x.setAttribute('aria-pressed', String(on));
+        x.style.background = on ? PEOPLE[+x.getAttribute('data-p')].shirt : '';
+        x.style.color = on ? '#fff' : '';
+      });
+    });
+  });
+  function norm(t){
+    return String(t).replace(/[\u064B-\u0652\u0640]/g,'')
+      .replace(/[أإآا]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').toLowerCase();
+  }
+  var RULES=[
+    {re:/(تحدي|تحدى|نقاط|مسابقه)/, zone:'challenge'},
+    {re:/(سؤال|اسئله|امتحان|اختبار|كود|برمجه|معمل)/, zone:'lab'},
+    {re:/(مراجعه|واجب|مذاكره|ذاكر|كتاب|قراءه|بحث)/, zone:'library'},
+    {re:/(شرح|اشرح|درس|سبوره|وضح|حل)/, zone:'board'}
+  ];
+  function zoneFor(text){
+    var n=norm(text);
+    for(var i=0;i<RULES.length;i++){ if(RULES[i].re.test(n)) return RULES[i].zone; }
+    return 'desks';
+  }
+  function assign(text){
+    text=String(text||'').replace(/\s+/g,' ').trim().slice(0,60);
+    if(!text) return null;
+    var a = (picked===null) ? actors[rr++ % actors.length] : actors[picked];
+    var zone=zoneFor(text);
+    var spot=freeSpot(zone);
+    a.mission=text;
+    goTo(a, spot[0], spot[1], zone);
+    say(a, text, 9000);
+    return zone;
+  }
+  document.getElementById('assign').addEventListener('click',function(){
+    if(assign(missionInput.value)) missionInput.value='';
+  });
+  missionInput.addEventListener('keydown',function(e){
+    if(e.key==='Enter'){ e.preventDefault(); if(assign(missionInput.value)) missionInput.value=''; }
+  });
+  document.querySelectorAll('[data-q]').forEach(function(b){
+    b.addEventListener('click',function(){ assign(b.getAttribute('data-q')); });
+  });
+
   /* ---------- layout fit ---------- */
   var stage=document.getElementById('stage'), scene=document.getElementById('scene');
   function fit(){
@@ -483,7 +591,7 @@
   actors.forEach(function(a){ place(a); });
   fit();
   requestAnimationFrame(tick);
-  window.__demo={ actors:actors, ZONES:ZONES, findPath:findPath, free:free, BLOCK:BLOCK, challenge:challenge, sendTo:sendTo };
+  window.__demo={ actors:actors, ZONES:ZONES, findPath:findPath, free:free, BLOCK:BLOCK, challenge:challenge, sendTo:sendTo, assign:assign, zoneFor:zoneFor };
 })();
 </script>
 </body>
