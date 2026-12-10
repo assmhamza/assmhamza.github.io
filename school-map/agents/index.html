@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مدرسة النور الذكية — وكلاء المواد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a10; --panel:#12121b; --panel2:#171722; --line:#26263a; --line2:#33334a;
+  --gold:#e9bd4b; --gold2:#f6d98a; --text:#ece7db; --muted:#8f8a80;
+  --ok:#4ea36a; --busy:#e9bd4b; --red:#d9534f;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:'Baloo Bhaijaan 2',system-ui,'Segoe UI',Tahoma,sans-serif;background:
+  radial-gradient(900px 500px at 80% -10%,#1a1a2b 0%,transparent 60%),
+  radial-gradient(700px 400px at 0% 100%,#171426 0%,transparent 55%),var(--bg);
+  color:var(--text);height:100dvh;overflow:hidden;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+.topbar{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:9px 14px;border-bottom:1px solid var(--line);background:rgba(10,10,16,.85);backdrop-filter:blur(6px)}
+.brand{display:flex;align-items:center;gap:9px}
+.brand .mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(160deg,#2a2a3d,#14141f);border:1px solid #3a3a52;display:grid;place-items:center;font-weight:800;color:var(--gold);font-size:15px}
+.brand b{font-size:14px;font-weight:800;letter-spacing:.2px}
+.brand span{display:block;font-size:9.5px;color:var(--muted);font-weight:600;line-height:1.2}
+.tstats{margin-inline-start:auto;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.tpill{display:flex;align-items:center;gap:5px;background:#15151f;border:1px solid var(--line);border-radius:8px;padding:3px 9px;font-size:10.5px;font-weight:700;color:#cfc9bf;white-space:nowrap}
+.tpill i{width:6px;height:6px;border-radius:50%}
+.tpill b{color:#fff}
+main{flex:1 1 auto;min-height:0;display:flex;gap:10px;padding:10px}
+/* ---------------- left column ---------------- */
+.side{width:290px;flex:0 0 290px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 24px -18px #000,inset 0 1px 0 rgba(255,255,255,.04)}
+.card h3{margin:0;padding:10px 12px 6px;font-size:12.5px;font-weight:800;display:flex;align-items:center;gap:6px;color:#f2ecdf}
+.card h3 .k{color:var(--gold)}
+.card h3 .lnk{margin-inline-start:auto;font-size:9.5px;color:var(--muted);font-weight:700;cursor:pointer}
+.card h3 .lnk:hover{color:var(--gold)}
+.now{padding:0 12px 11px;display:flex;flex-direction:column;gap:7px}
+.ta{width:100%;min-height:76px;resize:none;background:#0d0d15;border:1px solid var(--line2);border-radius:10px;color:var(--text);font:inherit;font-size:11.5px;line-height:1.6;padding:8px 10px;outline:none}
+.ta::placeholder{color:#6f6a62}
+.ta:focus{border-color:#4b4b68;box-shadow:0 0 0 3px rgba(233,189,75,.09)}
+.row2{display:flex;gap:6px}
+.sel{position:relative;flex:1 1 0}
+.sel select{width:100%;appearance:none;background:#0d0d15;border:1px solid var(--line2);border-radius:9px;color:var(--text);font:inherit;font-size:10.5px;font-weight:700;padding:6px 9px;outline:none;cursor:pointer}
+.sel::after{content:"";position:absolute;left:9px;top:50%;width:5px;height:5px;border-right:1.6px solid var(--muted);border-bottom:1.6px solid var(--muted);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.btn{border:0;border-radius:10px;font:inherit;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:transform .12s,filter .2s}
+.btn:active{transform:scale(.985)}
+.send{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#20180a;font-size:12px;padding:9px 12px;box-shadow:0 6px 14px -8px rgba(233,189,75,.8)}
+.broadcast{background:#1b1b28;color:#d8d2c6;border:1px solid var(--line2);font-size:10.5px;padding:7px 10px}
+.hint{margin:0;font-size:9px;color:#6f6a62;line-height:1.6;font-weight:600}
+.agents{flex:1 1 auto;min-height:0;overflow-y:auto;padding:0 8px 9px;display:flex;flex-direction:column;gap:5px}
+.agents::-webkit-scrollbar{width:5px}.agents::-webkit-scrollbar-thumb{background:#2c2c40;border-radius:9px}
+.ag{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;border:1px solid transparent;cursor:pointer;transition:background .2s,border-color .2s}
+.ag:hover{background:#1b1b28;border-color:var(--line)}
+.ag.on{background:#20202e;border-color:#3d3d58}
+.ag .dot{width:26px;height:26px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;font-size:11px;font-weight:800;color:#0d0d13;background:#2a2a3d}
+.ag .nm{font-size:11px;font-weight:800;line-height:1.3}
+.ag .rl{font-size:8.5px;color:var(--muted);font-weight:600;line-height:1.3}
+.ag .st{margin-inline-start:auto;width:7px;height:7px;border-radius:50%;background:#4a4a60;flex:0 0 auto}
+.ag .st.busy{background:var(--busy);box-shadow:0 0 0 3px rgba(233,189,75,.16)}
+.ag .st.free{background:var(--ok)}
+.ag .bdg{margin-inline-start:6px;background:var(--gold);color:#1a1408;font-size:8.5px;font-weight:800;border-radius:99px;padding:0 5px;min-width:15px;text-align:center}
+/* ---------------- map ---------------- */
+.mapwrap{flex:1 1 auto;min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px}
+.map{flex:1 1 auto;min-height:0;position:relative;border-radius:16px;border:1px solid #2c2c40;overflow:hidden;
+  background:linear-gradient(180deg,#111120,#0b0b13 60%);
+  box-shadow:inset 0 0 60px rgba(0,0,0,.7),0 16px 40px -26px #000}
+.map::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(120,120,180,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(120,120,180,.06) 1px,transparent 1px);background-size:34px 34px;pointer-events:none}
+.maphead{position:absolute;top:0;inset-inline:0;height:40px;display:flex;align-items:center;justify-content:center;gap:10px;z-index:6;pointer-events:none}
+.maphead .tag{position:absolute;inset-inline-start:14px;font-size:9px;letter-spacing:1.5px;color:#6d6a86;font-weight:700}
+.maphead .co{position:absolute;inset-inline-end:14px;font-size:9px;color:#5f5c74;font-weight:600}
+.maphead b{font-size:19px;font-weight:800;letter-spacing:1px;background:linear-gradient(180deg,#fbe9a8,#d9a92f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 6px rgba(233,189,75,.25))}
+.rooms{position:absolute;inset:44px 12px 12px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:10px}
+.room{position:relative;border-radius:12px;overflow:hidden;cursor:pointer;border:1px solid #34344c;
+  background:linear-gradient(180deg,#1d1d2c,#141420);transition:border-color .2s,box-shadow .25s,transform .2s}
+.room:hover{border-color:#5a5a7d;box-shadow:0 0 0 1px rgba(233,189,75,.25),0 12px 26px -18px #000}
+.room.sel{border-color:var(--gold);box-shadow:0 0 0 1px rgba(233,189,75,.5),0 0 26px -8px rgba(233,189,75,.35)}
+.room .floor{position:absolute;inset:0;opacity:.9}
+.room .floor::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:22px 22px;opacity:.5}
+.room .name{position:absolute;top:7px;inset-inline:0;text-align:center;font-size:11px;font-weight:800;color:#f4eddd;text-shadow:0 1px 6px rgba(0,0,0,.9);z-index:5}
+.room .name span{background:rgba(8,8,14,.72);border:1px solid rgba(233,189,75,.35);border-radius:99px;padding:1px 10px}
+.room .plant{position:absolute;bottom:6px;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5aa66a,#2b6b3a);box-shadow:0 2px 5px rgba(0,0,0,.6);z-index:3}
+.room .plant.l{inset-inline-start:8px}.room .plant.r{inset-inline-end:8px}
+.desk{position:absolute;z-index:4;filter:drop-shadow(0 6px 8px rgba(0,0,0,.55))}
+.desk .top{width:100%;height:9px;border-radius:3px;background:linear-gradient(180deg,#7a6a52,#4d4132)}
+.desk .mon{width:58%;height:9px;margin:0 auto;border-radius:2px;background:#0c1220;border:1px solid #3a3a52;box-shadow:0 0 8px rgba(80,200,255,.25)}
+.desk .mon.on{background:linear-gradient(180deg,#1a3550,#0d1a2c);box-shadow:0 0 12px rgba(90,220,255,.5);animation:mon 1.4s ease-in-out infinite}
+@keyframes mon{0%,100%{filter:brightness(1)}50%{filter:brightness(1.35)}}
+.person{position:absolute;z-index:5;cursor:pointer;transform:translate(-50%,0)}
+.person .av{display:block;width:100%}
+.person .lbl{position:absolute;left:50%;transform:translateX(-50%);bottom:100%;margin-bottom:1px;background:rgba(10,10,16,.9);border:1px solid var(--ring,#4a4a60);border-radius:99px;font-size:8px;font-weight:800;padding:0 6px;white-space:nowrap;color:#f2ecdf}
+.person.busy .lbl{border-color:var(--gold);color:var(--gold2)}
+.person .task{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 16px);background:#0d0d14;border:1px solid rgba(233,189,75,.5);color:#f3e3ad;font-size:8px;font-weight:700;border-radius:7px;padding:1px 6px;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis;display:none}
+.person.busy .task{display:block}
+.person.typing .av{animation:type .5s ease-in-out infinite}
+@keyframes type{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+/* ---------------- chat ---------------- */
+.chat{width:320px;flex:0 0 320px;display:flex;flex-direction:column;min-height:0}
+.chathead{display:flex;align-items:center;gap:8px;padding:9px 11px;border-bottom:1px solid var(--line)}
+.chathead .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:#0d0d13}
+.chathead .who{line-height:1.25}
+.chathead .who b{font-size:11.5px;font-weight:800;display:block}
+.chathead .who span{font-size:8.5px;color:var(--muted);font-weight:600}
+.chathead .clear{margin-inline-start:auto;font-size:9px;color:var(--muted);background:#191926;border:1px solid var(--line);border-radius:8px;padding:3px 8px;cursor:pointer;font-family:inherit;font-weight:700}
+.chathead .clear:hover{color:var(--gold);border-color:#4a4a68}
+.msgs{flex:1 1 auto;min-height:0;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:7px}
+.msgs::-webkit-scrollbar{width:5px}.msgs::-webkit-scrollbar-thumb{background:#2c2c40;border-radius:9px}
+.msg{max-width:82%;padding:6px 9px;border-radius:11px;font-size:10.5px;line-height:1.65;font-weight:600;animation:pop .22s ease}
+@keyframes pop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.msg.agent{align-self:flex-start;background:#1a1a28;border:1px solid #2e2e44;border-start-start-radius:4px}
+.msg.me{align-self:flex-end;background:linear-gradient(180deg,#3a2f13,#2b230e);border:1px solid rgba(233,189,75,.35);color:#f7ecc9;border-start-end-radius:4px}
+.msg .t{display:block;font-size:7.5px;color:#6f6a62;margin-top:3px;font-weight:700}
+.msg.sys{align-self:center;background:transparent;border:1px dashed #33334a;color:var(--muted);font-size:9px;padding:3px 8px}
+.chatform{display:flex;gap:6px;padding:8px;border-top:1px solid var(--line)}
+.chatform input{flex:1 1 auto;min-width:0;background:#0d0d15;border:1px solid var(--line2);border-radius:10px;color:var(--text);font:inherit;font-size:10.5px;padding:8px 10px;outline:none}
+.chatform input:focus{border-color:#4b4b68}
+.chatform .go{width:34px;border-radius:10px;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#20180a;font-size:14px;font-weight:800}
+.log{flex:0 0 auto;max-height:96px;overflow-y:auto;padding:0 12px 9px;display:flex;flex-direction:column;gap:4px}
+.log .it{font-size:9px;color:#8f8a80;font-weight:600;line-height:1.5;border-inline-start:2px solid #2e2e44;padding-inline-start:7px}
+.log .it b{color:#d8d2c6}
+.api{padding:0 12px 11px;display:flex;flex-direction:column;gap:6px}
+.api .lbl{font-size:9px;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:4px}
+.api .fake{background:#0d0d15;border:1px dashed #3a3a52;border-radius:9px;color:#6f6a62;font-size:9.5px;padding:7px 9px;font-weight:600;display:flex;align-items:center;justify-content:space-between}
+.api .fake i{font-style:normal;color:var(--gold);font-weight:800;font-size:8.5px;border:1px solid rgba(233,189,75,.4);border-radius:99px;padding:0 6px}
+/* ---------------- mobile ---------------- */
+@media (max-width:1100px){
+  body{height:auto;min-height:100dvh;overflow:auto}
+  main{flex-direction:column;padding:8px;gap:8px}
+  .mapwrap{flex:0 0 auto;height:min(58vh,430px)}
+  .chat{width:auto;flex:0 0 auto;height:min(52vh,420px)}
+  .side{width:auto;flex:0 0 auto}
+  .agents{max-height:220px}
+  .rooms{gap:6px}
+  .room .name{font-size:9px}
+  .topbar{flex-wrap:wrap;row-gap:6px}
+  .tstats{width:100%;margin:0;justify-content:space-between}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="mark">م</div>
+    <div><b>مدرسة النور الذكية</b><span>وكلاء المواد · نسخة تجريبية</span></div>
+  </div>
+  <div class="tstats">
+    <div class="tpill"><i style="background:#e9bd4b"></i>شغالين <b id="cBusy">٠</b></div>
+    <div class="tpill"><i style="background:#4ea36a"></i>فاضيين <b id="cFree">٠</b></div>
+    <div class="tpill"><i style="background:#6a6a86"></i>رسايل <b id="cMsgs">٠</b></div>
+    <div class="tpill" id="clock">—:—</div>
+  </div>
+</header>
+
+<main>
+  <aside class="side">
+    <section class="card">
+      <h3><span class="k">◆</span> أنت الآن</h3>
+      <div class="now">
+        <textarea class="ta" id="task" maxlength="160" placeholder="اكتب المهمة أو السؤال… مثال: جهزلي ورقة تدريبات على الكسور للصف الرابع"></textarea>
+        <div class="row2">
+          <div class="sel"><select id="who"><option value="auto">تلقائي — أنسب وكيل</option></select></div>
+          <div class="sel"><select id="dur">
+            <option value="6">سريع</option>
+            <option value="10" selected>عادي</option>
+            <option value="16">متأني</option>
+          </select></div>
+        </div>
+        <button class="btn send" id="sendBtn">إرسال التاسك</button>
+        <button class="btn broadcast" id="allBtn">ابعت لكل الوكلاء</button>
+        <p class="hint">التاسك بيتسجل في شات الوكيل فورًا، والوكيل بيرد عليه. الردود دلوقتي تجريبية (مفيش ذكاء اصطناعي حقيقي في النسخة دي).</p>
+      </div>
+    </section>
+
+    <section class="card" style="flex:1 1 auto;min-height:0;display:flex;flex-direction:column">
+      <h3><span class="k">◆</span> الوكلاء <span class="lnk" id="agCount">٠</span></h3>
+      <div class="agents" id="agents"></div>
+    </section>
+
+    <section class="card">
+      <h3><span class="k">◆</span> سجل النشاط</h3>
+      <div class="log" id="log"></div>
+    </section>
+  </aside>
+
+  <div class="mapwrap">
+    <section class="map" id="map">
+      <div class="maphead">
+        <span class="tag">AGENTS&nbsp;HQ</span>
+        <b>مدرسة النور الذكية</b>
+        <span class="co">نسخة تجريبية</span>
+      </div>
+      <div class="rooms" id="rooms"></div>
+    </section>
+  </div>
+
+  <aside class="chat card">
+    <div class="chathead" id="chathead"></div>
+    <div class="msgs" id="msgs"></div>
+    <form class="chatform" id="chatForm" autocomplete="off">
+      <input id="chatInput" placeholder="اكتب رسالة للوكيل…" maxlength="200">
+      <button class="btn go" type="submit" aria-label="إرسال">➤</button>
+    </form>
+  </aside>
+</main>
+
+<script>
+/* ==================== data ==================== */
+const AGENTS=[
+ {id:'sami',    name:'أ. سامي',  role:'الإدارة',        room:'admin',   tint:'#c9a227', hair:'#3a2a1a', ch:'س'},
+ {id:'hoda',    name:'أ. هدى',   role:'حجرة المدرسين',  room:'staff',   tint:'#8a6ad0', hair:'#3a2a22', ch:'هـ'},
+ {id:'karim',   name:'م. كريم',  role:'الحاسب',         room:'cs',      tint:'#3fa9a9', hair:'#4a3226', ch:'ك'},
+ {id:'mariam',  name:'أ. مريم',  role:'الرياضيات',      room:'math',    tint:'#4a7fd6', hair:'#2f231c', ch:'م'},
+ {id:'youssef', name:'أ. يوسف',  role:'العلوم',         room:'science', tint:'#4ea36a', hair:'#5a3b2a', ch:'ي'},
+ {id:'salma',   name:'أ. سلمى',  role:'اللغة العربية',  room:'arabic',  tint:'#c05a7a', hair:'#33241d', ch:'س'},
+ {id:'nour',    name:'أ. نور',   role:'المكتبة',        room:'library', tint:'#c98a3a', hair:'#3a2a22', ch:'ن'}
+];
+const ROOMS=[
+ {id:'admin',   name:'الإدارة',        floor:'linear-gradient(180deg,#3b2f1b,#241b0f)', wide:1},
+ {id:'cs',      name:'معمل الحاسب',    floor:'linear-gradient(180deg,#0f303a,#0a1a22)'},
+ {id:'library', name:'المكتبة',        floor:'linear-gradient(180deg,#3a2a12,#241808)'},
+ {id:'staff',   name:'حجرة المدرسين',  floor:'linear-gradient(180deg,#2a1d3a,#1a1124)'},
+ {id:'math',    name:'الرياضيات',      floor:'linear-gradient(180deg,#1a2440,#101828)'},
+ {id:'science', name:'العلوم',         floor:'linear-gradient(180deg,#14351f,#0b2013)'},
+ {id:'arabic',  name:'اللغة العربية',  floor:'linear-gradient(180deg,#3a1a26,#241018)'}
+];
+const WELCOME={
+ sami:'أهلاً يا أستاذ. أنا مسؤول الإدارة — أي خطاب أو موافقة أو اجتماع، ابعتهولي هنا.',
+ hoda:'أهلاً بيك. أنا مسؤولة حجرة المدرسين والجداول والحصص.',
+ karim:'أهلاً. أنا مسؤول معمل الحاسب — دروس الحاسب والأجهزة والبرمجة.',
+ mariam:'أهلاً يا أستاذ. أنا مسؤولة الرياضيات — تدريبات، امتحانات، تصحيح.',
+ youssef:'أهلاً. أنا مسؤول العلوم — تجارب، أوراق عمل، تقارير.',
+ salma:'أهلاً بيك. أنا مسؤولة اللغة العربية — نصوص، نحو، إملاء.',
+ nour:'أهلاً. أنا مسؤولة المكتبة — كتب، مراجع، أنشطة قراءة.'
+};
+const REPLIES={
+ sami:['تمام يا أستاذ، سجلت الطلب وهعرضه على الإدارة وأرد عليك.','استلمت. هبعتلك القرار مكتوب في نفس الشات.','حاضر، هظبط المواعيد وأبلغك.'],
+ hoda:['حاضر، هجهز الجدول وأبعتهولك.','تمام، هتكلم مع المدرسين وأرد عليك.','استلمت، هظبط الحصص البديلة.'],
+ karim:['جهزت معمل الحاسب، الأجهزة كلها شغالة.','هكتبلك خطوات الدرس على الحاسب وأبعتها.','تمام، هجهز ملف التدريب على الأجهزة.'],
+ mariam:['تم، هجهز ورقة تدريبات على الدرس ده.','حاضر، هعمل نموذج الإجابة كمان.','استلمت، هجهز ١٠ مسائل متدرجة الصعوبة.'],
+ youssef:['تمام، هجهز التجربة والأدوات المطلوبة.','حاضر، هكتب ورقة العمل للطلاب.','استلمت، هجهز تقرير التجربة.'],
+ salma:['تحت أمرك، هجهز النص وقطعة الفهم.','تمام، هعمل إملاء قصير كمان.','حاضر، هجهز تدريبات النحو.'],
+ nour:['هجهز الكتب والمراجع في المكتبة.','تمام، هحجز الكتب وأبلغك.','استلمت، هجهز نشاط قراءة للفصل.']
+};
+const ROUTES=[
+ {re:/(رياض|كسر|كسور|جمع|طرح|ضرب|قسمة|معادل|هندسة|مساح)/, id:'mariam'},
+ {re:/(علوم|تجرب|أحياء|فيزياء|كيمياء|خلية|طاقة)/, id:'youssef'},
+ {re:/(عرب|نحو|إملاء|املاء|قراءة|نص|تعبير|شعر)/, id:'salma'},
+ {re:/(حاسب|كمبيوتر|برمج|كود|اكسل|وورد|تكنولوج)/, id:'karim'},
+ {re:/(كتاب|مرجع|مكتبة|بحث|قصة)/, id:'nour'},
+ {re:/(جدول|حصص|مدرس|مدرسين|امتحان|درجات|غياب)/, id:'hoda'},
+ {re:/(إدارة|ادارة|مدير|موافق|خطاب|اجتماع|أولياء|اولياء)/, id:'sami'}
+];
+/* ==================== helpers ==================== */
+const AR='٠١٢٣٤٥٦٧٨٩', ar=n=>String(n).replace(/[0-9]/g,d=>AR[+d]);
+const $=s=>document.querySelector(s);
+const el=(t,c)=>{const e=document.createElement(t); if(c)e.className=c; return e;};
+function shade(hex,amt){
+  const n=parseInt(hex.slice(1),16), r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+  const f=a=>Math.max(0,Math.min(255,Math.round(amt<0?a+a*amt:a+(255-a)*amt)));
+  return '#'+[f(r),f(g),f(b)].map(v=>v.toString(16).padStart(2,'0')).join('');
+}
+function personSVG(a){
+  const g='g'+a.id, b='b'+a.id, l=shade(a.tint,.34), d=shade(a.tint,-.36);
+  return '<svg class="av" viewBox="0 0 60 56" aria-hidden="true"><defs>'
+   +'<radialGradient id="'+g+'" cx="37%" cy="28%" r="80%"><stop offset="0" stop-color="'+l+'"/><stop offset=".52" stop-color="'+a.tint+'"/><stop offset="1" stop-color="'+d+'"/></radialGradient>'
+   +'<filter id="'+b+'" x="-70%" y="-70%" width="240%" height="240%"><feGaussianBlur stdDeviation="2.6"/></filter></defs>'
+   +'<ellipse cx="30" cy="34" rx="24" ry="11" fill="#000" opacity=".35" filter="url(#'+b+')"/>'
+   +'<ellipse cx="8" cy="30" rx="4.6" ry="6" fill="#b06a45"/><ellipse cx="52" cy="30" rx="4.6" ry="6" fill="#b06a45"/>'
+   +'<ellipse cx="30" cy="31" rx="20.5" ry="14.4" fill="url(#'+g+')"/>'
+   +'<ellipse cx="30" cy="21.6" rx="15" ry="9.2" fill="'+a.hair+'"/>'
+   +'<ellipse cx="30" cy="30" rx="12.4" ry="11" fill="#241816"/></svg>';
+}
+function timeText(){
+  const d=new Date(); let h=d.getHours(); const m=d.getMinutes(), p=h<12?'ص':'م';
+  h=h%12||12; return ar(h)+':'+ar(String(m).padStart(2,'0'))+' '+p;
+}
+/* ==================== state ==================== */
+const state={chats:{}, busy:{}, unread:{}, sel:'sami', logs:[], total:0};
+AGENTS.forEach(a=>{ state.chats[a.id]=[{from:'agent',text:WELCOME[a.id],ts:timeText()}]; state.busy[a.id]=false; state.unread[a.id]=0; });
+const agentOf=id=>AGENTS.find(a=>a.id===id);
+const agentByRoom=r=>AGENTS.find(a=>a.room===r);
+/* ==================== build map ==================== */
+const roomsEl=$('#rooms'), personEls={}, roomEls={};
+ROOMS.forEach(r=>{
+  const d=el('div','room'); d.dataset.room=r.id;
+  if(r.wide) d.style.gridColumn='span 2';
+  const f=el('div','floor'); f.style.background=r.floor;
+  const nm=el('div','name'); const sp=el('span'); sp.textContent=r.name; nm.appendChild(sp);
+  const desk=el('div','desk'); desk.style.cssText='inset-inline-start:10%;top:56%;width:44%';
+  const mon=el('div','mon'); const top=el('div','top'); desk.append(mon,top);
+  const pl1=el('div','plant l'), pl2=el('div','plant r');
+  d.append(f,nm,desk,pl1,pl2);
+  const a=agentByRoom(r.id);
+  if(a){
+    const p=el('div','person'); p.dataset.p=a.id;
+    p.style.cssText='left:32%;top:20%;width:34%;--ring:'+shade(a.tint,-.1);
+    p.innerHTML=personSVG(a);
+    const lbl=el('div','lbl'); lbl.textContent=a.name;
+    const tk=el('div','task'); tk.className='task tk';
+    p.append(lbl,tk); d.appendChild(p); personEls[a.id]=p;
+  }
+  d.addEventListener('click',()=>{ if(a) openChat(a.id); });
+  roomsEl.appendChild(d); roomEls[r.id]=d;
+});
+/* ==================== render ==================== */
+const agentsEl=$('#agents'), msgsEl=$('#msgs'), headEl=$('#chathead'), logEl=$('#log');
+function renderAgents(){
+  agentsEl.innerHTML='';
+  AGENTS.forEach(a=>{
+    const row=el('div','ag'+(a.id===state.sel?' on':''));
+    const dot=el('div','dot'); dot.style.background=shade(a.tint,.15); dot.style.color='#0d0d13'; dot.textContent=a.ch;
+    const mid=el('div'); const nm=el('div','nm'); nm.textContent=a.name; const rl=el('div','rl'); rl.textContent=a.role;
+    mid.append(nm,rl);
+    const st=el('div','st '+(state.busy[a.id]?'busy':'free'));
+    row.append(dot,mid,st);
+    if(state.unread[a.id]){ const b=el('div','bdg'); b.textContent=ar(state.unread[a.id]); row.appendChild(b); }
+    row.addEventListener('click',()=>openChat(a.id));
+    agentsEl.appendChild(row);
+  });
+  $('#agCount').textContent=ar(AGENTS.length);
+}
+function renderHead(){
+  const a=agentOf(state.sel);
+  headEl.innerHTML='';
+  const av=el('div','av'); av.style.background=shade(a.tint,.1); av.style.color='#0d0d13'; av.textContent=a.ch;
+  const who=el('div','who'); const b=el('b'); b.textContent=a.name+' — '+a.role;
+  const s=el('span'); s.textContent=state.busy[a.id]?'شغال على تاسك…':'متاح';
+  who.append(b,s);
+  const cl=el('button','clear'); cl.type='button'; cl.textContent='مسح الشاشة';
+  cl.addEventListener('click',()=>{ state.chats[a.id]=[]; renderChat(); addLog('مسحت شات '+a.name); });
+  headEl.append(av,who,cl);
+}
+function renderChat(){
+  const a=agentOf(state.sel), list=state.chats[a.id];
+  msgsEl.innerHTML='';
+  if(!list.length){ const e=el('div','msg sys'); e.textContent='مفيش رسايل — اكتب أول رسالة'; msgsEl.appendChild(e); }
+  list.forEach(m=>{
+    const d=el('div','msg '+(m.from==='me'?'me':'agent'));
+    d.textContent=m.text;
+    const t=el('span','t'); t.textContent=m.ts; d.appendChild(t);
+    msgsEl.appendChild(d);
+  });
+  msgsEl.scrollTop=msgsEl.scrollHeight;
+}
+function renderStats(){
+  const busy=AGENTS.filter(a=>state.busy[a.id]).length;
+  $('#cBusy').textContent=ar(busy); $('#cFree').textContent=ar(AGENTS.length-busy);
+  $('#cMsgs').textContent=ar(state.total);
+  AGENTS.forEach(a=>{
+    const p=personEls[a.id]; if(!p) return;
+    p.classList.toggle('busy',!!state.busy[a.id]);
+    const mon=p.parentElement.querySelector('.mon');
+    if(mon) mon.classList.toggle('on',!!state.busy[a.id]);
+    if(state.busy[a.id]){ p.classList.add('typing'); } else { p.classList.remove('typing'); }
+  });
+  Object.keys(roomEls).forEach(id=>roomEls[id].classList.toggle('sel',agentByRoom(id)&&agentByRoom(id).id===state.sel));
+  renderAgents();
+}
+function addLog(text){
+  state.logs.unshift({text,ts:timeText()});
+  if(state.logs.length>14) state.logs.pop();
+  logEl.innerHTML='';
+  state.logs.forEach(l=>{ const d=el('div','it'); d.innerHTML='<b>'+l.ts+'</b> · '+l.text; logEl.appendChild(d); });
+}
+/* ==================== actions ==================== */
+function openChat(id){
+  state.sel=id; state.unread[id]=0;
+  renderHead(); renderChat(); renderStats();
+  if(window.innerWidth<=1100) document.querySelector('.chat').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function push(id,from,text){
+  state.chats[id].push({from,text,ts:timeText()});
+  if(from==='me') state.total++;
+  if(id===state.sel) renderChat();
+}
+function work(id,text,mins){
+  const p=personEls[id]; if(p){ const t=p.querySelector('.tk'); if(t) t.textContent=text; }
+  state.busy[id]=true; renderStats();
+  clearTimeout(state['tm'+id]);
+  state['tm'+id]=setTimeout(()=>{
+    state.busy[id]=false;
+    const pool=REPLIES[id]||['تمام، استلمت.'];
+    push(id,'agent',pool[Math.floor(Math.random()*pool.length)]);
+    if(id!==state.sel){ state.unread[id]=(state.unread[id]||0)+1; }
+    addLog('<b>'+agentOf(id).name+'</b> خلّص التاسك ورد');
+    renderStats(); renderChat();
+  }, mins*1000);
+}
+function routeAgent(text){
+  const t=(text||'').toLowerCase();
+  for(const r of ROUTES) if(r.re.test(t)) return r.id;
+  return state.sel;
+}
+function sendTask(text,agentId,mins){
+  const clean=(text||'').trim(); if(!clean) return;
+  const id=agentId==='auto'?routeAgent(clean):agentId;
+  push(id,'me',clean);
+  addLog('بعتّ تاسك لـ <b>'+agentOf(id).name+'</b>');
+  work(id,clean,mins||10);
+  if(id!==state.sel) state.unread[id]=(state.unread[id]||0)+1;
+  renderStats();
+}
+/* ==================== wire up ==================== */
+const whoSel=$('#who');
+AGENTS.forEach(a=>{ const o=el('option'); o.value=a.id; o.textContent=a.name+' — '+a.role; whoSel.appendChild(o); });
+$('#sendBtn').addEventListener('click',()=>{
+  const ta=$('#task'); sendTask(ta.value,whoSel.value,parseInt($('#dur').value,10)); ta.value='';
+});
+$('#task').addEventListener('keydown',e=>{ if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){ e.preventDefault(); $('#sendBtn').click(); } });
+$('#allBtn').addEventListener('click',()=>{
+  const ta=$('#task'); const text=(ta.value||'').trim();
+  const msg=text||'اجتماع سريع لكل الوكلاء: ابعتوا تحديث عن شغلكم النهاردة.';
+  AGENTS.forEach((a,i)=>{
+    setTimeout(()=>{ push(a.id,'me',msg); work(a.id,msg,8+i); if(a.id!==state.sel) state.unread[a.id]=(state.unread[a.id]||0)+1; renderStats(); }, i*260);
+  });
+  addLog('بعتّ رسالة لكل الوكلاء');
+  ta.value='';
+});
+$('#chatForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const inp=$('#chatInput'); const v=inp.value.trim(); if(!v) return;
+  push(state.sel,'me',v); inp.value='';
+  if(!state.busy[state.sel]) work(state.sel,v,6);
+});
+setInterval(()=>{ $('#clock').textContent=timeText(); },1000);
+$('#clock').textContent=timeText();
+renderHead(); renderChat(); renderStats(); addLog('التطبيق جاهز — ٧ وكلاء على الخريطة');
+</script>
+</body>
+</html>
