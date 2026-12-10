@@ -172,7 +172,7 @@
     board:   {label:'السبورة',     color:'#5b8def', mat:[1.5,0.05,5.3,2.7],  spots:[[2.6,2.3],[3.9,2.3],[5.0,2.3]], labelPt:[1.9,0.6,0]},
     desks:   {label:'المكاتب',     color:'#2f9e6b', mat:[1.7,3.6,6.5,6.7],  spots:[[2.9,3.4],[5.3,3.4],[2.0,5.4]], labelPt:[2.2,4.0,0]},
     lab:     {label:'المعمل',      color:'#8a63d2', mat:[7.2,2.2,10.5,6.2], spots:[[8.2,5.8],[9.6,5.8],[7.3,5.9]], labelPt:[8.0,2.5,0]},
-    library: {label:'المكتبة',     color:'#d98a2b', mat:[0.9,6.5,3.8,9.7],  spots:[[2.4,8.1],[2.3,9.2],[3.6,8.6]], labelPt:[1.2,6.7,0]},
+    library: {label:'المكتبة',     color:'#d98a2b', mat:[0.9,6.5,3.8,9.7],  spots:[[2.4,8.1],[2.3,9.2],[3.6,8.6]], labelPt:[1.0,7.0,0]},
     challenge:{label:'تحدي اليوم', color:'#e0a800', mat:[5.3,7.2,7.8,9.7],  spots:[[6.0,7.9],[6.9,8.1],[6.5,9.0]], labelPt:[6.2,7.7,0]}
   };
   Object.keys(ZONES).forEach(function(id){
@@ -330,9 +330,9 @@
       +'</svg>';
   }
   var PEOPLE=[
-    {name:'يوسف', shirt:'#3b82f6', skin:'#f0c39a', hair:'#243b53', start:[4.2,8.4]},
-    {name:'مريم', shirt:'#e4639b', skin:'#f6d0ae', hair:'#3a2a22', start:[5.3,8.8]},
-    {name:'كريم', shirt:'#2f9e6b', skin:'#e0aa7d', hair:'#1f2a36', start:[3.5,9.1]}
+    {name:'يوسف', shirt:'#3b82f6', skin:'#f0c39a', hair:'#243b53', start:[3.2,9.4]},
+    {name:'مريم', shirt:'#e4639b', skin:'#f6d0ae', hair:'#3a2a22', start:[6.2,8.6]},
+    {name:'كريم', shirt:'#2f9e6b', skin:'#e0aa7d', hair:'#1f2a36', start:[4.4,7.2]}
   ];
   function place(a){
     var p=P(a.x,a.y,0);
@@ -482,7 +482,6 @@
   actors.forEach(function(a){ place(a); });
   fit();
   requestAnimationFrame(tick);
-  later(actors[0],900,function(){ say(actors[0],'يلا نجرب المكان اللي تحت 👇',2800); });
   window.__demo={ actors:actors, ZONES:ZONES, findPath:findPath, free:free, BLOCK:BLOCK, challenge:challenge, sendTo:sendTo };
 })();
 </script>
