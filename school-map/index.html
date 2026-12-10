@@ -50,7 +50,7 @@ main{flex:1 1 auto;min-height:0;display:flex;gap:14px;padding:14px}
 .f-box.mon{background:#dfe9f7;border-color:#c9d8ee}
 .f-round{width:46%;aspect-ratio:1;border-radius:50%;background:#fff;border:1.5px solid #e6d8bd;margin:8px auto 0;box-shadow:0 2px 0 rgba(150,125,80,.10)}
 .f-shelf{background:#fff;border:1.5px solid #e6d8bd;border-radius:6px;height:13px;margin:5px 4px 0}
-.actor{position:absolute;left:0;top:0;width:0;height:0;z-index:6;will-change:left,top}
+.actor{position:absolute;left:0;top:0;width:0;height:0;z-index:6;will-change:left,top;transition:left 1.45s cubic-bezier(.42,.02,.58,1),top 1.45s cubic-bezier(.42,.02,.58,1)}
 .actor .av{position:absolute;left:0;bottom:0;transform:translate(-50%,0);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:16px;background:#fff;border:2.5px solid #fff;box-shadow:0 6px 14px -6px rgba(60,45,20,.55),0 0 0 1.5px rgba(120,96,54,.18)}
 .actor .nm{position:absolute;left:0;bottom:36px;transform:translateX(-50%);background:#fff;color:#241f18;font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px;white-space:nowrap;box-shadow:0 2px 6px rgba(120,96,54,.18)}
 .actor .tk{position:absolute;left:0;bottom:62px;transform:translateX(-50%);display:none;align-items:center;gap:5px;max-width:190px;background:#131313;color:#fff;font-size:11px;font-weight:700;padding:4px 9px;border-radius:9px;white-space:nowrap;overflow:hidden;box-shadow:0 8px 18px -8px rgba(0,0,0,.6)}
@@ -402,6 +402,8 @@ setInterval(()=>{
   const now=Date.now();
   tasks.forEach(t=>{ if(t.status==='work'&&t.endsAt<=now){ t.status='done'; t.doneAt=now; changed=true;
     if(!tasks.some(x=>x.status==='work'&&x.roomId===t.roomId)) roomEls[t.roomId].classList.remove('busy');
+    if(t.personId){ const a=actorEls[t.personId]; a.classList.add('has-task'); a.dataset.st='done';
+      a.querySelector('.tktxt').textContent='خلصت ✅'; setTimeout(()=>{ if(!tasks.some(x=>x.status==='work'&&x.personId===t.personId)){ a.classList.remove('has-task'); a.dataset.st='idle'; } },6000); }
   }});
   if(changed) promote();
   $('#clock').textContent=clockText(now-sessionStart);
