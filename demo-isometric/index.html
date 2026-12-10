@@ -173,7 +173,7 @@
     desks:   {label:'المكاتب',     color:'#2f9e6b', mat:[1.7,3.6,6.5,6.7],  spots:[[2.9,3.4],[5.3,3.4],[2.0,5.4]], labelPt:[2.2,4.0,0]},
     lab:     {label:'المعمل',      color:'#8a63d2', mat:[7.2,2.2,10.5,6.2], spots:[[8.2,5.8],[9.6,5.8],[7.3,5.9]], labelPt:[8.0,2.5,0]},
     library: {label:'المكتبة',     color:'#d98a2b', mat:[0.9,6.5,3.8,9.7],  spots:[[2.4,8.1],[2.3,9.2],[3.6,8.6]], labelPt:[1.0,7.0,0]},
-    challenge:{label:'تحدي اليوم', color:'#e0a800', mat:[5.3,7.2,7.8,9.7],  spots:[[6.0,7.9],[6.9,8.1],[6.5,9.0]], labelPt:[6.2,7.7,0]}
+    challenge:{label:'تحدي اليوم', color:'#e0a800', mat:[5.3,7.2,7.8,9.7],  spots:[[5.85,7.85],[7.15,8.35],[6.5,9.15]], labelPt:[6.2,7.7,0]}
   };
   Object.keys(ZONES).forEach(function(id){
     var z=ZONES[id], m=z.mat;
@@ -233,7 +233,7 @@
   // library
   shelf(1.0,6.6);
   // challenge platform
-  box(5.6,7.5,1.9,1.9,0.14,{top:'#ffe9a8',right:'#f2cf72',front:'#f7d98b'});
+  box(5.45,7.35,2.15,2.15,0.14,{top:'#ffe9a8',right:'#f2cf72',front:'#f7d98b'});
   // chalk marks
   function chalk(x1,x2,z,c,t){
     z=z*ZU; t=t*ZU;
@@ -344,7 +344,7 @@
     el.className='actor';
     el.innerHTML='<div class="name">'+p.name+'</div><div class="bubble"></div><div class="body">'+figSvg(p)+'</div>';
     layer.appendChild(el);
-    var a={name:p.name, el:el, bubble:el.querySelector('.bubble'), x:p.start[0], y:p.start[1],
+    var a={name:p.name, idx:actors.length, el:el, bubble:el.querySelector('.bubble'), x:p.start[0], y:p.start[1],
            path:[], pending:null, target:null, speed:2.3, timers:[]};
     place(a); actors.push(a); return a;
   }
@@ -392,7 +392,7 @@
     if(zone==='challenge'){
       setTask(a,'task-type'); say(a,'هبدأ تحدي اليوم 💪',1600);
       later(a,1300,function(){
-        setTask(a,'task-cheer'); say(a,'خلصت التحدي! 🎉',3200);
+        setTask(a,'task-cheer'); say(a,['خلصت التحدي! 🎉','عملت المهمة! ✅','جمعت 10 نقاط! ⭐'][a.idx%3],3200);
         spark(a,'+10 نقاط'); confetti(a);
       });
       later(a,5200,function(){ setTask(a,null); });
