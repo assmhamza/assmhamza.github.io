@@ -61,7 +61,7 @@
     position:absolute; left:0; bottom:calc(110px * var(--inv)); transform:translate(-50%,6px) scale(.9);
     background:#fff; color:#17324f; border:1px solid #cfdcf0; border-radius:calc(12px * var(--inv));
     padding:calc(6px * var(--inv)) calc(10px * var(--inv)); font-size:calc(12.5px * var(--inv));
-    font-weight:600; white-space:normal; max-width:calc(185px * var(--inv)); text-align:center; line-height:1.35;
+    font-weight:600; white-space:normal; width:max-content; max-width:calc(190px * var(--inv)); text-align:center; line-height:1.35;
     box-shadow:0 6px 16px rgba(31,72,128,.18);
     opacity:0; pointer-events:none; transition:opacity .18s ease, transform .18s ease;
   }
@@ -175,7 +175,7 @@
       <div class="layer" id="fx"></div>
     </div>
   </div>
-  <section class="panel" aria-label="تكليف الشخصية بمهمة">
+  <section class="panel" id="assignPanel" aria-label="تكليف الشخصية بمهمة">
     <div class="row">
       <span class="lbl">الشخصية:</span>
       <div class="chips" id="chips">
@@ -631,7 +631,13 @@
   var stage=document.getElementById('stage'), scene=document.getElementById('scene');
   function fit(){
     var w=stage.clientWidth||800;
-    var hRoom=(window.innerHeight||800)-330;
+    var top=stage.getBoundingClientRect().top||0;
+    var below=0;
+    ['#assignPanel','.controls','.hint'].forEach(function(sel){
+      var el=document.querySelector(sel);
+      if(el) below += el.offsetHeight + 12;
+    });
+    var hRoom=(window.innerHeight||800) - top - below - 24;
     var s=Math.max(0.42, Math.min(1, w/SW, hRoom/SH));
     scene.style.transform='scale('+s+')';
     stage.style.height=(SH*s)+'px';
