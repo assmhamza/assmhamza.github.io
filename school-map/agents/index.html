@@ -297,6 +297,27 @@ function itemSVG(o,ox,oy){
 /* ================= map build ================= */
 const STEP=8, RS=6.5;
 const mapEl=document.getElementById('map');
+let FULL={x:0,y:0,w:100,h:100}, vb={x:0,y:0,w:100,h:100};
+function setVB(){ mapEl.setAttribute('viewBox',f1(vb.x)+' '+f1(vb.y)+' '+f1(vb.w)+' '+f1(vb.h)); }
+function zoomTo(k,cx,cy){
+  const w=FULL.w/k, h=FULL.h/k;
+  const ax=(cx==null?.5:cx), ay=(cy==null?.5:cy);
+  vb.x=FULL.x+(FULL.w-w)*ax; vb.y=FULL.y+(FULL.h-h)*ay; vb.w=w; vb.h=h; setVB();
+}
+(function panzoom(){
+  let drag=null;
+  mapEl.addEventListener('pointerdown',e=>{ drag={x:e.clientX,y:e.clientY,vx:vb.x,vy:vb.y}; mapEl.setPointerCapture(e.pointerId); });
+  mapEl.addEventListener('pointermove',e=>{
+    if(!drag) return;
+    const r=mapEl.getBoundingClientRect();
+    vb.x=drag.vx-(e.clientX-drag.x)*vb.w/r.width;
+    vb.y=drag.vy-(e.clientY-drag.y)*vb.h/r.height;
+    setVB();
+  });
+  mapEl.addEventListener('pointerup',()=>{ drag=null; });
+  mapEl.addEventListener('pointercancel',()=>{ drag=null; });
+  mapEl.addEventListener('wheel',e=>{ e.preventDefault(); const k=e.deltaY>0?.9:1.1; vb.w/=k; vb.h/=k; vb.x+=(vb.w*(1-1/k))*.5*-1; setVB(); },{passive:false});
+})();
 const roomEls={}, personEls={};
 function personSVG(a){
   const d=shade(a.tint,-.3);
@@ -349,7 +370,8 @@ function buildMap(){
   });
   const minX=P(0,2*STEP+RS)[0]-20, maxX=P(3*STEP+RS,0)[0]+20;
   const minY=P(0,0,WALL)[1]-20, maxY=P(3*STEP+RS,2*STEP+RS)[1]+30;
-  mapEl.setAttribute('viewBox',f1(minX)+' '+f1(minY)+' '+f1(maxX-minX)+' '+f1(maxY-minY));
+  FULL={x:minX,y:minY,w:maxX-minX,h:maxY-minY};
+  zoomTo(window.innerWidth<=1100?1.15:1.75);
   mapEl.setAttribute('preserveAspectRatio','xMidYMid meet');
   mapEl.innerHTML=body;
   ROOMS.forEach(r=>{ roomEls[r.id]=mapEl.querySelector('.room[data-room="'+r.id+'"]'); });
