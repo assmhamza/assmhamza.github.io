@@ -35,10 +35,10 @@ body{
 .cnt b{font-variant-numeric:tabular-nums;font-weight:800;min-width:14px;text-align:center}
 .clock{display:flex;align-items:center;gap:8px;background:#1f1f1f;border:1px solid #333;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:#e9e5de}
 .clock svg{opacity:.7}
-main{flex:1 1 auto;min-height:0;display:flex;gap:14px;padding:14px}
-.mapwrap{flex:1 1 auto;min-width:0;position:relative;border-radius:24px;background:radial-gradient(120% 90% at 85% 0%,#f7f0e2 0%,var(--floor) 45%,var(--floor2) 100%);box-shadow:inset 0 0 0 1px rgba(150,125,80,.14),0 10px 30px rgba(120,96,54,.08);overflow:hidden}
+main{flex:1 1 auto;min-height:0;display:flex;flex-direction:row-reverse;gap:14px;padding:14px}
+.mapwrap{flex:1 1 auto;min-width:0;min-height:0;position:relative;border-radius:24px;background:radial-gradient(120% 90% at 85% 0%,#f7f0e2 0%,var(--floor) 45%,var(--floor2) 100%);box-shadow:inset 0 0 0 1px rgba(150,125,80,.14),0 10px 30px rgba(120,96,54,.08);overflow:hidden}
 .mapwrap::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:24px;background-image:linear-gradient(rgba(160,135,90,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(160,135,90,.055) 1px,transparent 1px);background-size:46px 46px}
-.rooms{position:absolute;inset:0;display:grid;gap:16px;padding:18px;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr)}
+.rooms{position:absolute;inset:0;display:grid;gap:16px;padding:18px 18px 70px;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr)}
 .room{position:relative;background:linear-gradient(180deg,#fbf3e3,var(--room));border:2px solid var(--room-line);border-radius:var(--r);box-shadow:0 4px 0 var(--room-shadow),0 12px 22px -14px rgba(120,96,54,.5);transition:box-shadow .35s,border-color .35s;overflow:hidden}
 .room.busy{border-color:#e9c489;box-shadow:0 4px 0 var(--room-shadow),0 0 0 3px rgba(242,162,39,.16),0 14px 26px -14px rgba(150,110,40,.55)}
 .room .plate{position:absolute;top:9px;inset-inline-start:10px;z-index:3;background:#fff;border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:800;color:#2a2620;box-shadow:0 2px 6px rgba(120,96,54,.14);white-space:nowrap}
@@ -62,8 +62,8 @@ main{flex:1 1 auto;min-height:0;display:flex;gap:14px;padding:14px}
 .actor.walking .av{animation:bob .5s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-4px)}}
 /* ===== right panel ===== */
-.panel{width:390px;flex:0 0 390px;display:flex;flex-direction:column;gap:12px;min-height:0}
-.card{background:#fff;border-radius:22px;box-shadow:0 10px 30px -18px rgba(120,96,54,.55),0 1px 0 rgba(0,0,0,.04);padding:16px}
+.panel{width:370px;flex:0 0 370px;display:flex;flex-direction:column;gap:12px;min-height:0;overflow:hidden}
+.card{min-height:0;background:#fff;border-radius:22px;box-shadow:0 10px 30px -18px rgba(120,96,54,.55),0 1px 0 rgba(0,0,0,.04);padding:16px}
 .card h2{margin:0 0 12px;font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px}
 .card h2 .mini{font-size:11px;font-weight:700;color:var(--muted)}
 .newtask textarea{width:100%;min-height:86px;resize:none;border:1.5px solid #e8e2d6;border-radius:14px;padding:12px;font:inherit;font-size:14px;line-height:1.6;background:#fdfcfa;outline:none}
@@ -82,7 +82,7 @@ main{flex:1 1 auto;min-height:0;display:flex;gap:14px;padding:14px}
 .tabs{display:flex;gap:6px;background:#f4f0e8;border-radius:12px;padding:4px;margin-bottom:10px}
 .tabs button{flex:1 1 0;border:0;background:transparent;font:inherit;font-size:12.5px;font-weight:800;color:#8b8272;padding:8px 4px;border-radius:9px;cursor:pointer;transition:.2s}
 .tabs button.on{background:#fff;color:#1c1b1a;box-shadow:0 2px 8px rgba(120,96,54,.16)}
-.list{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-inline-end:2px}
+.list{flex:1 1 0;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-inline-end:2px}
 .list::-webkit-scrollbar{width:6px}
 .list::-webkit-scrollbar-thumb{background:#ddd4c2;border-radius:99px}
 .trow{display:flex;align-items:flex-start;gap:10px;border:1.5px solid #efe9de;border-radius:14px;padding:10px;background:#fdfbf7;animation:pop .3s ease}
@@ -292,9 +292,9 @@ function roomPoint(roomId, slot){
   return { x: r.left-m.left + step*(i+1), y: r.top-m.top + r.height*0.82 };
 }
 function homePoint(pi){
-  const m=mapBox(), cols=4;
-  const x = m.width*0.12 + (pi%cols)*(m.width*0.25);
-  const y = m.height*0.42 + (Math.floor(pi/cols)%2)*m.height*0.30;
+  const m=mapBox(), cols=4, band=34;
+  const x = m.width*0.10 + (pi%cols)*(m.width*0.22);
+  const y = m.height - band - Math.floor(pi/cols)*26;
   return {x,y};
 }
 function place(actorId,x,y,walk){
@@ -311,8 +311,8 @@ const freePeople=()=>PEOPLE.filter(p=>busyOf(p.id)===0);
 const durLabel=m=>m===1?'دقيقة':m===2?'دقيقتين':m===5?'٥ دقايق':ar(m)+' دقايق';
 function statusText(t){
   if(t.status==='done') return 'خلصت '+ampm(new Date(t.doneAt));
-  if(t.status==='work') return 'شغال · فاضل '+ar(Math.max(0,Math.ceil((t.endsAt-Date.now())/60000)))+' د';
-  return 'مستني حد فاضي';
+  if(t.status==='work') return 'فاضل '+ar(Math.max(0,Math.ceil((t.endsAt-Date.now())/60000)))+' د';
+  return 'في الطابور';
 }
 function startTask(t){
   t.status='work'; t.startedAt=Date.now(); t.endsAt=Date.now()+t.mins*60000;
@@ -364,7 +364,7 @@ function render(){
     const body=el('div','body');
     const t1=el('div','t1'); t1.textContent=t.text;
     const t2=el('div','t2');
-    const who=el('span'); who.textContent=p?p.name+' · '+roomById(t.roomId).name:'مستني حد فاضي';
+    const who=el('span'); who.textContent=p?p.name+' · '+roomById(t.roomId).name:'مش متعيّن لحد';
     const pill=el('span','pill'); pill.textContent=t.status==='work'?'شغال':t.status==='wait'?'مستني':'خلص';
     t2.append(who,pill);
     const st=el('span'); st.textContent=statusText(t); t2.appendChild(st);
@@ -403,7 +403,9 @@ setInterval(()=>{
   tasks.forEach(t=>{ if(t.status==='work'&&t.endsAt<=now){ t.status='done'; t.doneAt=now; changed=true;
     if(!tasks.some(x=>x.status==='work'&&x.roomId===t.roomId)) roomEls[t.roomId].classList.remove('busy');
     if(t.personId){ const a=actorEls[t.personId]; a.classList.add('has-task'); a.dataset.st='done';
-      a.querySelector('.tktxt').textContent='خلصت ✅'; setTimeout(()=>{ if(!tasks.some(x=>x.status==='work'&&x.personId===t.personId)){ a.classList.remove('has-task'); a.dataset.st='idle'; } },6000); }
+      a.querySelector('.tktxt').textContent='خلصت ✅';
+      setTimeout(()=>{ if(!tasks.some(x=>x.status==='work'&&x.personId===t.personId)){ a.classList.remove('has-task'); a.dataset.st='idle';
+        const pi=PEOPLE.findIndex(p=>p.id===t.personId), hp=homePoint(pi); place(t.personId,hp.x,hp.y,true); } },6000); }
   }});
   if(changed) promote();
   $('#clock').textContent=clockText(now-sessionStart);
