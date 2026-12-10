@@ -2150,6 +2150,7 @@ function renderStudentList(){
       <div class="grow">
         <div style="font-weight:700">${esc(s.name)}</div>
         <div class="hint">${esc(s.group_name||'بدون شعبة')}${s.phone?' · '+esc(s.phone):''} · سجل ${L.fmtDateAr(s.created_at)}</div>
+        ${s.invited_by?(function(){const _i=stCache.find(function(x){return x.id===s.invited_by;});return '<div class="hint" style="color:#6d28d9">'+ic('users',13)+' دعوة من: '+esc(_i?_i.name:'—')+'</div>';})():''}
       </div>
       ${s.active===false?'<span class="badge y">في الانتظار</span>':''}
       ${ap==null?'':`<span class="badge ${ap>=85?'g':ap>=60?'y':'r'}" title="نسبة الحضور">${ap}%</span>`}
@@ -4063,7 +4064,7 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f113';
+const BUILD='f114';
 let buildShown=false;
 async function checkBuild(){
   if(buildShown) return;
