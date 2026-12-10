@@ -238,7 +238,7 @@
   var ZONES={
     board:   {label:'السبورة',     color:'#5b8def', mat:[1.5,0.05,5.3,2.7],  spots:[[2.6,2.3],[3.9,2.3],[5.0,2.3]], labelPt:[1.9,0.6,0]},
     desks:   {label:'المكاتب',     color:'#2f9e6b', mat:[1.7,3.6,6.5,6.7],  spots:[[2.85,5.27],[5.25,5.27],[4.25,6.77]], labelPt:[2.2,4.0,0]},
-    lab:     {label:'المعمل',      color:'#8a63d2', mat:[7.2,2.2,10.5,6.2], spots:[[7.9,5.32],[8.9,5.32],[9.7,5.32]], labelPt:[8.0,2.5,0]},
+    lab:     {label:'المعمل',      color:'#8a63d2', mat:[7.2,2.2,10.5,6.2], spots:[[8.1,5.35],[8.9,5.35],[9.6,5.35]], labelPt:[8.0,2.5,0]},
     library: {label:'المكتبة',     color:'#d98a2b', mat:[0.9,6.5,3.8,9.7],  spots:[[2.4,8.1],[2.3,9.2],[3.6,8.6]], labelPt:[1.0,7.0,0]},
     challenge:{label:'تحدي اليوم', color:'#e0a800', mat:[5.3,7.2,7.8,9.7],  spots:[[5.85,7.85],[7.15,8.35],[6.5,9.15]], labelPt:[7.3,9.6,0]}
   };
@@ -249,10 +249,10 @@
 
   /* ---------- furniture ---------- */
   var BOXES=[], BLOCK=new Set(), MONITORS=[];
-  function box(x,y,w,d,h,c,z0,first,mon){
+  function box(x,y,w,d,h,c,z0,first,mon,noblock){
     z0=z0||0;
     BOXES.push({x:x,y:y,w:w,d:d,h:h,z0:z0,c:c,first:!!first,mon:!!mon});
-    if(z0+h>0.3){
+    if(z0+h>0.3 && !noblock){
       var pad=0.22;
       for(var cx=0;cx<=24;cx++) for(var cy=0;cy<=24;cy++){
         var wx=cx/2, wy=cy/2;
@@ -298,6 +298,10 @@
   desk(2.0,4.0); desk(4.4,4.0); desk(3.4,5.5);
   // lab
   labTable(7.6,2.4); labTable(9.0,2.4);
+  // lab stools (under the seats, not obstacles)
+  [[8.1,5.35],[8.9,5.35],[9.6,5.35]].forEach(function(p){
+    box(p[0]-0.26,p[1]-0.22,0.52,0.44,0.42,{top:'#c2d0e4',right:'#93a8c4',front:'#adbed6'},0,false,false,true);
+  });
   // library
   shelf(1.0,6.6);
   // challenge platform
@@ -473,7 +477,10 @@
       var others=actors.filter(function(o){ return o!==a; });
       others.forEach(function(o,i){ var s=seatFor('desks',i); goTo(o,s[0],s[1],'listen'); });
     }
-    function finish(){ setTask(a,null); lightMonitor(a,false); }
+    function finish(){
+      if(zone==='lab'||zone==='desks'||zone==='board') return;  // stay working / explaining
+      setTask(a,null); lightMonitor(a,false);
+    }
 
     if(mission){
       setTask(a, zone==='challenge'?'task-cheer':t.cls);
