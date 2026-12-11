@@ -1,0 +1,2922 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>المقر الافتراضي 3D — شركة البرمجة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&family=Baloo+Bhaijaan+2:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070b12;--panel:#0d1520;--panel2:#111c2a;--line:#1d2a3a;--txt:#eaf0f8;--muted:#8fa2b8;--accent:#4da3ff;--red:#ef6461;
+--f-body:'Rubik',system-ui,sans-serif;--f-head:'Baloo Bhaijaan 2','Rubik',sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%}
+body{background:var(--bg);color:var(--txt);font-family:var(--f-body);font-size:15px;line-height:1.6;overflow:hidden}
+button,input{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+h1,h2,h3{margin:0;font-family:var(--f-head);line-height:1.25}
+.app{position:fixed;inset:0}
+.stage{position:absolute;inset:0 104px 0 0;background:#070b12}
+#c{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+/* شيبس الأسماء فوق المشهد */
+.chipline{position:absolute;top:10px;left:8px;right:8px;display:flex;gap:5px;overflow:hidden;pointer-events:none;flex-wrap:nowrap}
+.namechip{font-size:10px;line-height:1.3;padding:2px 7px;border-radius:7px;flex:0 0 auto;background:#0d1520;border:1px solid #1d2a3a;color:#eaf0f8;white-space:nowrap;display:flex;gap:6px;align-items:center}
+.namechip b{font-weight:600}
+.namechip span{color:#8fa2b8;font-size:9.5px}
+.namechip.dept{background:#111c2a}
+.namechip.dept b{color:#9cc7ff}
+.namechip.more{border-color:#2f4a68;background:#111c2a}
+.namechip.more b{color:#9cc7ff}
+/* العلامة */
+.brandchip{position:absolute;bottom:56px;left:12px;display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:10px;background:#0d1520;border:1px solid #1d2a3a}
+.brandchip .mark{width:24px;height:24px;border-radius:7px;background:var(--accent);display:grid;place-items:center;font-family:var(--f-head);font-weight:800;color:#06121f;font-size:14px}
+.brandchip h1{font-size:12.5px;color:#eaf0f8}
+/* شريط التحكم أسفل المشهد */
+.settings{position:absolute;bottom:12px;left:12px;display:flex;align-items:center;gap:10px;background:#0d1520;border:1px solid #1d2a3a;border-radius:10px;padding:6px 10px;font-size:11.5px;color:#c3d5e8}
+.settings label{display:flex;align-items:center;gap:7px}
+.settings input[type=range]{width:104px;accent-color:var(--accent);height:14px}
+.settings #speedVal{color:#9cc7ff;min-width:44px;text-align:center;font-variant-numeric:tabular-nums}
+.settings button{font-size:11.5px;padding:4px 10px;border-radius:8px;background:#111c2a;border:1px solid #1d2a3a;color:#dfe9f5}
+.settings button:hover{border-color:var(--accent);color:#9cc7ff}
+.only-mobile{display:none}
+.hintbar{position:absolute;bottom:12px;right:116px;font-size:11px;color:#8fa2b8;background:#0d1520;padding:5px 10px;border-radius:9px;border:1px solid #1d2a3a}
+/* ليبيلات الأقسام داخل المشهد */
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.rlabel{position:absolute;left:0;top:0;width:0;height:0;pointer-events:auto;cursor:pointer}
+.rlabel .dot{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:#4da3ff}
+.rlabel .ln{position:absolute;left:0;top:3px;width:1px;height:24px;background:#3a587c}
+.rlabel .txt{position:absolute;left:50%;bottom:9px;transform:translateX(-50%);display:none;font-size:11px;line-height:1.35;background:#0d1520;border:1px solid #1d2a3a;color:#dfe9f5;padding:2px 8px;border-radius:8px;white-space:nowrap}
+.rlabel.open .txt{display:block}
+.rlabel.open .dot{background:#9cc7ff}
+/* السايدبار الرفيع */
+.rail{position:fixed;top:0;bottom:0;right:0;width:104px;background:#0d1520;border-left:1px solid #1d2a3a;display:flex;flex-direction:column;gap:6px;padding:10px 8px;z-index:40}
+.railbtn{display:block;width:100%;padding:11px 6px;border-radius:10px;background:#111c2a;border:1px solid #1d2a3a;color:#cfdcea;font-family:var(--f-head);font-size:12.5px;text-align:center;line-height:1.25}
+.railbtn:hover{border-color:#2f4a68;color:#fff}
+.railbtn.on{background:var(--accent);border-color:var(--accent);color:#06121f}
+.railspacer{flex:1}
+.railstats{border-top:1px solid #1d2a3a;padding-top:8px;display:flex;flex-direction:column;gap:4px;font-size:10.5px;color:#8fa2b8;text-align:center}
+.railstats b{color:#eaf0f8;font-size:12px;font-weight:600}
+/* لوحة الأوامر */
+.cmdPanel{position:fixed;top:0;bottom:0;right:104px;width:min(420px,86vw);background:#0d1520;border-inline-start:1px solid #1d2a3a;padding:14px;display:flex;flex-direction:column;gap:10px;z-index:45;overflow:auto}
+.cmdPanel[hidden]{display:none}
+.cmdPanel h3{font-size:13.5px;color:#cfdcea}
+.cmdrow{display:flex;gap:7px}
+.cmdrow input{flex:1;min-width:0;padding:9px 11px;border-radius:10px;background:#111c2a;border:1px solid #1d2a3a;font-size:13px}
+.cmdrow input:focus{outline:none;border-color:var(--accent)}
+.cmdrow button{padding:9px 15px;border-radius:10px;background:var(--accent);color:#06121f;font-weight:700;font-size:13px}
+.who{display:flex;gap:5px;flex-wrap:wrap}
+.who button{font-size:11.5px;padding:4px 9px;border-radius:8px;background:#111c2a;border:1px solid #1d2a3a}
+.who button.on{background:var(--accent);color:#06121f;border-color:var(--accent);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-size:11px;padding:4px 9px;border-radius:16px;background:#111c2a;border:1px solid #1d2a3a;color:#cfe0f2;cursor:pointer}
+.chip:hover{border-color:var(--accent);color:#9cc7ff}
+.plist{display:flex;flex-direction:column;gap:6px}
+.prow{display:flex;align-items:center;gap:7px;font-size:12px;padding:6px 8px;border-radius:9px;background:#111c2a;border:1px solid #1d2a3a;cursor:pointer}
+.prow.on{border-color:var(--accent)}
+.prow .dot{width:7px;height:7px;border-radius:50%;flex:none}
+.prow .st{margin-inline-start:auto;font-size:10.5px;color:var(--muted);max-width:42%;text-align:left}
+.log{display:flex;flex-direction:column;gap:5px;font-size:11.5px}
+.log div{padding:5px 8px;border-radius:8px;background:#111c2a;border:1px solid #1d2a3a;color:#c3d5e8}
+.log b{color:#9cc7ff;font-weight:600}
+.toast{position:fixed;bottom:18px;left:50%;transform:translate(-50%,20px);background:#111c2a;border:1px solid var(--accent);color:#eaf0f8;padding:9px 15px;border-radius:10px;font-size:12.5px;opacity:0;transition:.2s;z-index:99;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast.err{border-color:var(--red);color:#ffd6d5}
+
+/* ============ موبايل ============ */
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  .stage { inset: 0 0 58px 0; }
+  .rail { top: auto; left: 0; right: 0; bottom: 0; width: 100%; height: 58px; flex-direction: row; align-items: center; gap: 4px; padding: 6px; border-left: 0; border-top: 1px solid #1d2a3a; overflow-x: auto; overflow-y: hidden; }
+  .railbtn { flex: 0 0 auto; width: auto; min-width: 52px; padding: 7px 5px; font-size: 10.5px; border-radius: 9px; }
+  .railspacer { display: none; }
+  .railstats { display: none; }
+  .settings { bottom: 66px; left: 8px; right: 8px; justify-content: space-between; font-size: 10.5px; padding: 5px 8px; gap: 6px; }
+  .settings input[type=range] { width: 92px; }
+  .settings #speedVal { min-width: 36px; }
+  .hintbar { display: none; }
+  .brandchip { display: flex; top: 8px; left: 8px; bottom: auto; padding: 4px 8px; }
+  .brandchip .mark { width: 20px; height: 20px; font-size: 12px; }
+  .brandchip h1 { font-size: 11.5px; }
+  .chipline { display: none; top: 46px; left: 8px; right: 8px; overflow-x: auto; overflow-y: hidden; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
+  .chipline.show { display: flex; }
+  .namechip { font-size: 9.5px; padding: 2px 6px; }
+  .only-mobile { display: block !important; }
+  .rlabel .txt { font-size: 10px; }
+  .cmdPanel { right: 0; width: 100%; }
+}
+</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div class="app">
+  <div class="stage">
+    <canvas id="c"></canvas>
+    <div id="labels"></div>
+    <div class="brandchip"><div class="mark">ب</div><h1>شركة البرمجة</h1></div>
+    <div class="chipline" id="chipline"></div>
+    <div class="settings">
+      <label>سرعة المشي <input id="speed" type="range" min="0.5" max="2" step="0.1" value="0.9"><span id="speedVal">0.9 م/ث</span></label>
+      <button id="resetView">إعادة ضبط العرض</button>
+    </div>
+    <div class="hintbar">اسحب للفّ الكاميرا · عجلة الماوس للتقريب · اضغط على أي شخص</div>
+  </div>
+  <aside class="rail" id="rail">
+    <button class="railbtn" data-panel="tasks">لوحة المهام</button>
+    <button class="railbtn" data-panel="today">لوحة اليوم</button>
+    <button class="railbtn" data-panel="people">الفريق</button>
+    <button class="railbtn" data-panel="projects">المشاريع</button>
+    <button class="railbtn" data-panel="settings">الإعدادات</button>
+    <button class="railbtn" data-panel="cmd">الأوامر</button>
+    <button class="railbtn only-mobile" id="chipsToggle">الأسماء</button>
+    <div class="railspacer"></div>
+    <div class="railstats" id="railStats"></div>
+  </aside>
+</div>
+<div class="cmdPanel" id="cmdPanel" hidden>
+  <h3>اكتب أمرًا</h3>
+  <div class="who" id="who"></div>
+  <div class="cmdrow"><input id="cmd" placeholder="مثال: روح قاعة الاجتماعات يا ليان" autocomplete="off"><button id="send">نفّذ</button></div>
+  <div class="chips" id="chips"></div>
+  <h3>الفريق وحالته</h3>
+  <div class="plist" id="plist"></div>
+  <h3>سجل الأوامر</h3>
+  <div class="log" id="log"></div>
+</div>
+<div id="boardHost"></div>
+<div class="toast" id="toast"></div>
+<script type="module">
+import * as THREE from 'three';
+
+/* ============ الأساس: ريندرر ومشهد وكاميرا وإضاءة ============ */
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x070b12);
+scene.fog = new THREE.Fog(0x070b12, 80, 160);
+
+const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 220);
+
+/* إضاءة: سماء/أرض + شمس بظل + تعبئة */
+const hemi = new THREE.HemisphereLight(0xcfe0ff, 0x2a3340, 1.05);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff2dd, 2.1);
+sun.position.set(-14, 26, 12);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.near = 1; sun.shadow.camera.far = 130;
+sun.shadow.camera.left = -36; sun.shadow.camera.right = 36;
+sun.shadow.camera.top = 36; sun.shadow.camera.bottom = -36;
+sun.shadow.bias = -0.0007;
+sun.shadow.normalBias = 0.02;
+scene.add(sun);
+const fill = new THREE.DirectionalLight(0x9fc4ff, 0.45);
+fill.position.set(16, 12, -14);
+scene.add(fill);
+/* دفء: ضوء محيط دافي + أربع لمبات دافية موزّعة على المبنى (بدون ظلال) */
+scene.add(new THREE.AmbientLight(0xffcf9e, 0.20));
+for (const [lx, lz] of [[-13, -10], [13, -10], [-13, 10], [13, 10]]) {
+  const warm = new THREE.PointLight(0xffb877, 42, 30, 2);
+  warm.position.set(lx, 5.2, lz);
+  scene.add(warm);
+}
+
+/* أرضية عامة تحت المبنى */
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(200, 200),
+  new THREE.MeshStandardMaterial({ color: 0x0d1622, roughness: 1, metalness: 0 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.position.y = -0.06;
+ground.receiveShadow = true;
+scene.add(ground);
+
+/* ============ كاميرا مدارية بسيطة ============ */
+const CAM_HOME = { az: -0.62, pol: 0.86, dist: 64, tx: 3.6, ty: -6, tz: 2.6 };
+const cam = { az: CAM_HOME.az, pol: CAM_HOME.pol, dist: CAM_HOME.dist, target: new THREE.Vector3(CAM_HOME.tx, CAM_HOME.ty, CAM_HOME.tz) };
+let camTween = null;
+function easeCam(to, ms = 700) {
+  camTween = {
+    t: 0, dur: Math.max(0.15, ms / 1000),
+    from: { az: cam.az, pol: cam.pol, dist: cam.dist, tx: cam.target.x, ty: cam.target.y, tz: cam.target.z },
+    to
+  };
+}
+function camStep(dt) {
+  if (!camTween) return;
+  camTween.t += dt;
+  const k = Math.min(1, camTween.t / camTween.dur);
+  const e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;   // ease in/out
+  const A = camTween.from, B = camTween.to;
+  cam.az = A.az + (B.az - A.az) * e;
+  cam.pol = A.pol + (B.pol - A.pol) * e;
+  cam.dist = A.dist + (B.dist - A.dist) * e;
+  cam.target.set(A.tx + (B.tx - A.tx) * e, A.ty + (B.ty - A.ty) * e, A.tz + (B.tz - A.tz) * e);
+  applyCam();
+  if (k >= 1) camTween = null;
+}
+function resetCam() {
+  easeCam({ az: CAM_HOME.az, pol: CAM_HOME.pol, dist: CAM_HOME.dist, tx: CAM_HOME.tx, ty: CAM_HOME.ty, tz: CAM_HOME.tz }, 750);
+}
+function applyCam() {
+  const { az, pol, dist, target } = cam;
+  camera.position.set(
+    target.x + dist * Math.sin(pol) * Math.sin(az),
+    target.y + dist * Math.cos(pol),
+    target.z + dist * Math.sin(pol) * Math.cos(az)
+  );
+  camera.lookAt(target);
+}
+let dragging = false, px = 0, py = 0;
+canvas.addEventListener('pointerdown', e => { dragging = true; px = e.clientX; py = e.clientY; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointerup', e => { dragging = false; });
+canvas.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  cam.az -= (e.clientX - px) * 0.005;
+  cam.pol = Math.min(1.35, Math.max(0.25, cam.pol - (e.clientY - py) * 0.004));
+  px = e.clientX; py = e.clientY;
+  applyCam();
+});
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  cam.dist = Math.min(110, Math.max(5, cam.dist + e.deltaY * 0.03));
+  applyCam();
+}, { passive: false });
+
+function resize() {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+
+/* ============ خامات ============ */
+const S = 0.02;                     // وحدة المخطط -> متر
+const wx = px => (px - 800) * S;    // X عالمي
+const wz = py => (py - 750) * S;    // Z عالمي
+const SEATS = [];                   // كراسي مرتبطة بأماكن الجلوس
+const ROOM_LABELS = [];             // لوحات أسماء الأقسام (DOM فوق المشهد)
+function makeTex(w, h, draw, scale) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'); draw(g, w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  t.userData = { scale };
+  return t;
+}
+const rnd = (a, b) => a + Math.random() * (b - a);
+const TEX = {
+  wood: makeTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#6b4a30'; g.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 32) {
+      const off = (y / 32) % 2 ? 64 : 0;
+      for (let x = -64; x < w; x += 128) {
+        const v = rnd(-14, 14);
+        g.fillStyle = `rgb(${107 + v},${74 + v * .8},${48 + v * .6})`;
+        g.fillRect(x + off + 1, y + 1, 126, 30);
+        g.strokeStyle = 'rgba(40,26,14,.28)'; g.lineWidth = 1;
+        for (let k = 0; k < 5; k++) {
+          g.beginPath(); const yy = y + rnd(3, 29);
+          g.moveTo(x + off + 4, yy); g.bezierCurveTo(x + off + 40, yy + rnd(-3, 3), x + off + 80, yy + rnd(-3, 3), x + off + 122, yy + rnd(-2, 2)); g.stroke();
+        }
+      }
+      g.fillStyle = 'rgba(30,18,8,.5)'; g.fillRect(0, y, w, 1.5);
+    }
+  }, 0.55),
+  carpet: makeTex(128, 128, (g, w, h) => {
+    g.fillStyle = '#2b3a4d'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 5000; i++) {
+      const v = rnd(-16, 16);
+      g.fillStyle = `rgba(${43 + v},${58 + v},${77 + v},.7)`;
+      g.fillRect(rnd(0, w), rnd(0, h), 1.6, 1.6);
+    }
+  }, 1.6),
+  tile: makeTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#c6d6e4'; g.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 64) for (let x = 0; x < w; x += 64) {
+      const v = rnd(-6, 6);
+      g.fillStyle = `rgb(${198 + v},${214 + v},${228 + v})`;
+      g.fillRect(x + 1, y + 1, 62, 62);
+    }
+    g.strokeStyle = 'rgba(120,140,160,.5)'; g.lineWidth = 2;
+    for (let y = 0; y <= h; y += 64) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+    for (let x = 0; x <= w; x += 64) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
+  }, 0.8),
+  grass: makeTex(128, 128, (g, w, h) => {
+    g.fillStyle = '#1f7a45'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 4000; i++) {
+      const v = rnd(-18, 18);
+      g.fillStyle = `rgba(${31 + v},${122 + v},${69 + v},.8)`;
+      g.fillRect(rnd(0, w), rnd(0, h), 2, 3);
+    }
+  }, 1.2)
+};
+const M = {
+  wall:    new THREE.MeshStandardMaterial({ color: 0xdfe7f0, roughness: .92 }),
+  wallOut: new THREE.MeshStandardMaterial({ color: 0x9fb0c4, roughness: .95 }),
+  wood:    new THREE.MeshStandardMaterial({ color: 0xb08a63, map: TEX.wood, roughness: .62, metalness: .05 }),
+  woodDark:new THREE.MeshStandardMaterial({ color: 0x6b4a30, map: TEX.wood, roughness: .6 }),
+  metal:   new THREE.MeshStandardMaterial({ color: 0x9aa7b6, roughness: .35, metalness: .85 }),
+  dark:    new THREE.MeshStandardMaterial({ color: 0x222c38, roughness: .6, metalness: .2 }),
+  fabric:  new THREE.MeshStandardMaterial({ color: 0x2f4257, roughness: .95 }),
+  glass:   new THREE.MeshStandardMaterial({ color: 0x9fd8ff, roughness: .1, metalness: .1, transparent: true, opacity: .35 }),
+  white:   new THREE.MeshStandardMaterial({ color: 0xf2f6fb, roughness: .55 }),
+  screen:  new THREE.MeshStandardMaterial({ color: 0x0d2233, emissive: 0x2ad3b6, emissiveIntensity: .9, roughness: .3 }),
+  screenOff:new THREE.MeshStandardMaterial({ color: 0x16222e, roughness: .4 }),
+  green:   new THREE.MeshStandardMaterial({ color: 0x2f8f5b, roughness: .9 }),
+  grass:   new THREE.MeshStandardMaterial({ color: 0xffffff, map: TEX.grass, roughness: 1 }),
+  tile:    new THREE.MeshStandardMaterial({ color: 0xffffff, map: TEX.tile, roughness: .35, metalness: .05 }),
+  carpet:  new THREE.MeshStandardMaterial({ color: 0xffffff, map: TEX.carpet, roughness: 1 }),
+  floorWood:new THREE.MeshStandardMaterial({ color: 0xffffff, map: TEX.wood, roughness: .75 }),
+  concrete:new THREE.MeshStandardMaterial({ color: 0x3c4a5a, roughness: .95 }),
+  corridor:new THREE.MeshStandardMaterial({ color: 0xdfe6ee, map: TEX.tile, roughness: .55 }),
+  wallCap: new THREE.MeshStandardMaterial({ color: 0x7f8fa3, roughness: .8 }),
+  paper:   new THREE.MeshStandardMaterial({ color: 0xeef3f8, roughness: .9 })
+};
+/* ============ لوحة ألوان مسطحة (بدون تكستشر) ============ */
+const FLAT = {
+  wall: 0x24303d, wallOut: 0x1a232e, wallCap: 0x2c3d50,
+  wood: 0xe8eef6, woodDark: 0xcbd8e6, metal: 0x9fb0c4, dark: 0x1b2634,
+  fabric: 0x2c3f57, white: 0xf4f8fd, tile: 0x18222e, carpet: 0x141d27,
+  floorWood: 0x16202b, grass: 0x1b3126, concrete: 0x1a242f, corridor: 0x1a2531,
+  glass: 0x9fc7ff, paper: 0xeef3f8, green: 0x2f7f57
+};
+for (const k in FLAT) {
+  if (!M[k]) continue;
+  M[k].map = null;
+  M[k].color.setHex(FLAT[k]);
+  M[k].metalness = k === 'metal' ? .45 : 0;
+  M[k].roughness = k === 'metal' ? .45 : (k === 'glass' ? .2 : .85);
+  M[k].needsUpdate = true;
+}
+
+function box(w, h, d, mat, x, y, z, shadow = true) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z);
+  m.castShadow = shadow; m.receiveShadow = true;
+  return m;
+}
+function cyl(r1, r2, h, mat, x, y, z, seg = 16) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, seg), mat);
+  m.position.set(x, y, z);
+  m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
+
+/* ============ الغرف ============ */
+const ROOMS = [
+  { id:'mgr',    name:'مكتب المدير', x:40,y:40,w:280,h:240, floor:M.floorWood, door:'S',
+    f:[['desk',60,120,150,70],['chair',100,196],['plant',232,44],['shelf',24,40]] },
+  { id:'board',  name:'مجلس الإدارة', x:340,y:40,w:280,h:240, floor:M.floorWood, door:'S',
+    f:[['table',40,30,110,70],['desk',60,150,160,64],['chair',100,196],['plant',236,44]] },
+  { id:'salesroom',name:'رئيسة المبيعات', x:640,y:40,w:280,h:240, floor:M.floorWood, door:'S',
+    f:[['desk',60,150,150,64],['chair',100,196],['cabinet',232,150],['plant',232,44]] },
+  { id:'exec',   name:'مديرة التنفيذ', x:940,y:40,w:280,h:240, floor:M.floorWood, door:'S',
+    f:[['desk',60,150,150,64],['chair',100,196],['plant',232,44]] },
+  { id:'clinic', name:'عيادة الدكتور', x:1240,y:40,w:320,h:280, floor:M.tile, door:'S',
+    f:[['desk',44,180,130,64],['chair',84,232],['bed',200,110,100,58],['cabinet',30,44],['cross',210,40]] },
+  { id:'lab',    name:'قسم البرامج — معمل الكمبيوتر', x:40,y:340,w:720,h:340, floor:M.carpet, door:'S',
+    f:[['pcdesk',60,50],['pcdesk',220,50],['pcdesk',380,50],['pcdesk',60,190],['pcdesk',220,190],['pcdesk',380,190],
+       ['printer',575,110],['plant',660,270]] },
+  { id:'cafe',   name:'الكافيه', x:780,y:340,w:300,h:340, floor:M.floorWood, door:'S',
+    f:[['counter',30,50,220,64],['kettle',70,60],['rtable',50,190],['rtable',180,190],['chair',64,262],['chair',194,262],['plant',252,54]] },
+  { id:'bath',   name:'الحمام', x:1100,y:340,w:200,h:220, floor:M.tile, door:'S',
+    f:[['sink',24,50],['mirror',24,20],['toilet',120,50],['plant',150,160]] },
+  { id:'stadium',name:'الملعب', x:40,y:720,w:660,h:340, floor:M.grass, door:'N',
+    f:[['pitch',30,40,600,270]] },
+  { id:'reception',name:'الاستقبال', x:720,y:720,w:360,h:300, floor:M.tile, door:'N',
+    f:[['desk',90,150,180,64],['chair',150,214],['plant',28,54],['plant',300,54]] },
+  { id:'salesfloor',name:'قسم المبيعات', x:1100,y:720,w:460,h:340, floor:M.carpet, door:'N',
+    f:[['pcdesk',50,90],['pcdesk',250,90],['pcdesk',50,230],['plant',400,54]] },
+  { id:'meeting',name:'قاعة الاجتماعات', x:40,y:1120,w:380,h:320, floor:M.carpet, door:'N',
+    f:[['bigtable',80,90,220,120],['chair',110,64],['chair',190,64],['chair',262,64],['chair',110,222],['chair',190,222],['chair',262,222],['wboard',150,20],['plant',20,20]] },
+  { id:'finance',name:'المالية والحسابات', x:440,y:1120,w:260,h:320, floor:M.carpet, door:'N',
+    f:[['pcdesk',20,60],['pcdesk',20,170],['cabinet',185,60],['cabinet',185,140],['safe',190,235],['plant',30,275]] },
+  { id:'hr',     name:'الموارد البشرية', x:720,y:1120,w:260,h:320, floor:M.carpet, door:'N',
+    f:[['pcdesk',20,60],['pcdesk',20,170],['archive',175,55],['archive',175,150],['archive',175,245],['plant',235,20]] },
+  { id:'studio', name:'ستوديو مونتاج وتصميم', x:1000,y:1120,w:240,h:320, floor:M.floorWood, door:'N',
+    f:[['screenwall',45,10,150,0],['duodesk',25,90,170,70],['chair',90,172],['booth',145,215,85,85],['cam3d',40,255],['plant',215,15]] },
+  { id:'training',name:'قاعة تدريب', x:1260,y:1120,w:300,h:320, floor:M.carpet, door:'N',
+    f:[['wboard',80,10],['desk',105,62,90,46],['chair',120,112],
+       ['chair',28,165],['chair',118,165],['chair',208,165],
+       ['chair',28,235],['chair',118,235],['chair',208,235],
+       ['plant',270,20]] }
+];
+/* توسيع الممرات: كل فاصل بين الأقسام بياخد 2 متر زيادة */
+const GUT_X = [[320,340],[620,640],[700,720],[760,780],[920,940],[1080,1100],[1220,1240]];
+const GUT_Y = [[280,340],[680,720],[1060,1120]];
+const GAP_EXTRA = 60;
+function widen(v, G) {
+  let off = 0;
+  for (const [a, b] of G) {
+    if (v >= b) off += GAP_EXTRA;
+    else if (v > a) { const t = (v - a) / (b - a); return a + off + t * (b - a + GAP_EXTRA); }
+    else return v + off;
+  }
+  return v + off;
+}
+const EX = v => widen(v, GUT_X), EY = v => widen(v, GUT_Y);
+for (const r of ROOMS) { r.x = EX(r.x); r.y = EY(r.y); }
+/* أرضية الممرات: بلاطة واحدة تحت المبنى كله */
+const BND = {
+  x0: Math.min(...ROOMS.map(r => r.x)) - 30, x1: Math.max(...ROOMS.map(r => r.x + r.w)) + 30,
+  y0: Math.min(...ROOMS.map(r => r.y)) - 30, y1: Math.max(...ROOMS.map(r => r.y + r.h)) + 30
+};
+{
+  const bx0 = wx(BND.x0), bx1 = wx(BND.x1), bz0 = wz(BND.y0), bz1 = wz(BND.y1);
+  const cm = M.corridor.clone();
+  if (cm.map) { cm.map = cm.map.clone(); cm.map.repeat.set((bx1 - bx0) * .8, (bz1 - bz0) * .8); cm.map.needsUpdate = true; }
+  const slab = new THREE.Mesh(new THREE.PlaneGeometry(bx1 - bx0, bz1 - bz0), cm);
+  slab.rotation.x = -Math.PI / 2; slab.position.set((bx0 + bx1) / 2, .004, (bz0 + bz1) / 2);
+  slab.receiveShadow = true; scene.add(slab);
+  CAM_HOME.tx = (bx0 + bx1) / 2; CAM_HOME.tz = (bz0 + bz1) / 2;
+  // إطار تلقائي: المشهد ياخد ~70% من عرض الشاشة ويتمركز، مهما كان مقاس النافذة
+  const _ext = Math.max(bx1 - bx0, bz1 - bz0);
+  window.__ext = _ext;
+  window.__bnd = { x0: bx0, x1: bx1, z0: bz0, z1: bz1 };
+  const _asp = Math.max(0.6, canvas.clientWidth / Math.max(1, canvas.clientHeight));
+  CAM_HOME.dist = (_ext * 1.05 / 0.70) * (1.547 / _asp);
+}
+const WALL_H = 1.30, WALL_T = 0.09;
+
+/* ============ أثاث ============ */
+const PROP_ANCHORS = { printer: [], kettle: [], counter: [], bed: [], rtable: [], bigtable: [] };
+const F = (() => {
+  /* ظل ناعم تحت الأثاث */
+  const sc = document.createElement('canvas'); sc.width = sc.height = 128;
+  const sx = sc.getContext('2d');
+  const grd = sx.createRadialGradient(64, 64, 4, 64, 64, 62);
+  grd.addColorStop(0, 'rgba(0,0,0,.55)');
+  grd.addColorStop(.55, 'rgba(0,0,0,.28)');
+  grd.addColorStop(1, 'rgba(0,0,0,0)');
+  sx.fillStyle = grd; sx.fillRect(0, 0, 128, 128);
+  const SHA = new THREE.CanvasTexture(sc);
+  const shadow = () => null;   // بدون ظلال إضافية
+  const _shadowOld = (g, w, d, y) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.45, d * 1.45),
+      new THREE.MeshBasicMaterial({ map: SHA, transparent: true, depthWrite: false, opacity: .55 }));
+    m.rotation.x = -Math.PI / 2; m.position.y = y === undefined ? .022 : y;
+    m.renderOrder = 1; g.add(m);
+    return m;
+  };
+  const handle = (g, x, y, z, len, vertical) => {
+    const h = vertical ? box(.02, len, .02, M.metal, x, y, z, false) : box(len, .022, .022, M.metal, x, y, z, false);
+    g.add(h);
+  };
+  return {
+    shadow,
+    desk(g, w, d) {
+      const W = w * S, D = d * S;
+      shadow(g, W, D);
+      g.add(box(W, .06, D, M.wood, 0, .74, 0));                       // سطح
+      g.add(box(W * .96, .04, D * .9, M.woodDark, 0, .705, 0, false)); // حرف تحت السطح
+      g.add(box(.06, .70, D * .94, M.metal, -W / 2 + .05, .35, 0));    // رجل يسار
+      g.add(box(.06, .70, D * .94, M.metal, W / 2 - .05, .35, 0));     // رجل يمين
+      g.add(box(W * .9, .42, .04, M.woodDark, 0, .42, -D * .42, false)); // لوح خلفي
+      // درج على اليمين
+      const dw = W * .3, dh = .52;
+      g.add(box(dw, dh, D * .8, M.woodDark, W / 2 - dw / 2 - .06, .38, 0));
+      for (let i = 0; i < 2; i++) {
+        g.add(box(dw * .92, dh * .42, .02, M.wood, W / 2 - dw / 2 - .06, .52 - i * (dh * .46), D * .41, false));
+        handle(g, W / 2 - dw / 2 - .06, .52 - i * (dh * .46), D * .43, dw * .3, false);
+      }
+      // علبة كابلات
+      g.add(box(W * .5, .05, .12, M.dark, -W * .12, .68, D * .18, false));
+    },
+    pcdesk(g, w, d) {
+      F.desk(g, w, d);
+      const W = w * S, D = d * S;
+      // شاشة بإطار وحامل
+      const mon = new THREE.Group();
+      mon.add(box(W * .44, .3, .04, M.dark, 0, 0, 0));
+      const scr = new THREE.Mesh(new THREE.PlaneGeometry(W * .4, .25), M.screen.clone());
+      scr.position.set(0, 0, .025); mon.add(scr);
+      mon.position.set(0, .97, -D * .26); g.add(mon);
+      g.userData.screen = scr;
+      g.add(box(.05, .14, .05, M.metal, 0, .84, -D * .26, false));
+      g.add(box(W * .2, .015, .12, M.metal, 0, .77, -D * .26, false));
+      // كيبورد وماوس
+      g.add(box(W * .34, .02, .11, M.dark, 0, .775, D * .06, false));
+      g.add(box(.05, .02, .07, M.dark, W * .24, .775, D * .1, false));
+      // كيسة تحت المكتب
+      g.add(box(.16, .42, .4, M.dark, -W * .38, .21, 0));
+      g.add(box(.02, .04, .04, M.screen, -W * .38, .34, .2, false));
+      // كرسي
+      F.chair(g);
+      const ch = g.children[g.children.length - 1];
+      ch.position.z = d * S * .62;
+      return ch;
+    },
+    duodesk(g, w, d) {
+      F.desk(g, w, d);
+      const W = w * S, D = d * S;
+      for (const sx of [-W * .22, W * .22]) {
+        g.add(box(W * .3, .26, .03, M.dark, sx, .96, -D * .26));
+        const scr = new THREE.Mesh(new THREE.PlaneGeometry(W * .26, .22), M.screen.clone());
+        scr.position.set(sx, .96, -D * .26 + .02); g.add(scr);
+        g.userData.screen = scr;
+        g.add(box(W * .22, .015, .1, M.dark, sx, .775, D * .04, false));
+      }
+      // فاصل بين المقعدين
+      g.add(box(.03, .5, D * .7, M.fabric, 0, .98, 0, false));
+    },
+    mug(g) {
+      const m = cyl(.042, .036, .10, M.white, 0, 0, 0, 10);
+      m.position.set(-.26, .82, .07); g.add(m);
+      const h = box(.03, .04, .012, M.white, 0, 0, 0, false);
+      h.position.set(-.215, .83, .07); g.add(h);
+    },
+    papers(g) {
+      const p = box(.20, .012, .28, M.paper, 0, 0, 0, false);
+      p.position.set(.27, .80, -.03); p.rotation.y = .18; g.add(p);
+      const p2 = box(.19, .01, .26, M.white, 0, 0, 0, false);
+      p2.position.set(.275, .812, -.035); p2.rotation.y = .24; g.add(p2);
+    },
+    chair(g, w = 46, d = 46) {
+      const W = w * S, D = d * S;
+      g.add(box(W * .8, .09, D * .8, M.fabric, 0, .45, 0));            // مقعد
+      const back = box(W * .78, .52, .07, M.fabric, 0, .72, D * .34);  // ظهر
+      back.rotation.x = -.12; g.add(back);
+      g.add(box(W * .5, .1, .06, M.fabric, 0, .95, D * .3, false));    // مسند رأس صغير
+      for (const s of [-1, 1]) {                                       // مساند يد
+        g.add(box(.05, .05, D * .55, M.dark, s * W * .42, .62, D * .04, false));
+        g.add(box(.04, .16, .04, M.dark, s * W * .42, .54, D * .22, false));
+      }
+      g.add(cyl(.05, .05, .3, M.metal, 0, .3, 0, 8));                  // عمود
+      for (let i = 0; i < 5; i++) {                                    // قاعدة خمسة
+        const a = i * Math.PI * 2 / 5;
+        const leg = box(.05, .03, .28, M.dark, Math.sin(a) * .11, .05, Math.cos(a) * .11, false);
+        leg.rotation.y = a; g.add(leg);
+        const cast = cyl(.03, .03, .04, M.metal, Math.sin(a) * .22, .03, Math.cos(a) * .22, 8);
+        g.add(cast);
+      }
+      // علامة موضع القعدة (آخر عنصر في المجموعة — يستخدمها p4 لتسجيل الكرسي)
+      const mk = box(.002, .002, .002, M.metal, 0, .45, -D * .3, false);
+      mk.visible = false; g.add(mk);
+    },
+    table(g, w, d) {
+      const W = w * S, D = d * S;
+      shadow(g, W, D);
+      g.add(box(W, .06, D, M.wood, 0, .73, 0));
+      g.add(box(W * 1.01, .02, D * 1.02, M.metal, 0, .69, 0, false));
+      g.add(cyl(.06, .06, .70, M.metal, 0, .35, 0, 10));
+      g.add(cyl(.3, .3, .04, M.metal, 0, .02, 0, 12));
+      g.add(box(.28, .05, .28, M.dark, 0, .77, 0, false));
+    },
+    bigtable(g, w, d) {
+      const W = w * S, D = d * S;
+      shadow(g, W, D);
+      // قاعدة معدنية
+      for (const sx of [-1, 1]) {
+        g.add(box(.08, .72, D * .8, M.metal, sx * (W / 2 - .22), .36, 0));
+        g.add(box(.3, .04, D * .8, M.metal, sx * (W / 2 - .22), .02, 0, false));
+      }
+      g.add(box(W - .3, .08, .1, M.metal, 0, .3, 0, false));
+      // سطح خشب فاتح بإطار معدني ولب زجاجي
+      g.add(box(W, .06, D, M.wood, 0, .76, 0));
+      g.add(box(W * 1.01, .02, D * 1.02, M.metal, 0, .80, 0, false));
+      g.add(box(W * .42, .02, D * .5, M.glass, 0, .80, 0, false));
+      for (const sz of [-1, 1]) g.add(box(W, .03, .05, M.metal, 0, .78, sz * (D / 2 - .02), false));
+      // علبة كابلات في النص
+      g.add(box(.3, .05, .3, M.dark, 0, .79, 0, false));
+      // أوراق وأكواب على الطاولة
+      for (const sx of [-W * .28, W * .26]) {
+        const p = box(.22, .01, .3, M.paper, sx, .79, 0, false); p.rotation.y = sx > 0 ? -.2 : .15; g.add(p);
+      }
+    },
+    rtable(g, w, d) {
+      const r = Math.min(w, d) * S * .5;
+      shadow(g, r * 2, r * 2);
+      g.add(cyl(r, r, .06, M.wood, 0, .73, 0, 24));
+      g.add(cyl(r * 1.02, r * 1.02, .02, M.metal, 0, .70, 0, 24, false));
+      g.add(cyl(.04, .04, .70, M.metal, 0, .35, 0, 10));
+      g.add(cyl(.26, .26, .03, M.metal, 0, .02, 0, 14));
+    },
+    counter(g, w, d) {
+      const W = w * S, D = d * S;
+      shadow(g, W, D);
+      g.add(box(W, .88, D * .92, M.wood, 0, .44, 0));                   // جسم
+      g.add(box(W * 1.04, .07, D, M.woodDark, 0, .92, 0));              // سطح
+      g.add(box(W * .98, .12, .05, M.woodDark, 0, .99, D / 2 - .02, false)); // حرف أمامي
+      // أبواب
+      for (let i = -1; i <= 1; i++) {
+        g.add(box(W * .28, .62, .02, M.woodDark, i * W * .31, .45, D / 2 - .03, false));
+        handle(g, i * W * .31 + W * .1, .45, D / 2 - .05, .1, true);
+      }
+      // ماكينة إسبريسو
+      const mx = -W * .26;
+      g.add(box(.5, .42, .4, M.metal, mx, 1.16, -D * .1));
+      g.add(box(.46, .1, .34, M.dark, mx, 1.4, -D * .1, false));
+      for (const sx of [-.1, .1]) {
+        g.add(box(.08, .1, .08, M.metal, mx + sx, 1.0, D * .04, false));   // رأس
+        g.add(cyl(.05, .05, .05, M.dark, mx + sx, .93, D * .04, 10));
+      }
+      g.add(cyl(.012, .012, .16, M.metal, mx + .22, 1.22, D * .06, 6));    // ذراع بخار
+      // كوب وتراى
+      g.add(box(.26, .03, .18, M.dark, mx, 1.0, D * .18, false));
+      // فترينة
+      g.add(box(W * .34, .3, D * .5, M.glass, W * .28, 1.06, 0, false));
+      g.add(box(W * .34, .03, D * .5, M.metal, W * .28, .92, 0, false));
+      // كاشير
+      g.add(box(.28, .1, .24, M.dark, W * .34, 1.0, D * .22, false));
+      // أكواب مرصوصة
+      for (let i = 0; i < 3; i++) g.add(cyl(.04, .035, .09, M.white, W * .1 + i * .11, 1.0, -D * .24, 10));
+    },
+    kettle(g) {
+      g.add(cyl(.09, .1, .18, M.metal, 0, .09, 0, 12));
+      g.add(box(.05, .03, .12, M.metal, .1, .14, 0, false));
+      g.add(cyl(.03, .03, .03, M.dark, 0, .2, 0, 8));
+    },
+    plant(g) {
+      g.add(cyl(.14, .11, .26, M.dark, 0, .13, 0, 12));
+      const f1 = new THREE.Mesh(new THREE.IcosahedronGeometry(.26, 0), M.green);
+      f1.position.y = .48; f1.castShadow = true; g.add(f1);
+      const f2 = new THREE.Mesh(new THREE.IcosahedronGeometry(.18, 0), M.green);
+      f2.position.set(.1, .68, .06); f2.castShadow = true; g.add(f2);
+    },
+    cabinet(g) {
+      g.add(box(.8, 1.1, .42, M.white, 0, .55, 0));
+      g.add(box(.78, .02, .4, M.metal, 0, .78, 0, false));
+      g.add(box(.02, .9, .02, M.metal, 0, .55, .22, false));
+    },
+    shelf(g) {
+      g.add(box(.7, 1.5, .3, M.woodDark, 0, .75, 0));
+      for (const y of [.4, .8, 1.2]) {
+        g.add(box(.66, .03, .28, M.wood, 0, y, 0, false));
+        for (let i = 0; i < 4; i++) g.add(box(.06, .18, .2, i % 2 ? M.white : M.paper, -.24 + i * .16, y + .11, 0, false));
+      }
+    },
+    bed(g, w, d) {
+      const W = w * S, D = d * S;
+      shadow(g, W, D);
+      g.add(box(W, .1, D, M.metal, 0, .42, 0));                       // إطار
+      for (const sx of [-1, 1]) for (const sz of [-1, 1])
+        g.add(cyl(.03, .03, .4, M.metal, sx * (W / 2 - .06), .2, sz * (D / 2 - .06), 6));
+      g.add(box(W * .95, .16, D * .9, M.white, 0, .55, 0));            // مرتبة
+      g.add(box(W * .9, .04, D * .62, M.fabric, 0, .64, D * .12, false)); // بطانية
+      g.add(box(W * .34, .1, D * .5, M.white, -W * .27, .68, -D * .12)); // مخدة
+      g.add(box(W, .5, .05, M.metal, 0, .7, -D / 2 + .02));            // لوح رأس
+      // ستاند محاليل
+      g.add(cyl(.015, .015, 1.5, M.metal, W / 2 - .1, .75, -D / 2 + .1, 6));
+      g.add(box(.18, .2, .05, M.white, W / 2 - .1, 1.42, -D / 2 + .1, false));
+      g.add(cyl(.12, .12, .02, M.metal, W / 2 - .1, .02, -D / 2 + .1, 8));
+    },
+    sink(g) {
+      g.add(box(.5, .2, .4, M.white, 0, .8, 0));
+      g.add(box(.06, .8, .06, M.metal, 0, .4, -.14, false));
+      g.add(box(.04, .04, .16, M.metal, 0, .92, -.06, false));
+    },
+    toilet(g) {
+      g.add(box(.38, .4, .5, M.white, 0, .3, 0));
+      g.add(box(.4, .06, .46, M.white, 0, .52, 0));
+      g.add(box(.4, .5, .16, M.white, 0, .6, -.24));
+    },
+    mirror(g) {
+      g.add(box(.6, .5, .04, M.glass, 0, 1.2, 0, false));
+      g.add(box(.64, .54, .02, M.metal, 0, 1.2, -.02, false));
+    },
+    printer(g) {
+      shadow(g, .5, .42, .012);
+      g.add(box(.5, .34, .42, M.dark, 0, .3, 0));
+      g.add(box(.46, .03, .34, M.metal, 0, .48, 0, false));
+      g.add(box(.3, .02, .22, M.paper, 0, .5, .02, false));           // ورق في الدرج
+      g.add(box(.2, .012, .26, M.paper, 0, .52, .14, false));         // ورقة خارجة
+      g.add(cyl(.02, .02, .02, M.screen, .2, .49, -.16, 8));          // لمبة حالة
+      for (const sx of [-1, 1]) g.add(box(.04, .1, .04, M.metal, sx * .2, .06, 0, false));
+    },
+    wboard(g) {
+      g.add(box(1.6, .9, .06, M.white, 0, 1.15, 0));
+      g.add(box(1.64, .06, .08, M.metal, 0, 1.62, 0, false));
+      g.add(box(.05, 1.15, .05, M.metal, -.6, .57, 0, false));
+      g.add(box(.05, 1.15, .05, M.metal, .6, .57, 0, false));
+    },
+    safe(g) {
+      shadow(g, .7, .7, .012);
+      g.add(box(.7, .92, .66, M.dark, 0, .46, 0));
+      g.add(box(.64, .78, .03, M.metal, 0, .48, .34, false));          // باب
+      g.add(cyl(.075, .075, .02, M.metal, 0, .5, .36, 14));            // قرص
+      g.add(box(.18, .03, .03, M.metal, .2, .48, .36, false));         // مقبض
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) g.add(cyl(.03, .03, .06, M.metal, sx * .28, .03, sz * .28, 6));
+    },
+    archive(g) {
+      shadow(g, .9, .42, .012);
+      for (const sx of [-1, 1]) g.add(box(.04, 1.55, .42, M.metal, sx * .43, .78, 0, false));
+      g.add(box(.9, .04, .42, M.metal, 0, 1.55, 0, false));
+      g.add(box(.9, .04, .42, M.metal, 0, .02, 0, false));
+      for (const y of [.32, .68, 1.04, 1.38]) {
+        g.add(box(.86, .03, .4, M.white, 0, y, 0, false));
+        for (let i = 0; i < 5; i++) g.add(box(.13, .24, .34, i % 2 ? M.paper : M.white, -.32 + i * .16, y + .14, 0, false));
+      }
+    },
+    screenwall(g, w) {
+      const W = (w || 150) * S;
+      g.add(box(W, .05, .06, M.metal, 0, 1.78, 0, false));
+      for (let i = 0; i < 3; i++) {
+        const x = -W / 2 + W * (i + .5) / 3;
+        g.add(box(W / 3 * .78, .5, .04, M.dark, x, 1.46, .02, false));
+        const scr = new THREE.Mesh(new THREE.PlaneGeometry(W / 3 * .7, .42), M.screen.clone());
+        scr.position.set(x, 1.46, .045); g.add(scr);
+        if (i === 0) g.userData.screen = scr;
+      }
+    },
+    booth(g, w, d) {
+      const W = w * S, D = d * S;
+      const GL = M.glass.clone(); GL.opacity = .16; GL.roughness = .05;
+      shadow(g, W, D, .012);
+      g.add(box(W, .06, D, M.dark, 0, .03, 0, false));
+      for (const sx of [-1, 1]) for (const sz of [-1, 1])
+        g.add(box(.05, 1.62, .05, M.metal, sx * (W / 2 - .03), .81, sz * (D / 2 - .03), false));
+      g.add(box(W, .05, D, M.metal, 0, 1.64, 0, false));
+      g.add(box(W - .1, 1.5, .02, GL, 0, .82, -D / 2 + .02, false));
+      g.add(box(W - .1, 1.5, .02, GL, 0, .82, D / 2 - .02, false));
+      g.add(box(.02, 1.5, D - .1, GL, -W / 2 + .02, .82, 0, false));
+      g.add(box(.02, 1.5, D - .1, GL, W / 2 - .02, .82, 0, false));
+      g.add(cyl(.015, .015, .34, M.metal, 0, 1.2, 0, 6));
+      g.add(box(.06, .08, .06, M.dark, 0, 1.4, 0, false));
+    },
+    cam3d(g) {
+      g.add(box(.22, .18, .3, M.dark, 0, .34, 0));
+      g.add(cyl(.015, .015, .3, M.metal, 0, .15, 0, 6));
+      g.add(cyl(.16, .16, .02, M.metal, 0, .01, 0, 8));
+    },
+    cross(g) {
+      g.add(box(.5, .16, .06, M.glass, 0, 1.5, 0, false));
+      g.add(box(.16, .5, .06, M.glass, 0, 1.5, 0, false));
+    },
+    pitch(g, w, d) {
+      const W = w * S, D = d * S;
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(W, D), M.grass);
+      p.rotation.x = -Math.PI / 2; p.position.y = .012; p.receiveShadow = true; g.add(p);
+      const line = new THREE.MeshBasicMaterial({ color: 0xdff5e6 });
+      const add = (lw, ld, x, z) => {
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(lw, ld), line);
+        m.rotation.x = -Math.PI / 2; m.position.set(x, .02, z); g.add(m);
+      };
+      add(W, .06, 0, 0); add(.06, D, 0, 0);
+      add(W * .18, D * .5, -W / 2 + W * .09, 0); add(W * .18, D * .5, W / 2 - W * .09, 0);
+      const ring = new THREE.Mesh(new THREE.RingGeometry(W * .12, W * .12 + .06, 32), line);
+      ring.rotation.x = -Math.PI / 2; ring.position.y = .021; g.add(ring);
+    }
+  };
+})();
+
+/* ============ بناء الغرف ============ */
+const screens = [];
+/* لمبة أرضية دافية + بقعة ضوء دافية على الأرض (بدون تغيير ألوان الأساس) */
+const WARM_TEX = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d');
+  const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(255,198,136,.40)');
+  gr.addColorStop(.55, 'rgba(255,176,110,.12)');
+  gr.addColorStop(1, 'rgba(255,170,100,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c);
+})();
+const WARM_POOL = new THREE.MeshBasicMaterial({ map: WARM_TEX, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
+const BULB_MAT = new THREE.MeshStandardMaterial({ color: 0xffd9a8, emissive: 0xffb877, emissiveIntensity: 1.5, roughness: .4 });
+function warmLamp(x, z, fw, fd) {
+  const g = new THREE.Group();
+  g.position.set(x, 0, z);
+  g.add(cyl(.09, .12, .04, M.metal, 0, .02, 0, 12));
+  g.add(cyl(.015, .015, 1.35, M.metal, 0, .68, 0, 6));
+  const shade = new THREE.Mesh(new THREE.ConeGeometry(.19, .22, 14, 1, true), M.white);
+  shade.position.y = 1.42; shade.rotation.x = Math.PI; g.add(shade);
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(.055, 10, 8), BULB_MAT);
+  bulb.position.y = 1.33; g.add(bulb);
+  scene.add(g);
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(fw, fd) * .95, Math.min(fw, fd) * .95), WARM_POOL);
+  pool.rotation.x = -Math.PI / 2; pool.position.set(x, .018, z); scene.add(pool);
+}
+function wallSeg(x1, z1, x2, z2) {
+  const len = Math.hypot(x2 - x1, z2 - z1);
+  const g = new THREE.Group();
+  g.add(box(len, WALL_H, WALL_T, M.wall, 0, WALL_H / 2, 0));
+  g.add(box(len, .055, WALL_T + .03, M.wallCap, 0, WALL_H + .028, 0, false));
+  g.position.set((x1 + x2) / 2, 0, (z1 + z2) / 2);
+  g.rotation.y = -Math.atan2(z2 - z1, x2 - x1);
+  return g;
+}
+function buildRoom(r) {
+  const x0 = wx(r.x), x1 = wx(r.x + r.w), z0 = wz(r.y), z1 = wz(r.y + r.h);
+  const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+  const fw = x1 - x0, fd = z1 - z0;
+  let fmat = r.floor;
+  if (fmat.map && fmat.map.userData && fmat.map.userData.scale) {
+    fmat = fmat.clone();
+    fmat.map = fmat.map.clone();
+    fmat.map.repeat.set(fw * fmat.map.userData.scale, fd * fmat.map.userData.scale);
+    fmat.map.needsUpdate = true;
+  }
+  const fl = new THREE.Mesh(new THREE.PlaneGeometry(fw, fd), fmat);
+  fl.rotation.x = -Math.PI / 2; fl.position.set(cx, .006, cz); fl.receiveShadow = true;
+  scene.add(fl);
+  const gap = 1.3, half = gap / 2;
+  // الجدار الخلفي والأمامي مع فتحة باب
+  for (const side of ['N', 'S']) {
+    const z = side === 'N' ? z0 : z1;
+    if (r.door === side) {
+      scene.add(wallSeg(x0, z, cx - half, z));
+      scene.add(wallSeg(cx + half, z, x1, z));
+    } else scene.add(wallSeg(x0, z, x1, z));
+  }
+  scene.add(wallSeg(x0, z0, x0, z1));
+  scene.add(wallSeg(x1, z0, x1, z1));
+  // الأثاث
+  for (const f of r.f) {
+    const t = f[0];
+    const w = f[3] || 0, d = f[4] || 0;
+    const g = new THREE.Group();
+    g.position.set(wx(r.x + f[1] + w / 2), 0, wz(r.y + f[2] + d / 2));
+    if (t === 'desk') F.desk(g, w, d);
+    else if (t === 'pcdesk') { F.pcdesk(g, 130, 64); F.chair(g); const ch = g.children[g.children.length - 1]; ch.position.z = 64 * S * .62; SEATS.push({ x: g.position.x / S + 800, y: (g.position.z + ch.position.z) / S + 750, face: Math.PI, room: r.id }); }
+    else if (t === 'duodesk') { F.duodesk(g, w, d); F.chair(g); const ch2 = g.children[g.children.length - 1]; ch2.position.z = d * S * .62; SEATS.push({ x: g.position.x / S + 800, y: (g.position.z + ch2.position.z) / S + 750, face: Math.PI, room: r.id }); }
+    else if (t === 'chair') { F.chair(g, 46, 46); SEATS.push({ x: g.position.x / S + 800, y: g.position.z / S + 750, face: Math.PI, room: r.id }); }
+    else if (t === 'mug') F.mug(g);
+    else if (t === 'papers') F.papers(g);
+    else if (t === 'table') F.table(g, w, d);
+    else if (t === 'bigtable') F.bigtable(g, w, d);
+    else if (t === 'rtable') F.rtable(g, w, d);
+    else if (t === 'counter') F.counter(g, w, d);
+    else if (t === 'kettle') F.kettle(g);
+    else if (t === 'plant') F.plant(g);
+    else if (t === 'cabinet') F.cabinet(g);
+    else if (t === 'shelf') F.shelf(g);
+    else if (t === 'bed') F.bed(g, w, d);
+    else if (t === 'sink') F.sink(g);
+    else if (t === 'toilet') F.toilet(g);
+    else if (t === 'mirror') F.mirror(g);
+    else if (t === 'printer') F.printer(g);
+    else if (t === 'wboard') F.wboard(g);
+    else if (t === 'cam3d') F.cam3d(g);
+    else if (t === 'safe') F.safe(g);
+    else if (t === 'archive') F.archive(g);
+    else if (t === 'screenwall') F.screenwall(g, w);
+    else if (t === 'booth') F.booth(g, w, d);
+    else if (t === 'cross') F.cross(g);
+    else if (t === 'pitch') F.pitch(g, w, d);
+    if (t === 'kettle') g.position.y = .96;
+    if (PROP_ANCHORS[t]) PROP_ANCHORS[t].push(g);
+    if (t === 'desk' || t === 'pcdesk' || t === 'duodesk') { F.mug(g); F.papers(g); }
+    if (t === 'bigtable' || t === 'table' || t === 'rtable') { F.mug(g); }
+    if (g.userData.screen) screens.push(g.userData.screen);
+    scene.add(g);
+  }
+  // شاشات الأجهزة: كانفس حيّ بيتغير محتواه
+  for (const sc of screens) {
+    if (sc.userData.cv) continue;
+    const cv = document.createElement('canvas'); cv.width = 128; cv.height = 72;
+    const tex = new THREE.CanvasTexture(cv);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    sc.material = new THREE.MeshBasicMaterial({ map: tex });
+    sc.userData.cv = cv; sc.userData.tex = tex; sc.userData.t = Math.random() * 6;
+  }
+  warmLamp(x0 + .55, z0 + .55, fw, fd);
+  ROOM_LABELS.push({ id: r.id, name: r.name, x: cx, z: wz(r.y), y: WALL_H + .4 });
+}
+ROOMS.forEach(buildRoom);
+
+/* ============ الشخصيات ============ */
+function buildPerson(shirt, skin, hair) {
+  const root = new THREE.Group();
+  const mat = c => new THREE.MeshStandardMaterial({ color: c, roughness: .8 });
+  const mShirt = mat(shirt), mSkin = mat(skin), mHair = mat(hair), mPants = mat(0x2b3a55), mShoe = mat(0x1a2230);
+  const hip = new THREE.Group(); hip.position.y = 0.92; root.add(hip);
+  const torso = box(.36, .52, .22, mShirt, 0, .26, 0); hip.add(torso);
+  hip.add(box(.38, .12, .24, mPants, 0, -.02, 0));
+  const neck = new THREE.Group(); neck.position.y = .56; hip.add(neck);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(.115, 16, 12), mSkin);
+  head.position.y = .1; head.castShadow = true; neck.add(head);
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(.118, 16, 10, 0, Math.PI * 2, 0, Math.PI * .55), mHair);
+  cap.position.y = .11; neck.add(cap);
+  const eyeG = new THREE.SphereGeometry(.016, 8, 6), mEye = mat(0x1b2430);
+  for (const sx of [-.04, .04]) { const e = new THREE.Mesh(eyeG, mEye); e.position.set(sx, .11, .105); neck.add(e); }
+  const mkArm = sx => {
+    const sh = new THREE.Group(); sh.position.set(sx * .235, .46, 0); hip.add(sh);
+    sh.add(box(.09, .32, .09, mShirt, 0, -.16, 0));
+    const el = new THREE.Group(); el.position.y = -.32; sh.add(el);
+    el.add(box(.08, .28, .08, mSkin, 0, -.14, 0));
+    el.add(box(.08, .07, .1, mSkin, 0, -.29, .01, false));
+    return { sh, el };
+  };
+  const armL = mkArm(-1), armR = mkArm(1);
+  const mkLeg = sx => {
+    const hp = new THREE.Group(); hp.position.set(sx * .1, 0, 0); hip.add(hp);
+    hp.add(box(.13, .42, .13, mPants, 0, -.21, 0));
+    const kn = new THREE.Group(); kn.position.y = -.42; hp.add(kn);
+    kn.add(box(.11, .38, .11, mPants, 0, -.19, 0));
+    kn.add(box(.12, .08, .2, mShoe, 0, -.4, .04, false));
+    return { hp, kn };
+  };
+  const legL = mkLeg(-1), legR = mkLeg(1);
+  root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  return { root, hip, neck, torso, armL, armR, legL, legR };
+}
+
+/* ============ نقاط الحركة ============ */
+const A_RAW = {
+  mgr_desk:[135,205,'mgr',1], mgr_door:[180,282,'mgr'],
+  marwa_desk:[455,275,'board',1], marwa_door:[480,282,'board'],
+  rawan_desk:[775,275,'salesroom',1], rawan_door:[780,282,'salesroom'],
+  lian_desk:[1075,275,'exec',1], lian_door:[1080,282,'exec'],
+  dr_desk:[1345,235,'clinic',1], dr_bed:[1495,195,'clinic'], dr_door:[1400,320,'clinic'],
+  lab1:[145,465,'lab',1], lab2:[305,465,'lab',1], lab3:[465,465,'lab',1],
+  lab4:[145,605,'lab',1], lab5:[305,605,'lab',1], lab6:[465,605,'lab'],
+  printer_spot:[600,500,'lab'], lab_door:[400,676,'lab'],
+  counter_spot:[870,470,'cafe'], table1:[855,610,'cafe'], table2:[985,610,'cafe'], cafe_door:[900,676,'cafe'],
+  bath_in:[1180,470,'bath'], bath_door:[1200,556,'bath'],
+  rec_desk:[900,950,'reception',1], reception_door:[900,716,'reception'],
+  sales1:[1205,880,'salesfloor',1], sales2:[1405,880,'salesfloor',1], sales3:[1205,1020,'salesfloor',1], sales_door:[1300,716,'salesfloor'],
+  gate:[370,716], field_a:[200,900,'stadium'], field_b:[480,900,'stadium'],
+  meeting_desk:[190,1300,'meeting',1], meeting_door:[230,1126,'meeting'],
+  fin_desk:[525,1250,'finance',1], fin_door:[560,1126,'finance'],
+  hr_desk:[805,1250,'hr',1], hr_door:[850,1126,'hr'],
+  studio_desk:[1115,1250,'studio',1], studio_door:[1120,1126,'studio'],
+  train_desk:[1365,1270,'training',1], train_door:[1400,1126,'training'],
+  A1:[180,310], A2:[480,310], A3:[780,310], A4:[1080,310], A5:[1400,310],
+  V1a:[710,700], V1b:[710,1090],
+  B1:[180,700], B2:[400,700], B3:[780,700], B4:[900,700], B5:[1090,700], B5b:[1200,700], B6:[1300,700], B7:[1480,700],
+  C1:[180,1090], C2:[500,1090], C3:[800,1090], C4:[1100,1090], C5:[1400,1090]
+};
+const E = [
+  ['A1','A2'],['A2','A3'],['A3','A4'],['A4','A5'],
+  ['B1','B2'],['B2','V1a'],['V1a','B3'],['B3','B4'],['B4','B5'],['B5','B5b'],['B5b','B6'],['B6','B7'],
+  ['C1','C2'],['C2','C3'],['C3','C4'],['C4','C5'],
+  ['V1a','V1b'],['V1b','C2'],['V1b','C3'],['B5','C4'],['A3','B3'],['A4','B5'],['A5','B7'],
+  ['mgr_desk','mgr_door'],['mgr_door','A1'],
+  ['marwa_desk','marwa_door'],['marwa_door','A2'],
+  ['rawan_desk','rawan_door'],['rawan_door','A3'],
+  ['lian_desk','lian_door'],['lian_door','A4'],
+  ['dr_desk','dr_door'],['dr_desk','dr_bed'],['dr_door','A5'],
+  ['lab1','lab2'],['lab2','lab3'],['lab4','lab5'],['lab5','lab6'],['lab1','lab4'],['lab2','lab5'],['lab3','lab6'],
+  ['lab3','printer_spot'],['printer_spot','lab_door'],['lab6','lab_door'],['lab_door','B2'],
+  ['counter_spot','table1'],['counter_spot','table2'],['table1','cafe_door'],['table2','cafe_door'],['counter_spot','cafe_door'],['cafe_door','B4'],
+  ['bath_in','bath_door'],['bath_door','B5b'],
+  ['rec_desk','reception_door'],['reception_door','B4'],
+  ['sales1','sales2'],['sales1','sales3'],['sales2','sales_door'],['sales3','sales_door'],['sales_door','B6'],
+  ['gate','field_a'],['field_a','field_b'],['gate','B2'],
+  ['meeting_desk','meeting_door'],['meeting_door','C1'],['meeting_door','C2'],
+  ['fin_desk','fin_door'],['fin_door','C2'],['fin_door','C3'],
+  ['hr_desk','hr_door'],['hr_door','C3'],
+  ['studio_desk','studio_door'],['studio_door','C4'],
+  ['train_desk','train_door'],['train_door','C4'],['train_door','C5']
+];
+const A = {};
+for (const k in A_RAW) { const v = A_RAW[k]; A[k] = [EX(v[0]), EY(v[1]), v[2], v[3]]; }
+const roomOf = k => A[k][2];
+function sameRoom(p, key) {
+  const r = ROOMS.find(x => x.id === A[key][2]);
+  if (!r) return false;
+  return p.x >= r.x - 6 && p.x <= r.x + r.w + 6 && p.y >= r.y - 6 && p.y <= r.y + r.h + 6;
+}
+function nearestNode(p) {
+  let best = null, bd = 1e9;
+  for (const k in A) { const d = Math.hypot(A[k][0] - p.x, A[k][1] - p.y); if (d < bd) { bd = d; best = k; } }
+  return { key: best, d: bd };
+}
+function findPath(from, toKey) {
+  if (sameRoom(from, toKey)) return [{ x: from.x, y: from.y }, { x: A[toKey][0], y: A[toKey][1] }];
+  const start = nearestNode(from);
+  const nodes = Object.keys(A), dist = {}, prev = {}, q = new Set(nodes);
+  nodes.forEach(n => dist[n] = Infinity);
+  dist[start.key] = start.d;
+  while (q.size) {
+    let u = null, ud = Infinity;
+    q.forEach(n => { if (dist[n] < ud) { ud = dist[n]; u = n; } });
+    if (!u || u === toKey) break;
+    q.delete(u);
+    E.forEach(([a, b]) => {
+      const v = a === u ? b : b === u ? a : null;
+      if (!v || !q.has(v)) return;
+      const nd = dist[u] + Math.hypot(A[u][0] - A[v][0], A[u][1] - A[v][1]);
+      if (nd < dist[v]) { dist[v] = nd; prev[v] = u; }
+    });
+  }
+  const keys = []; let cur = toKey;
+  while (cur) { keys.unshift(cur); cur = prev[cur]; }
+  if (keys[0] !== start.key) keys.unshift(start.key);
+  return [{ x: from.x, y: from.y }, ...keys.map(k => ({ x: A[k][0], y: A[k][1] }))];
+}
+
+/* ============ الناس ============ */
+const PEOPLE = [
+  { id:'mgr',  name:'عاصم', title:'المدير', alias:['المدير','عصوم'], home:'mgr', anchor:'mgr_desk', role:'boss', shirt:0xf0c05a, skin:0xe8b98f, hair:0x2b2b33, task:'بيراجع تقارير الأسبوع' },
+  { id:'marwa',name:'مروة', title:'رئيس مجلس الإدارة', alias:['مجلس'], home:'board', anchor:'marwa_desk', role:'boss', shirt:0x8b7cf6, skin:0xeec6a0, hair:0x3b2a1e, task:'بتجهز أجندة المجلس' },
+  { id:'rawan',name:'روان', title:'رئيسة قسم المبيعات', alias:['رئيسة المبيعات'], home:'salesroom', anchor:'rawan_desk', role:'sales', shirt:0xff9f45, skin:0xe8b98f, hair:0x241d17, task:'بتشتغل على خطة المبيعات' },
+  { id:'lian', name:'ليان', title:'مديرة التنفيذ', alias:['التنفيذ'], home:'exec', anchor:'lian_desk', role:'boss', shirt:0x25d0b4, skin:0xd9a877, hair:0x3b2a1e, task:'بتتابع مهام التنفيذ' },
+  { id:'doc',  name:'محمد', title:'دكتور الشركة', alias:['الدكتور','دكتور'], home:'clinic', anchor:'dr_desk', role:'doctor', shirt:0xe9eff8, skin:0xe8b98f, hair:0x241d17, task:'قاعد في العيادة' },
+  { id:'tarek',name:'طارق', title:'مطوّر — قسم البرامج', alias:['المطور'], home:'lab', anchor:'lab2', role:'lab', shirt:0x4aa8ff, skin:0xd9a877, hair:0x2b2b33, task:'بيبرمج على الكمبيوتر' },
+  { id:'nour', name:'نور', title:'مطوّرة — قسم البرامج', alias:[], home:'lab', anchor:'lab5', role:'lab', shirt:0xff9f45, skin:0xeec6a0, hair:0x3b2a1e, task:'بتبرمج على الكمبيوتر' },
+  { id:'hesham',name:'هشام', title:'مطوّر — قسم البرامج', alias:[], home:'lab', anchor:'lab6', role:'lab', shirt:0x8b7cf6, skin:0xe8b98f, hair:0x241d17, task:'بيختبر الكود' },
+  { id:'karim',name:'كريم', title:'جرسون الكافيه', alias:['الجرسون','شاي'], home:'cafe', anchor:'counter_spot', role:'waiter', shirt:0xf0c05a, skin:0xd9a877, hair:0x2b2b33, task:'بيجهز شاي' },
+  { id:'salma',name:'سلمى', title:'موظفة استقبال', alias:['الاستقبال'], home:'reception', anchor:'rec_desk', role:'recep', shirt:0x3ddc97, skin:0xeec6a0, hair:0x3b2a1e, task:'قاعدة في الاستقبال' },
+  { id:'dina', name:'دينا', title:'مبيعات', alias:[], home:'sales', anchor:'sales2', role:'sales', shirt:0x4aa8ff, skin:0xe8b98f, hair:0x241d17, task:'بتجهز عرض سعر' },
+  { id:'samia', name:'سامية', title:'محاسبة أولى', alias:[], home:'finance', anchor:'fin_desk', role:'office', shirt:0x3ddc97, skin:0xeec6a0, hair:0x2b2b33, task:'بتراجع الحسابات' },
+  { id:'youssef', name:'يوسف', title:'مسؤول التوظيف', alias:[], home:'hr', anchor:'hr_desk', role:'office', shirt:0x8b7cf6, skin:0xd9a877, hair:0x241d17, task:'بيراجع ملفات الفريق' },
+  { id:'malak', name:'ملك', title:'مونتيرة فيديو', alias:[], home:'studio', anchor:'studio_desk', role:'office', shirt:0xff9f45, skin:0xe8b98f, hair:0x3b2a1e, task:'بتشتغل على المونتاج' },
+  { id:'ahmed', name:'أحمد', title:'مدرب الفريق', alias:[], home:'training', anchor:'train_desk', role:'office', shirt:0x4aa8ff, skin:0xd9a877, hair:0x2b2b33, task:'بيحضّر جلسة تدريب' }
+];
+const TARGETS = {
+  mgr:['mgr_desk','مكتب المدير','قاعد في مكتبه',1], board:['marwa_desk','مجلس الإدارة','قاعدة في المجلس',1],
+  salesroom:['rawan_desk','رئيسة المبيعات','بتشتغل على المبيعات',1], exec:['lian_desk','مديرة التنفيذ','بتتابع التنفيذ',1],
+  clinic:['dr_desk','العيادة','قاعد في العيادة',1], lab:['lab1','قسم البرامج','قاعد يبرمج',1], pc:['lab3','الكمبيوتر','قاعد على الكمبيوتر',1],
+  printer:['printer_spot','الطابعة','واقف عند الطابعة'], cafe:['counter_spot','الكافيه','واقف على البار'],
+  bath:['bath_in','الحمام','داخل الحمام'], reception:['rec_desk','الاستقبال','قاعد في الاستقبال',1],
+  sales:['sales1','قسم المبيعات','بيشتغل على المبيعات',1], stadium:['field_a','الملعب','بيلعب مباراة'],
+  meeting:['meeting_desk','قاعة الاجتماعات','قاعد في الاجتماع',1], finance:['fin_desk','المالية','بيشتغل على الحسابات',1],
+  hr:['hr_desk','الموارد البشرية','بيشتغل على ملفات الفريق',1], studio:['studio_desk','ستوديو المونتاج','بيشتغل على المونتاج',1],
+  training:['train_desk','قاعة التدريب','قاعد في القاعة',1]
+};
+let ACTORS = [];
+function seatFor(key, actor) {
+  const a0 = A[key];
+  if (!a0 || !a0[3]) return null;
+  const room = A[key][2];
+  const taken = new Set(ACTORS.filter(a => a !== actor && a.seat).map(a => a.seat));
+  let best = null, bd = 1e9;
+  for (const s of SEATS) {
+    if (s.room !== room || taken.has(s)) continue;
+    const d = Math.hypot(s.x - a0[0], s.y - a0[1]);
+    if (d < bd) { bd = d; best = s; }
+  }
+  if (!best) for (const s of SEATS) {
+    if (s.room !== room) continue;
+    const d = Math.hypot(s.x - a0[0], s.y - a0[1]);
+    if (d < bd) { bd = d; best = s; }
+  }
+  return bd < 170 ? best : null;
+}
+const actors = PEOPLE.map(p => {
+  const rig = buildPerson(p.shirt, p.skin, p.hair);
+  const a0 = A[p.anchor];
+  const a = {
+    ...p, rig, x: a0[0], y: a0[1], state: 'idle', pose: a0[3] ? 'sit' : 'stand', path: [],
+    phase: 0, breath: Math.random() * 6, target: p.home, anchorKey: p.anchor,
+    v: 0, rot: 0, wantRot: 0, pz: null, seat: null, cmdSeq: 0, nextWander: 20 + Math.random() * 50
+  };
+  const st = seatFor(p.anchor, a);
+  if (st) { a.seat = st; a.x = st.x; a.y = st.y; a.rot = a.wantRot = st.face; }
+  rig.root.rotation.y = a.rot;
+  rig.root.position.set(wx(a.x), 0, wz(a.y));
+  scene.add(rig.root);
+  return a;
+});
+ACTORS = actors;
+const ball = new THREE.Mesh(new THREE.SphereGeometry(.11, 14, 10), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .6 }));
+ball.castShadow = true; ball.position.set(wx(200), .11, wz(900)); scene.add(ball);
+let ballVX = 0;
+
+/* ============ الحركة والأنيميشن ============ */
+const WALK = { mps: 0.9 };        // سرعة المشي بالمتر/ثانية (بتتغير من الشريط)
+const speedUnits = () => WALK.mps / S;
+let SPEED_MUL = 1;
+const ACCEL = 70;               // تسارع/تباطؤ بوحدات المخطط في الثانية²
+const SLOW_RADIUS = 110;        // يبدأ يهدّي قبل نهاية المسار (~2.2 م)
+
+/* أوضاع الجسم: قيم مشتركة بين الوقوف والقعود */
+function poseTargets(a) {
+  if (a.state === 'walking') {
+    const s = Math.sin(a.phase), c = Math.cos(a.phase);
+    return {
+      hy: .92 + Math.abs(c) * .035, hx: 0, hz: s * .04,
+      tL: s * .60, tR: -s * .60,
+      kL: Math.max(0, -s) * .95, kR: Math.max(0, s) * .95,
+      aL: -s * .44, aR: s * .44, eL: -.28, eR: -.28,
+      nz: -s * .03
+    };
+  }
+  if (a.pose === 'sit' || a.pose === 'type') {
+    const typing = a.pose === 'type';
+    const w = typing ? Math.sin(a.phase * 2.2) : 0;
+    return {
+      hy: .57, hx: -.06, hz: 0,
+      tL: -1.42, tR: -1.42, kL: 1.38, kR: 1.38,
+      aL: typing ? -1.02 + w * .10 : -.22, aR: typing ? -1.02 - w * .10 : -.22,
+      eL: typing ? -.95 : -.18, eR: typing ? -.95 : -.18,
+      nz: typing ? Math.sin(a.breath * .6) * .05 : Math.sin(a.breath) * .03
+    };
+  }
+  if (a.pose === 'lie') {
+    const b = Math.sin(a.breath * .8) * .012;
+    return {
+      hy: .58, hx: -1.46, hz: 0,
+      tL: .04, tR: -.02, kL: .10, kR: .05,
+      aL: -.08, aR: .08, eL: -.12, eR: -.12,
+      nz: Math.sin(a.breath * .5) * .02 + b
+    };
+  }
+  if (a.pose === 'talk') {
+    const g = Math.sin(a.phase * 2.6), h = Math.sin(a.phase * 1.1);
+    return {
+      hy: .57, hx: -.06, hz: 0,
+      tL: -1.42, tR: -1.42, kL: 1.38, kR: 1.38,
+      aL: -.62 + g * .34, aR: -.62 - g * .34,
+      eL: -1.20 + g * .22, eR: -1.20 - g * .22,
+      nz: h * .09
+    };
+  }
+  const b = Math.sin(a.breath) * .015;
+  return { hy: .92 + b, hx: 0, hz: 0, tL: 0, tR: 0, kL: 0, kR: 0, aL: b * 1.4, aR: -b * 1.4, eL: -.12, eR: -.12, nz: Math.sin(a.breath * .5) * .04 };
+}
+function setPose(a, dt) {
+  const P = a.rig, t = poseTargets(a);
+  if (!a.pz) a.pz = { ...t };
+  const z = a.pz;
+  // الحركة أثناء المشي تحتاج استجابة أسرع من الانتقال بين القعود والوقوف
+  const k = 1 - Math.exp(-dt * (a.state === 'walking' ? 14 : 4.5));
+  for (const key in t) z[key] += (t[key] - z[key]) * k;
+  P.hip.position.y = z.hy;
+  P.hip.rotation.x = z.hx;
+  P.hip.rotation.z = z.hz;
+  P.neck.rotation.z = z.nz;
+  P.legL.hp.rotation.x = z.tL; P.legR.hp.rotation.x = z.tR;
+  P.legL.kn.rotation.x = z.kL; P.legR.kn.rotation.x = z.kR;
+  P.armL.sh.rotation.x = z.aL; P.armR.sh.rotation.x = z.aR;
+  P.armL.el.rotation.x = z.eL; P.armR.el.rotation.x = z.eR;
+}
+function place(a) {
+  a.rig.root.position.set(wx(a.x), 0, wz(a.y));
+}
+function walkTo(a, key) {
+  a.anchorKey = key;
+  const seat = A[key] && A[key][3] ? seatFor(key, a) : null;
+  a.seat = seat || null;   // حجز الكرسي من لحظة الانطلاق
+  a.path = findPath({ x: a.x, y: a.y }, key).slice(1);
+  if (seat && a.path.length) a.path.push({ x: seat.x, y: seat.y });
+  else if (seat) a.path = [{ x: seat.x, y: seat.y }];
+  a.state = 'walking';
+  a.pose = 'stand';
+}
+function shortestAngle(from, to) {
+  let d = (to - from) % (Math.PI * 2);
+  if (d > Math.PI) d -= Math.PI * 2;
+  if (d < -Math.PI) d += Math.PI * 2;
+  return d;
+}
+function step(a, dt) {
+  if (a.state !== 'walking') { a.v = Math.max(0, a.v - ACCEL * dt); return; }
+  if (!a.path.length) { a.state = 'idle'; a.v = 0; return; }
+  const last = a.path[a.path.length - 1];
+  const toEnd = Math.hypot(last.x - a.x, last.y - a.y);
+  let want = speedUnits() * SPEED_MUL;
+  if (toEnd < SLOW_RADIUS) want *= Math.max(.22, toEnd / SLOW_RADIUS);
+  if (a.v < want) a.v = Math.min(want, a.v + ACCEL * SPEED_MUL * dt);
+  else a.v = Math.max(want, a.v - ACCEL * SPEED_MUL * dt);
+
+  let budget = a.v * dt;
+  while (budget > 0 && a.path.length) {
+    const t = a.path[0];
+    const dx = t.x - a.x, dy = t.y - a.y;
+    const d = Math.hypot(dx, dy) || 1;
+    if (d <= budget) {
+      a.x = t.x; a.y = t.y; budget -= d; a.path.shift();
+    } else {
+      const k = budget / d;
+      a.x += dx * k; a.y += dy * k;
+      a.wantRot = Math.atan2(dx, dy);
+      budget = 0;
+    }
+  }
+  // دورة المشي مرتبطة بالمسافة المقطوعة (خطوة ~1.4 م للدورة الكاملة)
+  a.phase += a.v * dt * 0.09;
+  // لف ناعم في اتجاه الحركة
+  a.rot += shortestAngle(a.rot, a.wantRot) * (1 - Math.exp(-dt * 7));
+  a.rig.root.rotation.y = a.rot;
+  place(a);
+
+  if (!a.path.length) {
+    a.state = 'idle';
+    const seat = A[a.anchorKey] && A[a.anchorKey][3] ? seatFor(a.anchorKey, a) : null;
+    if (seat) { a.seat = seat; a.x = seat.x; a.y = seat.y; a.rot = a.wantRot = seat.face; a.rig.root.rotation.y = a.rot; place(a); a.pose = 'sit'; }
+    else a.pose = 'stand';
+    if (a.onArrive) { const f = a.onArrive; a.onArrive = null; f(); }
+  }
+}
+/* ============ تفاعلات حيّة: ورقة الطابعة · شاي الكافيه · بخار ============ */
+const PROPS = (() => {
+  const sheetMat = new THREE.MeshStandardMaterial({ color: 0xf7fbff, roughness: .9, side: THREE.DoubleSide });
+  const sheet = new THREE.Mesh(new THREE.PlaneGeometry(.21, .30), sheetMat);
+  sheet.rotation.x = -Math.PI / 2; sheet.visible = false; sheet.castShadow = false;
+  scene.add(sheet);
+
+  const cup = new THREE.Mesh(new THREE.CylinderGeometry(.042, .034, .10, 12), M.white);
+  cup.visible = false; cup.castShadow = true; scene.add(cup);
+  const saucer = new THREE.Mesh(new THREE.CylinderGeometry(.07, .07, .012, 14), M.white);
+  saucer.visible = false; scene.add(saucer);
+
+  // بخار: رقائق ناعمة تطلع من الكوب
+  const sc = document.createElement('canvas'); sc.width = sc.height = 64;
+  const sx2 = sc.getContext('2d');
+  const g2 = sx2.createRadialGradient(32, 32, 2, 32, 32, 30);
+  g2.addColorStop(0, 'rgba(255,255,255,.85)');
+  g2.addColorStop(.5, 'rgba(240,248,255,.35)');
+  g2.addColorStop(1, 'rgba(255,255,255,0)');
+  sx2.fillStyle = g2; sx2.fillRect(0, 0, 64, 64);
+  const steamTex = new THREE.CanvasTexture(sc);
+  const puffs = [];
+  for (let i = 0; i < 7; i++) {
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: steamTex, transparent: true, opacity: 0, depthWrite: false }));
+    sp.scale.set(.22, .22, 1); sp.visible = false; scene.add(sp);
+    puffs.push({ sp, t: i / 7, x: 0, z: 0 });
+  }
+  let steamOn = false, steamX = 0, steamZ = 0;
+
+  const printerPos = () => {
+    const g = PROP_ANCHORS.printer[0];
+    if (!g) return null;
+    return { x: g.position.x, y: .53, z: g.position.z + .14 };
+  };
+
+  let phase = 'wait', timer = 9 + Math.random() * 6, carrier = null, carryT = 0, dropX = 0, dropZ = 0;
+
+  function nearestLabActor() {
+    let best = null, bd = 1e9;
+    for (const a of actors) {
+      if (a.home !== 'lab' || a.state !== 'idle' || a.onArrive) continue;
+      const d = Math.hypot(a.x - A.printer_spot[0], a.y - A.printer_spot[1]);
+      if (d < bd) { bd = d; best = a; }
+    }
+    return best;
+  }
+
+  let calls = 0;
+
+  // ---------- العيادة: مريض على السرير والدكتور جنبه ----------
+  let cPhase = 'wait', cTimer = 24 + Math.random() * 12, patient = null;
+  const bedPlan = () => {
+    const g = PROP_ANCHORS.bed[0];
+    if (!g) return null;
+    return { x: g.position.x / S + 800, y: g.position.z / S + 750 };
+  };
+  function clinicNow() {
+    if (cPhase !== 'wait') return false;
+    cTimer = 0; return true;
+  }
+  function clinicTick(dt) {
+    const bp = bedPlan();
+    if (!bp) return;
+    if (cPhase === 'wait') {
+      cTimer -= dt;
+      if (cTimer > 0) return;
+      const cands = actors.filter(a => a.id !== 'doc' && a.home !== 'clinic' && a.state === 'idle' && !a.onArrive && !a.resting);
+      const pick = cands.find(a => a.id === 'dina') || cands[0];
+      if (!pick) { cTimer = 15; return; }
+      patient = pick; cPhase = 'walk';
+      pick.task = 'رايحة العيادة'; renderList && renderList();
+      pick.onArrive = () => {
+        if (patient !== pick) return;
+        pick.x = bp.x; pick.y = bp.y; place(pick);
+        pick.rot = pick.wantRot = 0;
+        pick.rig.root.rotation.y = pick.rot;
+        pick.pose = 'lie'; pick.resting = true; pick.seat = null;
+        pick.task = 'بترتاح في العيادة'; renderList && renderList();
+        cPhase = 'lie'; cTimer = 20;
+        const doc = actors.find(a => a.id === 'doc');
+        if (doc && doc.state === 'idle') {
+          doc.task = 'بيكشف على دينا'; renderList && renderList();
+          doc.onArrive = () => {
+            doc.rot = doc.wantRot = -Math.PI / 2; doc.rig.root.rotation.y = doc.rot;
+            doc.pose = 'stand';
+            setTimeout(() => { if (doc.pose === 'stand') doc.task = 'قاعد في العيادة'; renderList && renderList(); }, 9000);
+          };
+          walkTo(doc, 'dr_bed');
+        }
+      };
+      walkTo(pick, 'dr_bed');
+      return;
+    }
+    if (cPhase === 'lie') {
+      cTimer -= dt;
+      if (patient) { patient.x = bp.x; patient.y = bp.y; }
+      if (cTimer <= 0 && patient) {
+        patient.resting = false; patient.pose = 'stand';
+        patient.task = TARGETS[patient.home] ? TARGETS[patient.home].doing : 'رجع شغله';
+        renderList && renderList();
+        walkTo(patient, patient.anchor);
+        patient = null; cPhase = 'wait'; cTimer = 45 + Math.random() * 25;
+      }
+    }
+  }
+
+  function update(dt, elapsed) {
+    calls++;
+    // ---------- الطابعة ----------
+    const pp = printerPos();
+    if (phase === 'wait') {
+      timer -= dt;
+      if (timer <= 0 && pp) { phase = 'out'; timer = 1.4; sheet.visible = true; sheet.position.set(pp.x, pp.y, pp.z - .06); }
+    } else if (phase === 'out') {
+      timer -= dt;
+      const k = Math.max(0, Math.min(1, 1 - timer / 1.4));
+      sheet.position.set(pp.x, pp.y, pp.z - .06 + k * .16);
+      sheet.rotation.z = Math.sin(elapsed * 3) * .02;
+      if (timer <= 0) { phase = 'ready'; timer = 7; }
+    } else if (phase === 'ready') {
+      timer -= dt;
+      if (timer <= 0) {
+        const a = nearestLabActor();
+        if (a && pp) {
+          carrier = a; phase = 'fetch'; carryT = 0;
+          a.onArrive = () => {
+            if (carrier !== a) return;
+            sheet.visible = false;
+            phase = 'carry';
+            a.task = 'شايل ورقة من الطابعة'; renderList && renderList();
+            setTimeout(() => {
+              if (carrier !== a) return;
+              dropX = a.x; dropZ = a.y;
+              a.onArrive = () => {
+                if (carrier !== a) return;
+                phase = 'drop'; timer = 9;
+                sheet.visible = true;
+                sheet.position.set(wx(a.x), .80, wz(a.y) - .42);
+                sheet.rotation.set(-Math.PI / 2, 0, .2);
+                a.task = TARGETS[a.target] ? TARGETS[a.target].doing : a.task;
+                renderList && renderList();
+                carrier = null;
+              };
+              a.pose = 'stand';
+              walkTo(a, a.anchor);
+            }, 900);
+          };
+          a.task = 'رايح الطابعة'; renderList && renderList();
+          walkTo(a, 'printer_spot');
+        } else { phase = 'wait'; timer = 8; sheet.visible = false; }
+      }
+    } else if (phase === 'carry') {
+      if (carrier) {
+        sheet.visible = true;
+        sheet.rotation.set(-.35, carrier.rot, 0);
+        sheet.position.set(wx(carrier.x) + Math.sin(carrier.rot) * .18, 1.02, wz(carrier.y) + Math.cos(carrier.rot) * .18);
+      }
+    } else if (phase === 'drop') {
+      timer -= dt;
+      if (timer <= 0) { sheet.visible = false; phase = 'wait'; timer = 14 + Math.random() * 10; }
+    }
+
+    clinicTick(dt);
+
+    // ---------- الشاي ----------
+    const kg = PROP_ANCHORS.kettle[0];
+    const cg = PROP_ANCHORS.counter[0];
+    const karim = actors.find(a => a.id === 'karim');
+    const nearCounter = karim && Math.hypot(karim.x - A.counter_spot[0], karim.y - A.counter_spot[1]) < 40 && karim.state === 'idle';
+    if (cg && nearCounter) {
+      steamOn = true; steamX = cg.position.x + .62; steamZ = cg.position.z + .05;
+      cup.visible = true; saucer.visible = true;
+      cup.position.set(steamX, 1.04, steamZ);
+      saucer.position.set(steamX, .995, steamZ);
+    } else {
+      steamOn = false;
+      cup.visible = false; saucer.visible = false;
+    }
+    for (const p of puffs) {
+      if (!steamOn) { p.sp.visible = false; continue; }
+      p.t += dt * .42;
+      if (p.t > 1) p.t -= 1;
+      const k = p.t;
+      p.sp.visible = true;
+      p.sp.position.set(steamX + Math.sin((k + p.x) * 6.3) * .04, 1.12 + k * .5, steamZ + Math.cos((k + p.x) * 5.1) * .04);
+      p.sp.material.opacity = Math.max(0, .5 * (1 - k) * (k < .12 ? k / .12 : 1));
+      const s = .14 + k * .26; p.sp.scale.set(s, s, 1);
+    }
+  }
+  return { update, clinicNow, get clinicPhase() { return cPhase; }, get phase() { return phase; }, get calls() { return calls; }, get timer() { return timer; }, get carrier() { return carrier && carrier.name; } };
+})();
+
+/* ============ أوامر وواجهة ============ */
+const $ = s => document.querySelector(s);
+let selected = actors[0];
+let follow = null;
+function focusOn(a, dist = 14) {
+  follow = a;
+  easeCam({ az: cam.az, pol: 0.86, dist, tx: wx(a.x), ty: 0.65, tz: wz(a.y) }, 700);
+}
+const logEl = $('#log');
+function log(html) {
+  const d = document.createElement('div');
+  d.innerHTML = `<span style="color:#5f7a95">${new Date().toLocaleTimeString('ar-EG', { hour12: false })}</span> · ${html}`;
+  logEl.prepend(d);
+  if (logEl.children.length > 40) logEl.lastChild.remove();
+}
+function toast(msg, err) {
+  const t = $('#toast'); t.textContent = msg;
+  t.className = 'toast on' + (err ? ' err' : '');
+  clearTimeout(t._h); t._h = setTimeout(() => t.className = 'toast', 2800);
+}
+function renderWho() {
+  const w = $('#who');
+  w.innerHTML = actors.map(a => `<button data-who="${a.id}" class="${a === selected ? 'on' : ''}">${a.name}</button>`).join('');
+  w.querySelectorAll('[data-who]').forEach(b => b.onclick = () => select(actors.find(a => a.id === b.dataset.who)));
+}
+function renderList() {
+  $('#plist').innerHTML = actors.map(a => `<div class="prow ${a === selected ? 'on' : ''}" data-prow="${a.id}">
+    <span class="dot" style="background:${a.state === 'walking' ? '#ff9f45' : a.pose === 'talk' ? '#f0c05a' : a.pose === 'type' ? '#4aa8ff' : '#3ddc97'}"></span>
+    <span><b>${a.name}</b> · ${a.title}</span><span class="st">${a.task}</span></div>`).join('');
+  $('#plist').querySelectorAll('[data-prow]').forEach(r => r.onclick = () => select(actors.find(a => a.id === r.dataset.prow)));
+}
+function select(a) { selected = a; renderWho(); renderList(); }
+
+function parseCommand(text) {
+  const t = (text || '').trim();
+  if (!t) return null;
+  let who = actors.filter(p => t.includes(p.name) || p.alias.some(al => t.includes(al)));
+  if (!who.length) who = [selected];
+  let target = null;
+  if (/ملعب|مباراة|كرة|العب/.test(t)) target = 'stadium';
+  else if (/حمام|دورة مياه/.test(t)) target = 'bath';
+  else if (/كافيه|كافي|شاي|قهوة|جرسون/.test(t)) target = 'cafe';
+  else if (/عيادة|دكتور|طبيب/.test(t)) target = 'clinic';
+  else if (/برامج|معمل|مطور|تطوير/.test(t)) target = 'lab';
+  else if (/اجتماع/.test(t)) target = 'meeting';
+  else if (/مالية|حسابات|محاسب/.test(t)) target = 'finance';
+  else if (/موارد|توظيف|hr/.test(t)) target = 'hr';
+  else if (/ستوديو|مونتاج|تصميم/.test(t)) target = 'studio';
+  else if (/تدريب|محاضرة/.test(t)) target = 'training';
+  else if (/مجلس/.test(t)) target = 'board';
+  else if (/تنفيذ/.test(t)) target = 'exec';
+  else if (/رئيسة|روان/.test(t)) target = 'salesroom';
+  else if (/مبيعات|عروض/.test(t)) target = 'sales';
+  else if (/استقبال/.test(t)) target = 'reception';
+  else if (/كمبيوتر|شاشة|برمجة|كود|اقعد|اطبع|ورقة/.test(t)) target = 'pc';
+  else if (/مكتب|الإدارة|ادارة/.test(t)) target = 'mgr';
+  if (/ارجع|رجع/.test(t) && !target) target = 'home';
+  return { who, target, text: t };
+}
+function runCommand(text) {
+  const p = parseCommand(text);
+  if (!p || !p.target) { toast('مش فاهم الأمر. جرّب: «روح قاعة الاجتماعات يا ليان»', true); return; }
+  const names = [];
+  for (const a of p.who) {
+    const key = p.target === 'home' ? a.home : p.target;
+    const T = TARGETS[key];
+    if (!T) continue;
+    a.cmdSeq++;
+    const seq = a.cmdSeq;
+    select(a);
+    a.target = key;
+    a.task = 'في الطريق إلى ' + T[1];
+    a.onArrive = () => {
+      if (seq !== a.cmdSeq) return;
+      a.pose = T[3] ? 'sit' : 'stand';
+      if (['lab', 'pc', 'finance', 'hr', 'studio'].includes(key)) a.pose = 'type';
+      a.task = T[2];
+      if (key === 'stadium') { a.task = 'بيلعب مباراة'; ballVX = 3.2; }
+      log(`<b>${a.name}</b> وصل ${T[1]}`);
+      renderList();
+    };
+    walkTo(a, T[0]);
+    names.push(a.name);
+  }
+  if (!names.length) { toast('المكان ده مش موجود', true); return; }
+  focusOn(p.who[0], 15);
+  log(`أمر: «${p.text}» → <b>${names.join(' و ')}</b>`);
+  renderList();
+}
+
+/* ============ أسماء الأقسام: ليبل بخط، يتفتح ويتقفل ============ */
+const labelLayer = $('#labels');
+for (const r of ROOM_LABELS) {
+  const el = document.createElement('div');
+  el.className = 'rlabel';
+  el.innerHTML = `<span class="ln"></span><span class="dot"></span><span class="txt"></span>`;
+  el.querySelector('.txt').textContent = r.name;
+  el.addEventListener('click', e => { e.stopPropagation(); el.classList.toggle('open'); });
+  labelLayer.appendChild(el);
+  r.el = el;
+}
+const proj = new THREE.Vector3();
+let labelT = 0;
+function updateLabels(dt) {
+  labelT += dt;
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  for (const r of ROOM_LABELS) {
+    proj.set(r.x, r.y, r.z).project(camera);
+    const visible = proj.z < 1 && proj.z > -1;
+    r.el.style.display = visible ? 'flex' : 'none';
+    if (!visible) continue;
+    const sx = (proj.x * .5 + .5) * w, sy = (-proj.y * .5 + .5) * h;
+    r.el.style.transform = `translate(${sx}px,${sy}px)`;
+    if (labelT > .6) {
+      const inside = actors.filter(a => A[a.anchorKey] && A[a.anchorKey][2] === r.id).map(a => a.name);
+      const txt = r.el.querySelector('.txt');
+      const want = inside.length ? `${r.name} · ${inside.join('، ')}` : r.name;
+      if (txt.textContent !== want) txt.textContent = want;
+    }
+  }
+  if (labelT > .6) labelT = 0;
+}
+
+/* ============ شاشات شغالة ============ */
+let screenT = 0;
+function drawScreen(sc) {
+  const cv = sc.userData.cv, g = cv.getContext('2d');
+  g.fillStyle = '#08131f'; g.fillRect(0, 0, 128, 72);
+  g.fillStyle = '#0f2b3a'; g.fillRect(0, 0, 128, 9);
+  const cols = ['#2ad3b6', '#8ab4ff', '#f0c05a', '#93a6c0'];
+  for (let i = 0; i < 8; i++) {
+    const y = 14 + i * 7;
+    let x = 6;
+    const parts = 1 + Math.floor(Math.random() * 3);
+    for (let k = 0; k < parts; k++) {
+      const wpx = 10 + Math.random() * 45;
+      g.fillStyle = cols[Math.floor(Math.random() * cols.length)];
+      g.globalAlpha = .55 + Math.random() * .45;
+      g.fillRect(x, y, wpx, 3.2);
+      x += wpx + 6;
+      if (x > 118) break;
+    }
+  }
+  g.globalAlpha = 1;
+  sc.userData.tex.needsUpdate = true;
+}
+function updateScreens(dt) {
+  screenT += dt;
+  if (screenT < .55) return;
+  screenT = 0;
+  for (const sc of screens) drawScreen(sc);
+}
+
+/* ============ الكلام بين القاعدين ============ */
+function updateTalk(dt) {
+  for (const a of actors) if (a.pose === 'talk' && a.state !== 'idle') a.pose = 'sit';
+  const seated = actors.filter(a => a.state === 'idle' && a.seat && a.pose === 'sit');
+  for (const a of seated) a.pose = 'sit';
+  for (let i = 0; i < seated.length; i++) {
+    for (let j = i + 1; j < seated.length; j++) {
+      const A1 = seated[i], A2 = seated[j];
+      if (A1.seat.room !== A2.seat.room) continue;
+      const d = Math.hypot(A1.x - A2.x, A1.y - A2.y);
+      if (d < 460 && d > 50) {
+        A1.pose = 'talk'; A2.pose = 'talk';
+        const ang = Math.atan2(A2.x - A1.x, A2.y - A1.y);
+        A1.rot = A1.wantRot = ang; A2.rot = A2.wantRot = ang + Math.PI;
+        A1.rig.root.rotation.y = ang; A2.rig.root.rotation.y = ang + Math.PI;
+      }
+    }
+  }
+  for (const a of actors) if (a.pose === 'talk') a.phase += dt * 2.4;
+}
+
+/* ============ حركة عابرة: يقوم ويتمشى ويرجع ============ */
+function updateWander(now) {
+  for (const a of actors) {
+    if (now < a.nextWander) continue;
+    a.nextWander = now + 45 + Math.random() * 70;
+    if (a.state !== 'idle' || !a.seat || a.pose === 'talk' || a.onArrive || a.resting) continue;
+    const room = A[a.anchorKey] && A[a.anchorKey][2];
+    if (!room) continue;
+    const spots = Object.keys(A).filter(k => A[k][2] === room && !A[k][3] && k !== a.anchorKey);
+    if (!spots.length) continue;
+    const spot = spots[Math.floor(Math.random() * spots.length)];
+    const home = a.anchorKey, seq = a.cmdSeq;
+    a.task = 'قايم يتمشى شوية';
+    walkTo(a, spot);
+    a.onArrive = () => {
+      if (seq !== a.cmdSeq) return;
+      a.task = 'واقف شوية';
+      renderList();
+      setTimeout(() => {
+        if (seq !== a.cmdSeq) return;
+        walkTo(a, home);
+        a.onArrive = () => { if (seq === a.cmdSeq) { a.task = 'رجع شغله'; renderList(); } };
+      }, 2600);
+    };
+    renderList();
+  }
+}
+
+/* ============ اختيار بالنقر ============ */
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+canvas.addEventListener('click', e => {
+  const r = canvas.getBoundingClientRect();
+  ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const hits = ray.intersectObjects(actors.map(a => a.rig.root), true);
+  if (hits.length) {
+    let o = hits[0].object;
+    while (o && !actors.some(a => a.rig.root === o)) o = o.parent;
+    const a = actors.find(x => x.rig.root === o);
+    if (a) select(a);
+  }
+});
+canvas.addEventListener('dblclick', () => { follow = null; resetCam(); toast('رجعت للعرض الافتراضي'); });
+$('#resetView').onclick = () => { follow = null; resetCam(); toast('رجعت للعرض الافتراضي'); };
+
+/* ============ سرعة المشي ============ */
+const speedEl = $('#speed'), speedVal = $('#speedVal');
+function applySpeed(mps, save) {
+  WALK.mps = mps;
+  speedVal.textContent = mps.toFixed(1) + ' م/ث';
+  if (save) { try { localStorage.setItem('office.walk', String(mps)); } catch (e) {} }
+}
+try {
+  const saved = parseFloat(localStorage.getItem('office.walk'));
+  if (saved >= 0.5 && saved <= 2.2) WALK.mps = saved;
+} catch (e) {}
+speedEl.value = WALK.mps;
+applySpeed(WALK.mps, false);
+speedEl.addEventListener('input', () => applySpeed(parseFloat(speedEl.value), true));
+
+/* ============ الحلقة ============ */
+const clock = new THREE.Clock();
+let elapsed = 0;
+function frame() {
+  const dt = Math.min(0.1, clock.getDelta());
+  elapsed += dt;
+  for (const a of actors) {
+    a.breath += dt * 1.8;
+    step(a, dt);
+    setPose(a, dt);
+  }
+  updateTalk(dt);
+  updateScreens(dt);
+  updateLabels(dt);
+  camStep(dt);
+  updateWander(elapsed);
+  PROPS.update(dt, elapsed);
+  if (follow) {
+    cam.target.lerp(new THREE.Vector3(wx(follow.x), 0.65, wz(follow.y)), 0.12);
+    applyCam();
+  }
+  if (ballVX) {
+    ball.position.x += ballVX * dt;
+    if (ball.position.x > wx(600) || ball.position.x < wx(90)) ballVX *= -1;
+  }
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+renderWho(); renderList();
+/* إطار تلقائي بيحسب المسافة والزاوية والتوسيط من نسبة الشاشة نفسها */
+const AZ_BASE = -0.62;
+const _fitCam = new THREE.PerspectiveCamera(42, 1, 0.1, 600);
+function _fitPts() {
+  const b = window.__bnd || { x0: -20, x1: 20, z0: -20, z1: 20 };
+  const out = [];
+  for (const x of [b.x0, b.x1]) for (const z of [b.z0, b.z1]) for (const y of [0, 2.6]) out.push(new THREE.Vector3(x, y, z));
+  return out;
+}
+function _fitProj(pts, dist, pol, az, tx, ty, tz, w, h) {
+  _fitCam.fov = 42; _fitCam.aspect = w / h; _fitCam.updateProjectionMatrix();
+  const dir = new THREE.Vector3(Math.sin(pol) * Math.sin(az), Math.cos(pol), Math.sin(pol) * Math.cos(az));
+  _fitCam.position.set(tx, ty, tz).addScaledVector(dir, dist);
+  _fitCam.lookAt(new THREE.Vector3(tx, ty, tz));
+  _fitCam.updateMatrixWorld();
+  let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+  for (const p of pts) {
+    const v = p.clone().project(_fitCam);
+    minX = Math.min(minX, v.x); maxX = Math.max(maxX, v.x);
+    minY = Math.min(minY, v.y); maxY = Math.max(maxY, v.y);
+  }
+  return { minX, maxX, minY, maxY, wNdc: maxX - minX, hNdc: maxY - minY };
+}
+function fitHome() {
+  const w = Math.max(1, canvas.clientWidth), h = Math.max(1, canvas.clientHeight);
+  const aspect = w / h;
+  const portrait = aspect < 0.95;
+  CAM_HOME.pol = portrait ? 0.40 : 0.86;
+  CAM_HOME.az = AZ_BASE;
+  const targetW = portrait ? 1.94 : 1.42;
+  const targetH = portrait ? 1.90 : 1.55;
+  const pts = _fitPts();
+  let dist = 60;
+  for (let outer = 0; outer < 3; outer++) {
+    let lo = 6, hi = 600;
+    for (let i = 0; i < 26; i++) {
+      const mid = (lo + hi) / 2;
+      const r = _fitProj(pts, mid, CAM_HOME.pol, CAM_HOME.az, CAM_HOME.tx, CAM_HOME.ty, CAM_HOME.tz, w, h);
+      if (r.wNdc <= targetW && r.hNdc <= targetH) { dist = mid; hi = mid; } else lo = mid;
+    }
+    const r = _fitProj(pts, dist, CAM_HOME.pol, CAM_HOME.az, CAM_HOME.tx, CAM_HOME.ty, CAM_HOME.tz, w, h);
+    const cx = (r.minX + r.maxX) / 2, cy = (r.minY + r.maxY) / 2;
+    if (Math.abs(cx) < 0.012 && Math.abs(cy) < 0.012) break;
+    const halfH = dist * Math.tan(21 * Math.PI / 180);
+    const halfW = halfH * aspect;
+    const dir = new THREE.Vector3(Math.sin(CAM_HOME.pol) * Math.sin(CAM_HOME.az), Math.cos(CAM_HOME.pol), Math.sin(CAM_HOME.pol) * Math.cos(CAM_HOME.az));
+    const fwd = dir.clone().negate();
+    const right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0)).normalize();
+    const up = new THREE.Vector3().crossVectors(right, fwd).normalize();
+    const dx = cx * halfW, dy = cy * halfH;
+    CAM_HOME.tx += right.x * dx + up.x * dy;
+    CAM_HOME.ty += right.y * dx + up.y * dy;
+    CAM_HOME.tz += right.z * dx + up.z * dy;
+  }
+  CAM_HOME.dist = dist;
+  /* الضباب والحشو يتبعوا المسافة - عشان المشهد ما يغرقش في الأسود على الموبايل */
+  scene.fog.near = Math.max(80, dist * 0.62);
+  scene.fog.far = Math.max(160, dist * 2.7);
+  camera.far = Math.max(220, dist * 3.2);
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', fitHome);
+resize(); fitHome(); resetCam(); frame();
+log('المقر 3D جاهز — اكتب أمر أو اختار شخص.');
+$('#send').onclick = () => { runCommand($('#cmd').value); $('#cmd').value = ''; };
+$('#cmd').addEventListener('keydown', e => { if (e.key === 'Enter') $('#send').click(); });
+const CHIPS = ['روح قاعة الاجتماعات يا ليان ومروة', 'روح الكافيه يا كريم', 'روح العيادة يا محمد', 'روح الحمام يا روان', 'اذهب للملعب والعب مباراة يا عاصم'];
+$('#chips').innerHTML = CHIPS.map(c => `<span class="chip">${c}</span>`).join('');
+$('#chips').querySelectorAll('.chip').forEach(c => c.onclick = () => runCommand(c.textContent));
+
+/* ============ السايدبار الرفيع والشيبس ============ */
+function markRail(name) {
+  document.querySelectorAll('.railbtn').forEach(b => b.classList.toggle('on', b.dataset.panel === name));
+  const cp = document.getElementById('cmdPanel');
+  if (cp) cp.hidden = name !== 'cmd';
+  const cl = document.getElementById('chipline');
+  if (cl) cl.style.display = name ? 'none' : '';
+  const bp = document.getElementById('boardHost');
+  if (bp && bp.shadowRoot) {
+    const panel = bp.shadowRoot.getElementById('bdPanel');
+    if (panel && name && name !== 'cmd') panel.hidden = false;
+    if (panel && !name) panel.hidden = true;
+  }
+}
+function renderChips() {
+  const line = document.getElementById('chipline');
+  if (!line) return;
+  const short = t => String(t || '').split('—')[0].trim();
+  line.innerHTML = actors.map(a => `<span class="namechip" title="${a.name} — ${a.title}"><b>${a.name}</b><span>${short(a.title)}</span></span>`).join('');
+  fitChips();
+}
+/* السطر بيفضل سطر واحد: اللي مبيتحملش بيتشال والزيادة تظهر كـ +N (وكلهم في لوحة الفريق) */
+function fitChips() {
+  const line = document.getElementById('chipline');
+  if (!line || !line.children.length) return;
+  const chips = [...line.children].filter(c => !c.dataset.more);
+  chips.forEach(c => { c.style.display = ''; });
+  const oldMore = line.querySelector('[data-more]');
+  if (oldMore) oldMore.remove();
+  let hidden = 0;
+  const fits = () => line.scrollWidth <= line.clientWidth + 1;
+  while (!fits()) {
+    const vis = [...line.children].filter(c => c.style.display !== 'none' && !c.dataset.more);
+    if (vis.length <= 1) break;
+    vis[vis.length - 1].style.display = 'none'; hidden++;
+  }
+  if (hidden) {
+    let el = line.querySelector('[data-more]');
+    if (!el) { el = document.createElement('span'); el.className = 'namechip more'; el.dataset.more = '1'; line.appendChild(el); }
+    el.title = 'باقي الفريق في لوحة الفريق';
+    el.innerHTML = `<b>+${hidden}</b><span>في لوحة الفريق</span>`;
+    while (!fits()) {
+      const vis = [...line.children].filter(c => c.style.display !== 'none' && !c.dataset.more);
+      if (vis.length <= 1) break;
+      vis[vis.length - 1].style.display = 'none'; hidden++;
+      el.innerHTML = `<b>+${hidden}</b><span>في لوحة الفريق</span>`;
+    }
+  }
+}
+window.addEventListener('resize', () => fitChips());
+const chipsToggle = document.getElementById('chipsToggle');
+if (chipsToggle) chipsToggle.addEventListener('click', () => {
+  const line = document.getElementById('chipline');
+  if (!line) return;
+  line.classList.toggle('show');
+  if (line.classList.contains('show')) { fitChips(); chipsToggle.classList.add('on'); }
+  else chipsToggle.classList.remove('on');
+});
+function renderRailStats() {
+  const el = document.getElementById('railStats');
+  if (!el) return;
+  const B = window.__board;
+  const tasks = B ? B.S.tasks : [];
+  const open = tasks.filter(t => t.status !== 'done').length;
+  const done = tasks.filter(t => t.status === 'done').length;
+  el.innerHTML = `<div><b>${tasks.length ? open : '—'}</b> مهمة</div><div><b>${tasks.length ? done : '—'}</b> مكتملة</div><div><b>${actors.length}</b> موظف</div>`;
+}
+document.querySelectorAll('.railbtn').forEach(b => {
+  b.addEventListener('click', () => {
+    const name = b.dataset.panel;
+    if (name === 'cmd') { markRail('cmd'); return; }
+    if (window.__board) window.__board.openPanel(name);
+  });
+});
+renderChips(); renderRailStats();
+setInterval(renderRailStats, 2500);
+
+window.__live = { PROPS, PROP_ANCHORS, runCommand, actors, select, TARGETS, cam, applyCam, focusOn, resetCam, setSpeed: v => { WALK.mps = v; speedEl.value = v; applySpeed(v, false); }, ROOM_LABELS };
+window.__fit = { fitHome, _fitProj, _fitPts, CAM_HOME };
+/* ===== p8_board.js — لوحة المهام/اليوم/الفريق/العملاء/الإعدادات (ported from the 2D app, commit 18e1d48) ===== */
+
+const BOARD_CSS = "\n:host{\n  --bg:#070d18; --bg2:#0b1424; --panel:#0f1b2d; --panel2:#14243a; --line:#233650;\n  --txt:#e9eff8; --muted:#93a6c0; --teal:#25d0b4; --gold:#f0c05a; --violet:#8b7cf6;\n  --red:#ef6461; --green:#3ddc97; --blue:#4aa8ff; --orange:#ff9f45;\n  --r:16px; --shadow:0 18px 40px rgba(0,0,0,.45);\n  --f-body:'Rubik',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;\n  --f-head:'Baloo Bhaijaan 2','Rubik',system-ui,sans-serif;\n}\n*{box-sizing:border-box}\nhtml,body{margin:0;padding:0}\nbody{background:radial-gradient(1200px 600px at 70% -10%,#132b3f 0%,var(--bg) 60%) fixed;color:var(--txt);font-family:var(--f-body);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}\nbutton,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}\nbutton{cursor:pointer;border:0;background:none}\na{color:var(--teal)}\nh1,h2,h3,h4{font-family:var(--f-head);margin:0;line-height:1.25}\n::-webkit-scrollbar{width:10px;height:10px}\n::-webkit-scrollbar-thumb{background:#22364f;border-radius:8px}\n::-webkit-scrollbar-track{background:transparent}\n\n/* ---------- shell ---------- */\n.topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 18px;background:rgba(8,16,28,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}\n.brand{display:flex;align-items:center;gap:10px;min-width:0}\n.brand .mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(140deg,var(--teal),#1d7fa8);display:grid;place-items:center;font-family:var(--f-head);font-weight:800;color:#04121a;font-size:19px;box-shadow:0 6px 18px rgba(37,208,180,.28)}\n.brand h1{font-size:17px;font-weight:800}\n.brand small{display:block;color:var(--muted);font-family:var(--f-body);font-size:11.5px;font-weight:400;margin-top:-2px}\n.spacer{flex:1}\n.nav{display:flex;gap:6px;flex-wrap:wrap}\n.nav button{padding:8px 13px;border-radius:11px;color:var(--muted);font-weight:500;border:1px solid transparent;white-space:nowrap}\n.nav button:hover{color:var(--txt);background:#132133}\n.nav button.on{color:#062a26;background:linear-gradient(140deg,var(--teal),#31b9a2);font-weight:700;box-shadow:0 6px 16px rgba(37,208,180,.25)}\n.nav .dot{display:inline-block;min-width:18px;height:18px;line-height:18px;padding:0 5px;margin-inline-start:5px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:700;text-align:center;vertical-align:middle}\n.tools{display:flex;gap:6px;align-items:center}\n.iconbtn{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--panel2);border:1px solid var(--line);color:var(--txt)}\n.iconbtn:hover{border-color:var(--teal);color:var(--teal)}\n.rolesel{padding:8px 10px;border-radius:11px;background:var(--panel2);border:1px solid var(--line);font-size:13px}\n\n/* ---------- demo banner ---------- */\n.demoBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 18px;background:linear-gradient(90deg,rgba(240,192,90,.16),rgba(240,192,90,.04));border-bottom:1px solid rgba(240,192,90,.28);font-size:13px;color:#f6dfa8}\n.demoBar b{color:var(--gold)}\n.demoBar .btn{margin-inline-start:auto}\n\n/* ---------- buttons ---------- */\n.btn{padding:9px 15px;border-radius:11px;background:var(--panel2);border:1px solid var(--line);font-weight:600;font-size:13.5px;display:inline-flex;align-items:center;gap:7px;transition:.15s}\n.btn:hover{border-color:#3a5578;transform:translateY(-1px)}\n.btn.pri{background:linear-gradient(140deg,var(--teal),#22a793);color:#04211d;border-color:transparent;font-weight:700}\n.btn.gold{background:linear-gradient(140deg,var(--gold),#d9a43b);color:#231703;border-color:transparent;font-weight:700}\n.btn.ghost{background:transparent}\n.btn.danger{background:rgba(239,100,97,.12);border-color:rgba(239,100,97,.4);color:#ffb3b1}\n.btn.sm{padding:6px 10px;font-size:12.5px;border-radius:9px}\n.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}\n\n/* ---------- views ---------- */\n.view{display:none;padding:16px 18px 40px;max-width:1500px;margin:0 auto}\n.view.on{display:block}\n.viewhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}\n.viewhead h2{font-size:20px}\n.viewhead p{margin:0;color:var(--muted);font-size:13px}\n\n/* ---------- 3D scene ---------- */\n.sceneWrap{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:#060c16;box-shadow:var(--shadow)}\n.scene{position:relative;height:min(74vh,700px);min-height:430px;overflow:hidden;perspective:2000px;perspective-origin:50% 42%;touch-action:none;cursor:grab;background:radial-gradient(circle at 50% 25%,#16263c 0%,#070d18 68%)}\n.scene.drag{cursor:grabbing}\n.floor{position:absolute;left:50%;top:54%;width:1320px;height:960px;transform-style:preserve-3d;transform:translate(-50%,-50%) rotateX(var(--rx,57deg)) rotateZ(var(--rz,-30deg)) scale(var(--zoom,1));transition:transform .18s ease-out}\n.scene.drag .floor{transition:none}\n.grid{position:absolute;inset:0;border-radius:22px;background:\n  linear-gradient(rgba(120,180,220,.09) 1px,transparent 1px) 0 0/64px 64px,\n  linear-gradient(90deg,rgba(120,180,220,.09) 1px,transparent 1px) 0 0/64px 64px,\n  linear-gradient(160deg,#16263a,#101c2c 60%,#0c1624);\n  box-shadow:0 0 0 2px #24384f,0 40px 90px rgba(0,0,0,.6),inset 0 0 120px rgba(0,0,0,.55)}\n.zone{position:absolute;border-radius:20px;border:1.5px dashed rgba(255,255,255,.16);background:rgba(255,255,255,.03);transition:.18s}\n.zone:hover{border-color:rgba(37,208,180,.75);background:rgba(37,208,180,.08)}\n.zone .zlabel{position:absolute;top:10px;right:14px;font-family:var(--f-head);font-weight:700;font-size:17px;text-shadow:0 2px 6px rgba(0,0,0,.6);color:#dbe7f5;opacity:.9;pointer-events:none}\n.zone .zmeta{position:absolute;bottom:10px;left:14px;font-size:11.5px;color:var(--muted);pointer-events:none}\n.desk{position:absolute;border-radius:10px;background:linear-gradient(150deg,#2c4059,#1d2d42);box-shadow:0 10px 0 #131f30,0 16px 26px rgba(0,0,0,.45);border:1px solid #3a5271;display:grid;place-items:center;color:#9fb6cf;font-size:12px}\n.desk::after{content:'';position:absolute;inset:6px;border-radius:6px;border:1px solid rgba(255,255,255,.06)}\n.anchor{position:absolute;width:0;height:0;transform-style:preserve-3d}\n.upright{position:absolute;bottom:0;left:0;transform-style:preserve-3d;transform:translate(-50%,0) rotateZ(30deg) rotateX(-57deg);transform-origin:50% 100%}\n.upright.wallfix{transform:rotateZ(30deg) rotateX(-57deg);transform-origin:0 100%}\n.person{cursor:pointer;width:110px;display:flex;flex-direction:column;align-items:center;gap:4px;filter:drop-shadow(0 12px 14px rgba(0,0,0,.55))}\n.person:hover .pav{transform:translateY(-4px) scale(1.05)}\n.pav{position:relative;width:64px;height:88px;transition:.16s}\n.pav svg{width:100%;height:100%;display:block}\n.pname{font-size:12.5px;background:rgba(6,14,24,.82);border:1px solid #2b4666;border-radius:8px;padding:2px 7px;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis;font-weight:600}\n.pstat{position:absolute;top:-4px;left:-4px;width:14px;height:14px;border-radius:50%;border:2px solid #0b1420}\n.st-available{background:var(--green)} .st-busy{background:var(--orange)} .st-meeting{background:var(--violet)} .st-off{background:#5b6b80}\n.wall{position:absolute;background:linear-gradient(180deg,#1a2b40,#0f1b2b);border:1px solid #2b4160;box-shadow:0 0 0 1px rgba(0,0,0,.4)}\n.wall .wsign{font-family:var(--f-head);font-weight:800;font-size:30px;color:#e9f4ff;letter-spacing:.5px}\n.board{position:absolute;background:linear-gradient(160deg,#12324a,#0d2436);border:1px solid #2f5674;border-radius:8px;display:flex;flex-direction:column;gap:6px;padding:10px;cursor:pointer}\n.board:hover{border-color:var(--teal)}\n.board .bl{height:6px;border-radius:3px;background:#3c6b8a}\n.board .bl.g{background:#3f8f7a}.board .bl.y{background:#a8842f}\n.mtable{position:absolute;border-radius:50%;background:linear-gradient(150deg,#2b4a63,#1a2c3f);box-shadow:0 12px 0 #12202f,0 20px 34px rgba(0,0,0,.5);border:1px solid #3d5c7a}\n.plant{position:absolute;font-size:26px;filter:drop-shadow(0 8px 8px rgba(0,0,0,.5))}\n.sceneHud{position:absolute;top:12px;left:12px;display:flex;gap:6px;z-index:5}\n.sceneHud .iconbtn{width:32px;height:32px;background:rgba(9,18,30,.85)}\n.sceneHint{position:absolute;bottom:12px;right:14px;font-size:11.5px;color:#7d92ad;background:rgba(6,13,22,.7);padding:5px 10px;border-radius:9px;z-index:5}\n.legend{display:flex;gap:14px;flex-wrap:wrap;padding:10px 14px;border-top:1px solid var(--line);background:var(--panel);font-size:12px;color:var(--muted)}\n.legend span{display:flex;align-items:center;gap:6px}\n.legend i{width:10px;height:10px;border-radius:50%;display:inline-block}\n\n/* ---------- 2D map ---------- */\n.mapgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}\n.deptcard{background:linear-gradient(165deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--r);padding:14px;cursor:pointer;transition:.16s}\n.deptcard:hover{border-color:var(--teal);transform:translateY(-2px)}\n.deptcard h3{font-size:15px;display:flex;align-items:center;gap:8px}\n.deptcard .swatch{width:10px;height:10px;border-radius:3px}\n.deptcard .members{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}\n.chip{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:20px;background:#16273d;border:1px solid var(--line);font-size:11.5px;color:#cfe0f2}\n.deptcard .count{color:var(--muted);font-size:12px;margin-top:8px}\n\n\n/* ---------- today / tasks ---------- */\n.cols{display:grid;grid-template-columns:repeat(4,minmax(240px,1fr));gap:12px;align-items:start}\n@media(max-width:1080px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}\n@media(max-width:620px){.cols{grid-template-columns:1fr}}\n.col{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px;min-height:120px}\n.col h4{font-size:13.5px;display:flex;align-items:center;justify-content:space-between;padding:4px 6px 10px}\n.col h4 .cnt{font-size:11.5px;color:var(--muted);font-family:var(--f-body);font-weight:500;background:#16273d;padding:1px 8px;border-radius:9px}\n.col.drop{outline:2px dashed var(--teal);outline-offset:-4px}\n.col[data-status=\"new\"]{border-top:3px solid #4aa8ff}\n.col[data-status=\"doing\"]{border-top:3px solid var(--orange)}\n.col[data-status=\"review\"]{border-top:3px solid var(--violet)}\n.col[data-status=\"done\"]{border-top:3px solid var(--green)}\n.tcard{background:linear-gradient(165deg,#16283e,#101d2f);border:1px solid #26405c;border-radius:12px;padding:11px;margin-bottom:9px;cursor:grab}\n.tcard:hover{border-color:#3b6089}\n.tcard.overdue{border-inline-start:3px solid var(--red)}\n.tcard h5{margin:0 0 6px;font-size:13.5px;font-weight:600;font-family:var(--f-body)}\n.tmeta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:11.5px;color:var(--muted)}\n.tag{padding:1px 7px;border-radius:8px;background:#1b2f47;border:1px solid #2b4666;font-size:11px;color:#b9cee6}\n.tag.red{background:rgba(239,100,97,.14);border-color:rgba(239,100,97,.4);color:#ffb3b1}\n.tag.gold{background:rgba(240,192,90,.14);border-color:rgba(240,192,90,.4);color:#f6dfa8}\n.tag.teal{background:rgba(37,208,180,.12);border-color:rgba(37,208,180,.35);color:#8ef0dd}\n.tcard .acts{display:flex;gap:5px;margin-top:9px;flex-wrap:wrap}\n.empty{color:var(--muted);font-size:12.5px;text-align:center;padding:16px 8px;border:1px dashed var(--line);border-radius:10px}\n\n.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}\n.kpibox{background:linear-gradient(165deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--r);padding:13px 15px}\n.kpibox .n{font-family:var(--f-head);font-size:26px;font-weight:800;line-height:1.1}\n.kpibox .l{color:var(--muted);font-size:12.5px}\n.kpibox.red .n{color:var(--red)}.kpibox.gold .n{color:var(--gold)}.kpibox.teal .n{color:var(--teal)}.kpibox.violet .n{color:var(--violet)}\n\n.list{display:flex;flex-direction:column;gap:9px}\n.row{display:flex;align-items:center;gap:11px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 13px;flex-wrap:wrap}\n.row:hover{border-color:#33506f}\n.row .grow{flex:1;min-width:140px}\n.row .t{font-weight:600;font-size:13.5px}\n.row .s{color:var(--muted);font-size:12px}\n\n/* ---------- people grid ---------- */\n.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:13px}\n.pcard{background:linear-gradient(165deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--r);padding:15px;text-align:center;cursor:pointer;transition:.16s;position:relative}\n.pcard:hover{border-color:var(--teal);transform:translateY(-2px)}\n.pcard .av{width:66px;height:88px;margin:0 auto 8px}\n.pcard h3{font-size:15px}\n.pcard .role{color:var(--muted);font-size:12.5px;margin-top:2px}\n.pcard .dept{font-size:11.5px;color:var(--teal);margin-top:4px}\n.badge{position:absolute;top:10px;left:10px;font-size:10.5px;padding:1px 7px;border-radius:8px;background:#1b2f47;border:1px solid #2b4666;color:#b9cee6}\n\n/* ---------- modal ---------- */\n.overlay{position:fixed;inset:0;background:rgba(3,8,14,.72);backdrop-filter:blur(4px);z-index:90;display:none;padding:18px;overflow:auto}\n.overlay.on{display:block}\n.modal{background:linear-gradient(170deg,#122134,#0c1727);border:1px solid #2a4260;border-radius:20px;max-width:680px;margin:24px auto;box-shadow:var(--shadow);overflow:hidden}\n.modal.wide{max-width:900px}\n.mhead{display:flex;align-items:center;gap:12px;padding:15px 18px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.02)}\n.mhead h3{font-size:16.5px;flex:1}\n.mbody{padding:16px 18px;max-height:min(70vh,620px);overflow:auto}\n.mfoot{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-start;flex-wrap:wrap;background:rgba(0,0,0,.15)}\n.field{margin-bottom:12px}\n.field label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:500}\n.field input,.field select,.field textarea{width:100%;padding:9px 11px;border-radius:10px;background:#0b1727;border:1px solid #26405c;color:var(--txt);font-size:13.5px}\n.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(37,208,180,.14)}\n.field textarea{min-height:70px;resize:vertical}\n.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}\n@media(max-width:560px){.grid2{grid-template-columns:1fr}}\n.hint{font-size:11.5px;color:#7f93ad;margin-top:5px}\n.personhead{display:flex;gap:14px;align-items:center;margin-bottom:14px}\n.personhead .av{width:74px;height:98px;flex:0 0 auto}\n.personhead h3{font-size:19px}\n.personhead .role{color:var(--muted);font-size:13px}\n.seclabel{font-size:12px;color:var(--muted);text-transform:none;letter-spacing:0;margin:16px 0 7px;font-weight:600;display:flex;align-items:center;gap:8px}\n.seclabel::after{content:'';flex:1;height:1px;background:var(--line)}\n.li{display:flex;align-items:flex-start;gap:8px;font-size:13px;padding:6px 0;border-bottom:1px dashed rgba(255,255,255,.06)}\n.li:last-child{border-bottom:0}\n.li .b{color:var(--teal);flex:0 0 auto}\n.toggle{display:flex;align-items:center;gap:10px;padding:9px 0;font-size:13.5px}\n.toggle input{width:auto}\n.switch{position:relative;width:44px;height:24px;flex:0 0 auto}\n.switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}\n.switch .sl{position:absolute;inset:0;background:#243b56;border-radius:14px;transition:.18s}\n.switch .sl::after{content:'';position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:#8fa3bd;transition:.18s}\n.switch input:checked + .sl{background:rgba(37,208,180,.35)}\n.switch input:checked + .sl::after{right:23px;background:var(--teal)}\n\n/* ---------- toast ---------- */\n.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:#0e2233;border:1px solid var(--teal);color:#dffaf4;padding:11px 18px;border-radius:12px;font-size:13.5px;z-index:200;opacity:0;pointer-events:none;transition:.22s;box-shadow:var(--shadow);max-width:92vw;text-align:center}\n.toast.on{opacity:1;transform:translate(-50%,0)}\n.toast.err{border-color:var(--red);color:#ffd6d5}\n\n/* ---------- footer ---------- */\n.foot{padding:16px 18px 28px;text-align:center;color:#6f8299;font-size:12px;border-top:1px solid var(--line);margin-top:20px}\n.foot b{color:#a9bdd4;font-weight:600}\n\n/* ---------- responsive ---------- */\n@media(max-width:760px){\n  .topbar{padding:8px 12px;gap:8px}\n  .brand h1{font-size:15px}\n  .nav{order:3;width:100%;overflow:auto;flex-wrap:nowrap;padding-bottom:2px}\n  .nav button{padding:7px 11px;font-size:13px}\n  .view{padding:12px 12px 32px}\n  .scene{height:52vh;min-height:330px}\n  .modal{margin:8px auto;border-radius:16px}\n  .mbody{padding:13px}\n  .kpi{grid-template-columns:1fr 1fr}\n}\n@media(prefers-reduced-motion:reduce){*{transition:none!important}}\n\n/* ---- drawer chrome: right panel ---- */\n.bdWrap{position:fixed;inset:0 0 0 auto;z-index:50;direction:rtl;font-family:'Rubik',system-ui,sans-serif}\n.bdPanel{position:fixed;top:0;bottom:0;right:104px;width:min(660px,94vw);z-index:52;display:flex;flex-direction:column;background:#0d1520;border-inline-start:1px solid #1d2a3a}\n.bdPanel[hidden]{display:none}\n.bdHead{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid #1d2a3a;flex-wrap:wrap}\n.bdTabs{display:none}\n.bdBody{overflow:auto;padding:14px 16px 26px}\n.bdSec{display:none}\n.bdSec.on{display:block}\n.bdBody .viewhead{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}\n.bdBody .viewhead h2{font-size:18px}\n.bdBody .viewhead p{margin:2px 0 0;color:#8fa2b8;font-size:12.5px}\n.bdBody #taskSearch{padding:8px 12px;border-radius:10px;background:#111c2a;border:1px solid #1d2a3a;color:#eaf0f8;min-width:160px}\n.bdPanel .btn{border-radius:10px}\n.bdPanel .btn.pri{background:#4da3ff;border-color:#4da3ff;color:#06121f}\n.rolesel{background:#111c2a;border:1px solid #1d2a3a;color:#eaf0f8;border-radius:10px;padding:7px 10px}\n.iconbtn{background:#111c2a;border:1px solid #1d2a3a;color:#eaf0f8;border-radius:10px;width:34px;height:34px}\n.iconbtn:hover{border-color:#2f4a68}\n.demoBar{display:flex;align-items:center;gap:10px;padding:8px 14px;background:#101d2c;border-bottom:1px solid #1d2a3a;color:#cfe2f8;font-size:12px}\n.demoBar b{color:#eaf0f8}\n.bdBody .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}\n@media(max-width:760px){.bdPanel{right:0;left:0;width:100%;border-inline-start:0}.bdBody{padding:12px 12px 20px}.bdBody .cols{grid-template-columns:1fr}.bdHead{padding:8px 10px;gap:6px}.bdBody .viewhead h2{font-size:16px}}\n.bdPanel .col{background:#0f1a27;border:1px solid #1d2a3a;border-radius:12px}\n.bdPanel .tcard{background:#111c2a;border:1px solid #1d2a3a;border-radius:10px}\n.bdPanel .tag{background:#16222f;border:1px solid #1d2a3a;color:#c8d8ea}\n";
+
+const BOARD_MARKUP = "\n<div class=\"bdWrap\" id=\"bdWrap\">\n  <div class=\"bdPanel\" id=\"bdPanel\" hidden>\n    <div class=\"bdHead\">\n      <div class=\"bdTabs\">\n        <button data-bdtab=\"tasks\" class=\"on\">\u0627\u0644\u0645\u0647\u0627\u0645</button>\n        <button data-bdtab=\"today\">\u0627\u0644\u064a\u0648\u0645 <span class=\"dot\" id=\"todayDot\" hidden>0</span></button>\n        <button data-bdtab=\"people\">\u0627\u0644\u0641\u0631\u064a\u0642</button>\n        <button data-bdtab=\"leads\" id=\"navLeads\">\u0627\u0644\u0639\u0645\u0644\u0627\u0621</button>\n        <button data-bdtab=\"settings\">\u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a</button>\n      </div>\n      <div class=\"spacer\"></div>\n      <select id=\"roleSel\" class=\"rolesel\" title=\"\u0648\u0636\u0639 \u0627\u0644\u0639\u0631\u0636\">\n        <option value=\"owner\">\u0627\u0644\u0645\u0627\u0644\u0643</option>\n        <option value=\"team\">\u0641\u0631\u064a\u0642</option>\n        <option value=\"client\">\u0639\u0645\u064a\u0644</option>\n      </select>\n      <button class=\"iconbtn\" id=\"btnExport\" title=\"\u062a\u0635\u062f\u064a\u0631 \u0627\u0644\u0628\u064a\u0627\u0646\u0627\u062a\">\u2b73</button>\n      <button class=\"iconbtn\" id=\"btnImport\" title=\"\u0627\u0633\u062a\u064a\u0631\u0627\u062f \u0628\u064a\u0627\u0646\u0627\u062a\">\u2b71</button>\n      <button class=\"iconbtn\" id=\"bdClose\" title=\"\u0625\u063a\u0644\u0627\u0642\">\u2715</button>\n    </div>\n    <div class=\"demoBar\" id=\"demoBar\" hidden>\n      <span>\u26a0\ufe0f <b>\u0628\u064a\u0627\u0646\u0627\u062a \u062a\u062c\u0631\u064a\u0628\u064a\u0629</b> \u2014 \u0623\u0642\u0633\u0627\u0645 \u0648\u0623\u0634\u062e\u0627\u0635 \u0648\u0645\u0647\u0627\u0645 \u0644\u0644\u0639\u0631\u0636 \u0641\u0642\u0637\u060c \u0645\u0634 \u0628\u064a\u0627\u0646\u0627\u062a\u0643 \u0627\u0644\u062d\u0642\u064a\u0642\u064a\u0629.</span>\n      <button class=\"btn sm danger\" id=\"btnClearDemo\">\u0627\u0645\u0633\u062d \u0627\u0644\u0628\u064a\u0627\u0646\u0627\u062a \u0627\u0644\u062a\u062c\u0631\u064a\u0628\u064a\u0629</button>\n    </div>\n    <div class=\"bdBody\">\n      <section class=\"bdSec on\" id=\"bd-tasks\">\n        <div class=\"viewhead\">\n          <div><h2>\u0644\u0648\u062d\u0629 \u0627\u0644\u0645\u0647\u0627\u0645</h2><p>\u0627\u0633\u062d\u0628 \u0627\u0644\u0643\u0627\u0631\u062a \u0628\u064a\u0646 \u0627\u0644\u0623\u0639\u0645\u062f\u0629\u060c \u0623\u0648 \u0627\u0633\u062a\u062e\u062f\u0645 \u0623\u0632\u0631\u0627\u0631 \u0627\u0644\u0646\u0642\u0644.</p></div>\n          <div class=\"spacer\"></div>\n          <input id=\"taskSearch\" placeholder=\"\u0627\u0628\u062d\u062b \u0641\u064a \u0627\u0644\u0645\u0647\u0627\u0645\u2026\">\n          <button class=\"btn pri\" id=\"btnAddTask\">+ \u0645\u0647\u0645\u0629</button>\n        </div>\n        <div class=\"cols\" id=\"cols\"></div>\n      </section>\n      <section class=\"bdSec\" id=\"bd-today\">\n        <div class=\"viewhead\"><div><h2>\u0644\u0648\u062d\u0629 \u0627\u0644\u064a\u0648\u0645</h2><p>\u0627\u0644\u0645\u062a\u0623\u062e\u0631\u060c \u0627\u0644\u0645\u0637\u0644\u0648\u0628 \u0627\u0644\u064a\u0648\u0645\u060c \u0648\u0627\u0644\u0644\u064a \u0645\u0633\u062a\u0646\u064a \u0642\u0631\u0627\u0631\u0643.</p></div></div>\n        <div class=\"kpi\" id=\"kpi\"></div>\n        <div class=\"seclabel\">\u23f0 \u0645\u062a\u0623\u062e\u0631</div><div class=\"list\" id=\"listOverdue\"></div>\n        <div class=\"seclabel\">\ud83d\udcc5 \u0645\u0637\u0644\u0648\u0628 \u0627\u0644\u064a\u0648\u0645</div><div class=\"list\" id=\"listToday\"></div>\n        <div class=\"seclabel\">\ud83e\uddd1\u200d\u2696\ufe0f \u0645\u0633\u062a\u0646\u064a \u0642\u0631\u0627\u0631 \u0627\u0644\u0645\u0627\u0644\u0643</div><div class=\"list\" id=\"listOwner\"></div>\n        <div class=\"seclabel\">\ud83d\udc40 \u0628\u0627\u0646\u062a\u0638\u0627\u0631 \u0627\u0644\u0645\u0631\u0627\u062c\u0639\u0629</div><div class=\"list\" id=\"listReview\"></div>\n      </section>\n      <section class=\"bdSec\" id=\"bd-people\">\n        <div class=\"viewhead\">\n          <div><h2>\u0627\u0644\u0641\u0631\u064a\u0642</h2><p>\u0627\u0636\u063a\u0637 \u0639\u0644\u0649 \u0623\u064a \u0634\u062e\u0635 \u062a\u0634\u0648\u0641 \u0645\u0633\u0624\u0648\u0644\u064a\u0627\u062a\u0647 \u0648\u0645\u0647\u0627\u0645\u0647.</p></div>\n          <div class=\"spacer\"></div>\n          <button class=\"btn pri\" id=\"btnAddPerson\">+ \u0639\u0636\u0648</button>\n        </div>\n        <div class=\"people\" id=\"peopleGrid\"></div>\n      </section>\n      <section class=\"bdSec\" id=\"bd-leads\">\n        <div class=\"viewhead\">\n          <div><h2>\u0633\u062c\u0644 \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0627\u0644\u0645\u062d\u062a\u0645\u0644\u064a\u0646</h2><p>\u0627\u0644\u0645\u0631\u062d\u0644\u0629\u060c \u0622\u062e\u0631 \u062a\u0648\u0627\u0635\u0644\u060c \u0627\u0644\u0625\u062c\u0631\u0627\u0621 \u0627\u0644\u062a\u0627\u0644\u064a \u0648\u0645\u0648\u0639\u062f\u0647.</p></div>\n          <div class=\"spacer\"></div>\n          <button class=\"btn pri\" id=\"btnAddLead\">+ \u0639\u0645\u064a\u0644 \u0645\u062d\u062a\u0645\u0644</button>\n        </div>\n        <div id=\"leadsWrap\"></div>\n      </section>\n      <section class=\"bdSec\" id=\"bd-projects\">\n        <div class=\"viewhead\"><div><h2>\u0627\u0644\u0645\u0634\u0627\u0631\u064a\u0639</h2><p>\u0643\u0644 \u0645\u0634\u0631\u0648\u0639 \u0648\u0639\u062f\u062f \u0645\u0647\u0627\u0645\u0647 \u0648\u062d\u0627\u0644\u062a\u0647.</p></div></div>\n        <div id=\"projectsWrap\"></div>\n      </section>\n      <section class=\"bdSec\" id=\"bd-settings\">\n        <div class=\"viewhead\"><div><h2>\u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a</h2><p>\u0643\u0644 \u062d\u0627\u062c\u0629 \u0647\u0646\u0627 \u0628\u062a\u062a\u0639\u062f\u0651\u0644 \u0648\u062a\u062a\u062d\u0641\u0638 \u0639\u0644\u0649 \u062c\u0647\u0627\u0632\u0643.</p></div></div>\n        <div id=\"settingsWrap\"></div>\n      </section>\n    </div>\n  </div>\n  <div class=\"overlay\" id=\"overlay\"><div class=\"modal\" id=\"modal\"></div></div>\n  <div class=\"toast\" id=\"toast\"></div>\n  <input type=\"file\" id=\"fileImport\" accept=\".json,application/json\" hidden>\n  <span id=\"companyName\" hidden></span><span id=\"footCompany\" hidden></span>\n  <span id=\"brandMark\" hidden></span><span id=\"officeTitle\" hidden></span>\n</div>\n";
+
+(function () {
+
+
+/* ---------- shadow DOM mount ---------- */
+const host = document.getElementById('boardHost');
+const root = host.attachShadow({ mode: 'open' });
+root.innerHTML = '<style>' + BOARD_CSS + '</style>' + BOARD_MARKUP;
+const DUMMY = new Proxy(function () {}, {
+  get: (t, k) => (k === 'then' ? undefined : DUMMY),
+  set: () => true,
+  apply: () => DUMMY,
+  has: () => true
+});
+const bid = id => root.getElementById(id) || DUMMY;
+
+/* ---------- tabs / open-close ---------- */
+function bdTab(name) {
+  root.querySelectorAll('.bdTabs button').forEach(b => b.classList.toggle('on', b.dataset.bdtab === name));
+  root.querySelectorAll('.bdSec').forEach(s => s.classList.toggle('on', s.id === 'bd-' + name));
+  if (name === 'tasks') renderTasks();
+  if (name === 'today') renderToday();
+  if (name === 'people') renderPeople();
+  if (name === 'leads') renderLeads();
+  if (name === 'projects') renderProjects();
+  if (name === 'settings') renderSettings();
+}
+function openPanel(name) {
+  const p = bid('bdPanel'); if (!p) return;
+  p.hidden = false;
+  bdTab(name);
+  if (typeof markRail === 'function') markRail(name);
+}
+function closePanel() { const p = bid('bdPanel'); if (p) p.hidden = true; if (typeof markRail === 'function') markRail(null); }
+bid('bdClose').addEventListener('click', closePanel);
+function renderProjects() {
+  const w = bid('projectsWrap'); if (!w) return;
+  w.innerHTML = S.projects.length ? S.projects.map(p => {
+    const ts = S.tasks.filter(t => t.project === p);
+    const done = ts.filter(t => t.status === 'done').length;
+    return `<div class="row" style="cursor:default">
+      <div class="grow"><div class="t">${esc(p)}</div>
+      <div class="s">${ts.length} مهمة · ${done} مكتملة</div></div>
+      <span class="tag">${ts.length ? Math.round(done / ts.length * 100) + '%' : '—'}</span>
+    </div>`;
+  }).join('') : '<div class="empty">مفيش مشاريع</div>';
+}
+root.querySelectorAll('.bdTabs button').forEach(b => b.addEventListener('click', () => bdTab(b.dataset.bdtab)));
+function switchView(v) {
+  const p = bid('bdPanel'); if (p) p.hidden = false;
+  bdTab(v === 'office' || v === 'map' ? 'tasks' : v);
+}
+bid('roleSel').addEventListener('change', e => { role = e.target.value; renderAll(); });
+
+
+const LS_KEY = 'office.v1';
+
+const STATUS = {
+  new:    { label: 'جديدة',           color: '#4aa8ff' },
+  doing:  { label: 'قيد التنفيذ',      color: '#ff9f45' },
+  review: { label: 'بانتظار المراجعة', color: '#8b7cf6' },
+  done:   { label: 'مكتملة',          color: '#3ddc97' }
+};
+
+const AVAIL = {
+  available: { label: 'متاح',        color: '#3ddc97' },
+  busy:      { label: 'مشغول',       color: '#ff9f45' },
+  meeting:   { label: 'في اجتماع',   color: '#8b7cf6' },
+  off:       { label: 'خارج الدوام', color: '#5b6b80' }
+};
+
+const PTYPE = {
+  team:    { label: 'عضو فريق',      color: 'teal' },
+  display: { label: 'شخصية عرض',     color: '' },
+  ai:      { label: 'مساعد AI — غير متصل', color: 'gold' }
+};
+
+const LEAD_STAGES = ['جديد', 'تم التواصل', 'عرض سعر', 'تفاوض', 'تم الاتفاق', 'مؤجل'];
+
+
+const uid = p => p + '-' + Math.random().toString(36).slice(2, 7) + Date.now().toString(36).slice(-3);
+
+const pad = n => String(n).padStart(2, '0');
+
+const localDate = (d = new Date()) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+
+const nowISO = () => new Date().toISOString();
+
+const today = () => localDate();
+
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const fmtDate = d => {
+  if (!d) return 'بدون موعد';
+  const [y, m, dd] = d.split('-');
+  return dd + '/' + m + '/' + y;
+};
+
+const fmtDT = iso => { const d = new Date(iso); return fmtDate(localDate(d)) + ' — ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+
+const relDays = d => {
+  if (!d) return null;
+  const a = new Date(d + 'T00:00:00'), b = new Date(today() + 'T00:00:00');
+  return Math.round((a - b) / 86400000);
+};
+
+const daysLabel = d => {
+  const n = relDays(d);
+  if (n === null) return 'بدون موعد';
+  if (n === 0) return 'اليوم';
+  if (n === 1) return 'بكرة';
+  if (n === -1) return 'فات يوم';
+  if (n < 0) return 'فات ' + Math.abs(n) + ' يوم';
+  return 'بعد ' + n + ' يوم';
+};
+
+/* ---------- seed ---------- */
+
+function seed() {
+  const d = n => { const x = new Date(); x.setDate(x.getDate() + n); return localDate(x); };
+  const dept = (id, name, color, icon, kind) => ({ id, name, color, icon, kind: kind || 'dept', isDemo: true });
+  const departments = [
+    dept('d-mgr', 'مكتب المدير', '#f0c05a', '⚙'),
+    dept('d-board', 'مجلس الإدارة', '#8b7cf6', '▣'),
+    dept('d-salesroom', 'رئيسة المبيعات', '#ff9f45', '◆'),
+    dept('d-exec', 'مديرة التنفيذ', '#25d0b4', '◈'),
+    dept('d-clinic', 'عيادة الدكتور', '#e9eff8', '✚'),
+    dept('d-lab', 'قسم البرامج — المعمل', '#4aa8ff', '⌘'),
+    dept('d-cafe', 'الكافيه', '#f0c05a', '☕'),
+    dept('d-reception', 'الاستقبال', '#94a9c4', '⌂', 'room'),
+    dept('d-salesfloor', 'قسم المبيعات', '#ff9f45', '◇'),
+    dept('d-meeting', 'قاعة الاجتماعات', '#7f8fa6', '▣', 'room'),
+    dept('d-finance', 'المالية والحسابات', '#25d0b4', '₪'),
+    dept('d-hr', 'الموارد البشرية', '#8b7cf6', '⚑'),
+    dept('d-studio', 'ستوديو مونتاج وتصميم', '#f0c05a', '▶'),
+    dept('d-training', 'قاعة تدريب', '#4aa8ff', '✦')
+  ];
+  const person = (id, name, title, deptId, skin, hair, shirt, type) => ({
+    id, name, title, deptId, type: type || 'display', responsibilities: [],
+    availability: 'available', lastUpdate: nowISO(), isDemo: true,
+    avatar: { skin, hair, shirt }
+  });
+  const people = [
+    person('p-asem', 'عاصم', 'المدير — المالك', 'd-mgr', '#e8b98f', '#2b2b33', '#f0c05a', 'team'),
+    person('p-marwa', 'مروة', 'رئيس مجلس الإدارة', 'd-board', '#eec6a0', '#3b2a1e', '#8b7cf6'),
+    person('p-rawan', 'روان', 'رئيسة قسم المبيعات', 'd-salesroom', '#e8b98f', '#241d17', '#ff9f45'),
+    person('p-lian', 'ليان', 'مديرة التنفيذ', 'd-exec', '#d9a877', '#3b2a1e', '#25d0b4'),
+    person('p-mohamed', 'محمد', 'دكتور الشركة', 'd-clinic', '#e8b98f', '#241d17', '#e9eff8'),
+    person('p-tarek', 'طارق', 'مطوّر — قسم البرامج', 'd-lab', '#d9a877', '#2b2b33', '#4aa8ff'),
+    person('p-nour', 'نور', 'مطوّرة — قسم البرامج', 'd-lab', '#eec6a0', '#3b2a1e', '#ff9f45'),
+    person('p-hesham', 'هشام', 'مطوّر — قسم البرامج', 'd-lab', '#e8b98f', '#241d17', '#8b7cf6'),
+    person('p-karim', 'كريم', 'جرسون الكافيه', 'd-cafe', '#d9a877', '#2b2b33', '#f0c05a'),
+    person('p-salma', 'سلمى', 'موظفة استقبال', 'd-reception', '#eec6a0', '#3b2a1e', '#3ddc97'),
+    person('p-dina', 'دينا', 'مبيعات', 'd-salesfloor', '#e8b98f', '#241d17', '#4aa8ff'),
+    person('p-samia', 'سامية', 'محاسبة أولى', 'd-finance', '#eec6a0', '#2b2b33', '#3ddc97'),
+    person('p-youssef', 'يوسف', 'مسؤول التوظيف', 'd-hr', '#d9a877', '#241d17', '#8b7cf6'),
+    person('p-malak', 'ملك', 'مونتيرة فيديو', 'd-studio', '#e8b98f', '#3b2a1e', '#ff9f45'),
+    person('p-ahmed', 'أحمد', 'مدرب الفريق', 'd-training', '#d9a877', '#2b2b33', '#4aa8ff')
+  ];
+  const resp = {
+    'p-asem': ['مراجعة التسليمات', 'قرارات المشاريع', 'متابعة العملاء المهمين'],
+    'p-marwa': ['أجندة المجلس', 'قرارات الشركة', 'متابعة الإدارة'],
+    'p-rawan': ['خطة المبيعات', 'متابعة فريق البيع', 'أهداف الشهر'],
+    'p-lian': ['متابعة مهام التنفيذ', 'جدول التسليم', 'تنسيق بين الأقسام'],
+    'p-mohamed': ['فحص الفريق', 'تقارير الحالة', 'متابعة الإجازات المرضية'],
+    'p-tarek': ['تنفيذ شاشات التطبيقات', 'ربط واجهات الذكاء الاصطناعي', 'إصلاح الأخطاء'],
+    'p-nour': ['واجهات الموقع', 'تحسين الأداء', 'مراجعة التصميم'],
+    'p-hesham': ['اختبار النسخ', 'تقرير الأخطاء', 'المراجعة النهائية'],
+    'p-karim': ['تجهيز المشروبات', 'نظافة الكافيه', 'طلبات الاجتماعات'],
+    'p-salma': ['استقبال الزوار', 'توجيه المكالمات', 'تسجيل الحضور'],
+    'p-dina': ['عروض الأسعار', 'متابعة العملاء', 'تحديث بيانات البيع'],
+    'p-samia': ['مراجعة الحسابات', 'تقارير المصروفات', 'مطابقة الفواتير'],
+    'p-youssef': ['ملفات الفريق', 'متابعة التوظيف', 'تقييم الأداء'],
+    'p-malak': ['مونتاج الفيديوهات', 'مراجعة التصاميم', 'تسليم النسخ النهائية'],
+    'p-ahmed': ['جلسات التدريب', 'متابعة المتدربين', 'تجهيز المواد']
+  };
+  people.forEach(p => { p.responsibilities = resp[p.id] || []; });
+  people.find(p => p.id === 'p-tarek').availability = 'busy';
+  people.find(p => p.id === 'p-marwa').availability = 'meeting';
+  people.find(p => p.id === 'p-hesham').availability = 'busy';
+  people.find(p => p.id === 'p-karim').availability = 'busy';
+  const task = (title, project, ownerId, deptId, due, status, output, extra) => Object.assign({
+    id: uid('t'), title, project, ownerId, deptId, due, status, output,
+    handoffs: [], awaitingOwner: false, isDemo: true,
+    createdAt: nowISO(), updatedAt: nowISO()
+  }, extra || {});
+  return {
+    v: 2,
+    company: {
+      name: 'شركة البرمجة',
+      field: 'تطبيقات وأدوات ذكاء اصطناعي وبرمجيات',
+      goals: ['متابعة التسليم', 'تنظيم الفريق', 'إدارة التطبيقات'],
+      color: '#25d0b4'
+    },
+    settings: { showLeads: true, ownerPin: '', view: '3d', clientProject: '' },
+    projects: ['تطبيق إدارة المهام', 'موقع عميل — متجر', 'أداة ذكاء اصطناعي', 'داخلي'],
+    departments,
+    people,
+    tasks: [
+      task('مراجعة تقارير الأسبوع', 'داخلي', 'p-asem', 'd-mgr', d(1), 'review', 'ملخص قرارات لكل قسم', { awaitingOwner: true }),
+      task('تجهيز أجندة مجلس الإدارة', 'داخلي', 'p-marwa', 'd-board', d(0), 'doing', 'أجندة موزعة على الأعضاء'),
+      task('خطة المبيعات الشهرية', 'تطبيق إدارة المهام', 'p-rawan', 'd-salesroom', d(2), 'doing', 'خطة معتمدة وأهداف لكل بائع'),
+      task('تجهيز عرض سعر لعميل جديد', 'موقع عميل — متجر', 'p-dina', 'd-salesfloor', d(0), 'new', 'عرض PDF بثلاث باقات'),
+      task('متابعة مهام التنفيذ', 'داخلي', 'p-lian', 'd-exec', d(0), 'doing', 'جدول محدّث لكل الأقسام'),
+      task('شاشة تسجيل الدخول للتطبيق', 'تطبيق إدارة المهام', 'p-tarek', 'd-lab', d(0), 'doing', 'شاشة تعمل على الموبايل'),
+      task('تحديث واجهة الموقع', 'موقع عميل — متجر', 'p-nour', 'd-lab', d(-1), 'review', 'الواجهة الجديدة جاهزة للمراجعة'),
+      task('اختبار نسخة التطبيق 0.9', 'تطبيق إدارة المهام', 'p-hesham', 'd-lab', d(3), 'new', 'تقرير أخطاء'),
+      task('تجهيز شاي لاجتماع المجلس', 'داخلي', 'p-karim', 'd-cafe', d(0), 'done', 'طلبات المجلس على الطاولة'),
+      task('استقبال العملاء الجدد', 'داخلي', 'p-salma', 'd-reception', d(0), 'doing', 'كل زائر مسجّل ومُوجّه'),
+      task('تقرير العيادة الشهري', 'داخلي', 'p-mohamed', 'd-clinic', d(4), 'new', 'تقرير حالة الفريق')
+    ],
+    leads: [
+      { id: uid('l'), name: 'شركة النور للتجارة', stage: 'عرض سعر', lastContact: d(-3), nextAction: 'متابعة العرض', nextDate: d(0), isDemo: true },
+      { id: uid('l'), name: 'م. أحمد سامي', stage: 'تم التواصل', lastContact: d(-6), nextAction: 'اجتماع تعريفي', nextDate: d(2), isDemo: true },
+      { id: uid('l'), name: 'مركز تعليمي — طلب أداة', stage: 'جديد', lastContact: d(-1), nextAction: 'أول اتصال', nextDate: d(1), isDemo: true }
+    ],
+    activity: []
+  };
+}
+
+/* الموظفين التجريبيين الجداد: بيضافوا تلقائيًا لو البيانات التجريبية لسه شغالة */
+const DEMO_EXTRA_PEOPLE = [
+  { id:'p-samia', name:'سامية', title:'محاسبة أولى', deptId:'d-finance', type:'display',
+    responsibilities:['مراجعة الحسابات','تقارير المصروفات','مطابقة الفواتير'], availability:'available',
+    isDemo:true, avatar:{ skin:'#eec6a0', hair:'#2b2b33', shirt:'#3ddc97' } },
+  { id:'p-youssef', name:'يوسف', title:'مسؤول التوظيف', deptId:'d-hr', type:'display',
+    responsibilities:['ملفات الفريق','متابعة التوظيف','تقييم الأداء'], availability:'available',
+    isDemo:true, avatar:{ skin:'#d9a877', hair:'#241d17', shirt:'#8b7cf6' } },
+  { id:'p-malak', name:'ملك', title:'مونتيرة فيديو', deptId:'d-studio', type:'display',
+    responsibilities:['مونتاج الفيديوهات','مراجعة التصاميم','تسليم النسخ النهائية'], availability:'available',
+    isDemo:true, avatar:{ skin:'#e8b98f', hair:'#3b2a1e', shirt:'#ff9f45' } },
+  { id:'p-ahmed', name:'أحمد', title:'مدرب الفريق', deptId:'d-training', type:'display',
+    responsibilities:['جلسات التدريب','متابعة المتدربين','تجهيز المواد'], availability:'available',
+    isDemo:true, avatar:{ skin:'#d9a877', hair:'#2b2b33', shirt:'#4aa8ff' } }
+];
+
+let S = null;
+
+function load() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) { S = JSON.parse(raw); migrate(); return; }
+  } catch (e) { console.warn('load failed', e); }
+  S = seed(); save();
+}
+
+function migrate() {
+  S.settings = Object.assign({ showLeads: true, ownerPin: '', view: '3d', clientProject: '' }, S.settings || {});
+  S.company = Object.assign({ name: 'شركة البرمجة', field: '', goals: [], color: '#25d0b4' }, S.company || {});
+  S.departments = S.departments || []; S.people = S.people || [];
+  S.tasks = S.tasks || []; S.leads = S.leads || []; S.projects = S.projects || []; S.activity = S.activity || [];
+}
+
+function save() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(S)); }
+  catch (e) { toast('مش قادر أحفظ على الجهاز: ' + e.message, true); }
+}
+
+function log(text) {
+  S.activity.unshift({ at: nowISO(), text });
+  S.activity = S.activity.slice(0, 200);
+}
+
+/* ---------- lookups ---------- */
+
+const person = id => S.people.find(p => p.id === id);
+
+const dept = id => S.departments.find(d => d.id === id);
+
+const task = id => S.tasks.find(t => t.id === id);
+
+const lead = id => S.leads.find(l => l.id === id);
+
+const pname = id => (person(id) || {}).name || 'غير مسند';
+
+const dname = id => (dept(id) || {}).name || 'بدون قسم';
+
+const deptPeople = id => S.people.filter(p => p.deptId === id);
+
+const deptTasks = id => S.tasks.filter(t => t.deptId === id);
+
+const isDemoOn = () => S.departments.some(d => d.isDemo) || S.people.some(p => p.isDemo) || S.tasks.some(t => t.isDemo) || S.leads.some(l => l.isDemo);
+
+/* ---------- avatar ---------- */
+
+function avatarSVG(a, size) {
+  a = a || { skin: '#e8b98f', hair: '#2b2b33', shirt: '#25d0b4' };
+  const s = size || 100;
+  return `<svg viewBox="0 0 100 140" width="${s}" height="${s * 1.4}" aria-hidden="true">
+    <ellipse cx="50" cy="133" rx="30" ry="5" fill="rgba(0,0,0,.35)"/>
+    <path d="M18 128c0-22 14-34 32-34s32 12 32 34z" fill="${a.shirt}"/>
+    <path d="M50 94c-6 0-10 4-10 9s4 7 10 7 10-2 10-7-4-9-10-9z" fill="${a.skin}"/>
+    <circle cx="50" cy="62" r="24" fill="${a.skin}"/>
+    <path d="M26 60c0-16 10-26 24-26s24 10 24 26c0-8-4-12-8-12-6 0-8 4-16 4s-10-4-16-4c-4 0-8 4-8 12z" fill="${a.hair}"/>
+    <circle cx="41" cy="62" r="2.6" fill="#2a2a2a"/><circle cx="59" cy="62" r="2.6" fill="#2a2a2a"/>
+    <path d="M44 72c2 2 10 2 12 0" stroke="#b0785a" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </svg>`;
+}
+/* ============================================================
+   الرسم — المقر 3D + الخريطة + لوحة المهام
+   ============================================================ */
+
+function taskCard(t) {
+  const p = person(t.ownerId);
+  const over = t.status !== 'done' && relDays(t.due) < 0;
+  const next = t.status === 'new' ? 'doing' : t.status === 'doing' ? 'review' : t.status === 'review' ? 'done' : '';
+  const nextLabel = { doing: 'ابدأ التنفيذ', review: 'للمراجعة', done: 'اعتماد وإكمال' }[next] || '';
+  return `<div class="tcard ${over ? 'overdue' : ''}" draggable="true" data-task="${t.id}">
+    <h5>${esc(t.title)}</h5>
+    <div class="tmeta">
+      <span class="tag">${esc(t.project || 'بدون مشروع')}</span>
+      <span class="tag">${esc(pname(t.ownerId))}</span>
+      <span class="tag ${over ? 'red' : ''}">${fmtDate(t.due)} · ${daysLabel(t.due)}</span>
+      ${t.awaitingOwner ? '<span class="tag gold">قرار المالك</span>' : ''}
+    </div>
+    <div class="tmeta" style="margin-top:6px">المخرج: ${esc(t.output || '—')}</div>
+    <div class="acts">
+      ${next ? `<button class="btn sm pri" data-move="${t.id}" data-to="${next}">${nextLabel}</button>` : ''}
+      <button class="btn sm" data-opentask="${t.id}">تفاصيل</button>
+    </div>
+  </div>`;
+}
+
+
+function renderTasks() {
+  const wrap = bid('cols');
+  if (!wrap) return;
+  const q = (bid('taskSearch').value || '').trim().toLowerCase();
+  const list = visibleTasks().filter(t => !q || (t.title + ' ' + t.project + ' ' + pname(t.ownerId)).toLowerCase().includes(q));
+  wrap.innerHTML = Object.keys(STATUS).map(st => {
+    const items = list.filter(t => t.status === st);
+    return `<div class="col" data-status="${st}">
+      <h4><span>${STATUS[st].label}</span><span class="cnt">${items.length}</span></h4>
+      ${items.length ? items.map(taskCard).join('') : '<div class="empty">مفيش مهام هنا</div>'}
+    </div>`;
+  }).join('');
+}
+
+
+function visibleTasks() {
+  if (role === 'client') {
+    const proj = S.settings.clientProject || S.projects[0] || '';
+    return S.tasks.filter(t => t.project === proj);
+  }
+  if (role === 'team') {
+    const meP = S.people.find(p => p.type === 'team') || S.people[0];
+    return meP ? S.tasks.filter(t => t.ownerId === meP.id || t.status !== 'done') : S.tasks;
+  }
+  return S.tasks;
+}
+/* ============================================================
+   الرسم — اليوم + الفريق + العملاء + الإعدادات
+   ============================================================ */
+
+function renderToday() {
+  const open = S.tasks.filter(t => t.status !== 'done');
+  const overdue = open.filter(t => relDays(t.due) < 0);
+  const dueToday = open.filter(t => relDays(t.due) === 0);
+  const ownerQ = open.filter(t => t.awaitingOwner);
+  const review = open.filter(t => t.status === 'review');
+  const k = bid('kpi');
+  k.innerHTML = `
+    <div class="kpibox teal"><div class="n">${open.length}</div><div class="l">مهام مفتوحة</div></div>
+    <div class="kpibox red"><div class="n">${overdue.length}</div><div class="l">متأخر</div></div>
+    <div class="kpibox gold"><div class="n">${dueToday.length}</div><div class="l">مطلوب اليوم</div></div>
+    <div class="kpibox violet"><div class="n">${ownerQ.length}</div><div class="l">مستني قرارك</div></div>
+    <div class="kpibox"><div class="n">${review.length}</div><div class="l">بانتظار المراجعة</div></div>`;
+  const rows = arr => arr.length ? arr.map(t => `<div class="row" data-opentask="${t.id}">
+      <div class="grow"><div class="t">${esc(t.title)}</div>
+      <div class="s">${esc(pname(t.ownerId))} · ${esc(dname(t.deptId))} · ${fmtDate(t.due)}</div></div>
+      <span class="tag ${relDays(t.due) < 0 && t.status !== 'done' ? 'red' : ''}">${daysLabel(t.due)}</span>
+      <span class="tag">${STATUS[t.status].label}</span>
+    </div>`).join('') : '<div class="empty">مفيش حاجة هنا — تمام 👍</div>';
+  bid('listOverdue').innerHTML = rows(overdue);
+  bid('listToday').innerHTML = rows(dueToday);
+  bid('listOwner').innerHTML = rows(ownerQ);
+  bid('listReview').innerHTML = rows(review);
+  const dot = bid('todayDot');
+  const n = overdue.length + ownerQ.length + dueToday.length;
+  dot.hidden = n === 0; dot.textContent = n;
+}
+
+
+function renderPeople() {
+  const g = bid('peopleGrid');
+  const people = role === 'client' ? [] : S.people;
+  g.innerHTML = people.map(p => `<div class="pcard" data-person="${p.id}">
+      <span class="badge">${PTYPE[p.type] ? PTYPE[p.type].label : ''}</span>
+      <div class="av">${avatarSVG(p.avatar, 66)}</div>
+      <h3>${esc(p.name)}</h3>
+      <div class="role">${esc(p.title || 'بدون مسمى')}</div>
+      <div class="dept">${esc(dname(p.deptId))} · ${AVAIL[p.availability].label}</div>
+    </div>`).join('') || '<div class="empty">مفيش أعضاء. أضف أول عضو من الزر فوق.</div>';
+}
+
+
+function renderLeads() {
+  const w = bid('leadsWrap');
+  if (!S.settings.showLeads) {
+    w.innerHTML = `<div class="empty" style="padding:26px">سجل العملاء مخفي. تقدر تظهره من الإعدادات ← «إظهار سجل العملاء المحتملين».</div>`;
+    return;
+  }
+  if (!S.leads.length) { w.innerHTML = '<div class="empty" style="padding:26px">مفيش عملاء محتملين لسه.</div>'; return; }
+  w.innerHTML = `<div class="list">${S.leads.map(l => `<div class="row">
+      <div class="grow"><div class="t">${esc(l.name)}</div>
+        <div class="s">آخر تواصل: ${fmtDate(l.lastContact)} · الإجراء التالي: ${esc(l.nextAction || '—')} (${fmtDate(l.nextDate)})</div></div>
+      <span class="tag teal">${esc(l.stage)}</span>
+      <button class="btn sm" data-editlead="${l.id}">تعديل</button>
+      <button class="btn sm danger" data-dellead="${l.id}">حذف</button>
+    </div>`).join('')}</div>`;
+}
+
+
+function renderSettings() {
+  const w = bid('settingsWrap');
+  if (role !== 'owner') { w.innerHTML = '<div class="empty" style="padding:30px">الإعدادات للمالك فقط. ارجع لوضع «المالك» من أعلى الصفحة.</div>'; return; }
+  const depts = S.departments;
+  w.innerHTML = `
+  <div class="row" style="align-items:flex-start;flex-direction:column;gap:12px">
+    <div class="seclabel" style="margin:0">هوية الشركة</div>
+    <div class="grid2" style="width:100%">
+      <div class="field"><label>اسم الشركة / المشروع</label><input data-set="company.name" value="${esc(S.company.name)}"></div>
+      <div class="field"><label>المجال والخدمات</label><input data-set="company.field" value="${esc(S.company.field)}"></div>
+    </div>
+    <div class="field" style="width:100%"><label>أهم ٣ أهداف للمقر (سطر لكل هدف)</label>
+      <textarea data-set="company.goals">${esc((S.company.goals || []).join('\n'))}</textarea></div>
+  </div>
+
+  <div class="seclabel">الأقسام والغرف</div>
+  <div class="list">${depts.map(d => `<div class="row">
+      <span class="swatch" style="width:12px;height:12px;border-radius:4px;background:${d.color}"></span>
+      <div class="grow"><div class="t">${esc(d.icon || '')} ${esc(d.name)}</div>
+        <div class="s">${d.kind === 'room' ? 'غرفة/مرفق' : 'قسم'} · ${deptPeople(d.id).length} عضو · ${deptTasks(d.id).length} مهمة</div></div>
+      <button class="btn sm" data-editdept="${d.id}">تعديل</button>
+      <button class="btn sm danger" data-deldept="${d.id}">حذف</button>
+    </div>`).join('')}</div>
+  <button class="btn pri" style="margin-top:10px" id="btnAddDept">+ قسم / غرفة</button>
+
+  <div class="seclabel">الفريق (${S.people.length})</div>
+  <div class="list">${S.people.map(p => `<div class="row">
+      <div class="grow"><div class="t">${esc(p.name)}</div>
+        <div class="s">${esc(p.title || '—')} · ${esc(dname(p.deptId))} · ${PTYPE[p.type] ? PTYPE[p.type].label : ''}</div></div>
+      <button class="btn sm" data-editperson="${p.id}">تعديل</button>
+      <button class="btn sm danger" data-delperson="${p.id}">حذف</button>
+    </div>`).join('') || '<div class="empty">مفيش أعضاء</div>'}</div>
+  <button class="btn pri" style="margin-top:10px" id="btnAddPerson2">+ عضو فريق</button>
+
+  <div class="seclabel">المشاريع</div>
+  <div class="list">${S.projects.map((p, i) => `<div class="row"><div class="grow t">${esc(p)}</div>
+      <button class="btn sm danger" data-delproj="${i}">حذف</button></div>`).join('') || '<div class="empty">مفيش مشاريع</div>'}</div>
+  <div class="row" style="margin-top:10px;gap:8px">
+    <input id="newProj" placeholder="اسم مشروع جديد" style="flex:1;padding:9px 11px;border-radius:10px;background:#0b1727;border:1px solid #26405c;color:var(--txt)">
+    <button class="btn" id="btnAddProj">إضافة</button>
+  </div>
+
+  <div class="seclabel">خيارات</div>
+  <div class="row" style="justify-content:space-between">
+    <div><div class="t">إظهار سجل العملاء المحتملين</div><div class="s">اقفله لو مش محتاج المبيعات في المقر.</div></div>
+    <label class="switch"><input type="checkbox" data-toggle="showLeads" ${S.settings.showLeads ? 'checked' : ''}><span class="sl"></span></label>
+  </div>
+
+  <div class="seclabel">التكاملات (غير متصلة)</div>
+  <div class="mapgrid">
+    ${[['التقويم', 'مزامنة المواعيد والمهام مع Google Calendar'], ['CRM', 'سحب العملاء المحتملين من نظام المبيعات'], ['الملفات', 'ربط المخرجات بملفات Drive']]
+      .map(([n, d]) => `<div class="deptcard" style="cursor:not-allowed;opacity:.72">
+        <h3>${n} <span class="tag" style="margin-inline-start:auto">غير متصل</span></h3>
+        <div class="count">${d}</div>
+        <div class="count" style="color:#7f93ad">هيتفعّل لما يتم الربط — التطبيق مش بيبعت أو ينشر أي حاجة دلوقتي.</div>
+      </div>`).join('')}
+  </div>
+
+  <div class="seclabel">البيانات</div>
+  <div class="row" style="flex-wrap:wrap;gap:8px">
+    <button class="btn" id="btnExport2">⭳ تصدير JSON</button>
+    <button class="btn" id="btnImport2">⭱ استيراد JSON</button>
+    <button class="btn danger" id="btnClearDemo2">امسح البيانات التجريبية</button>
+    <button class="btn danger" id="btnResetAll">امسح كل حاجة وابدأ من جديد</button>
+  </div>
+  <div class="hint" style="margin-top:8px">كل البيانات محفوظة في متصفحك على هذا الجهاز فقط. مفيش مزامنة بين الأجهزة ومفيش أي إرسال لخادم.</div>
+
+  <div class="seclabel">الصلاحيات</div>
+  <div class="row" style="flex-direction:column;align-items:flex-start;gap:6px">
+    <div class="s"><b>المالك</b>: كل حاجة — الإعدادات، الصلاحيات، إضافة وحذف، وقرارات التسليم.</div>
+    <div class="s"><b>فريق</b>: يشوف الشغل المسموح له ويحدّث حالة مهامه فقط.</div>
+    <div class="s"><b>عميل</b>: يشوف مشروعه ومخرجاته فقط، بدون تعديل.</div>
+    <div class="s" style="color:#7f93ad">تبديل الدور من أعلى الصفحة للعرض والتجربة. الحسابات الحقيقية والصلاحيات على السيرفر مش جزء من النسخة الأولى دي.</div>
+  </div>`;
+}
+/* ============================================================
+   النوافذ (بطاقة الشخص، المهمة، القسم، التسليم، النماذج)
+   ============================================================ */
+
+let modalStack = [];
+
+function openModal(html, opts) {
+  opts = opts || {};
+  const m = bid('modal');
+  m.className = 'modal' + (opts.wide ? ' wide' : '');
+  m.innerHTML = html;
+  bid('overlay').classList.add('on');
+  document.body.style.overflow = 'hidden';
+  const f = m.querySelector('[autofocus]');
+  if (f) setTimeout(() => f.focus(), 60);
+}
+
+function closeModal() {
+  bid('overlay').classList.remove('on');
+  bid('modal').innerHTML = '';
+  document.body.style.overflow = '';
+}
+
+const canEdit = () => role === 'owner';
+
+/* ---------------- person ---------------- */
+
+function personCard(id) {
+  const p = person(id); if (!p) return;
+  const tasks = S.tasks.filter(t => t.ownerId === id && t.status !== 'done');
+  const done = S.tasks.filter(t => t.ownerId === id && t.status === 'done').length;
+  const pt = PTYPE[p.type] || PTYPE.display;
+  openModal(`
+    <div class="mhead"><h3>بطاقة ${esc(p.name)}</h3><button class="iconbtn" data-close="1">✕</button></div>
+    <div class="mbody">
+      <div class="personhead">
+        <div class="av">${avatarSVG(p.avatar, 74)}</div>
+        <div>
+          <h3>${esc(p.name)}</h3>
+          <div class="role">${esc(p.title || 'بدون مسمى')} · ${esc(dname(p.deptId))}</div>
+          <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">
+            <span class="tag">${pt.label}</span>
+            <span class="tag ${p.availability === 'available' ? 'teal' : ''}">${AVAIL[p.availability].label}</span>
+          </div>
+        </div>
+      </div>
+      ${p.type === 'ai' ? '<div class="hint" style="color:#f6dfa8">مساعد AI غير متصل — مش بينفّذ ولا يبعت أي حاجة. للعرض فقط لحد ما يتم ربطه.</div>' : ''}
+      ${p.type === 'display' ? '<div class="hint">شخصية عرض — مش حساب حقيقي، بتظهر في المقر للتوضيح بس.</div>' : ''}
+
+      <div class="seclabel">حالة التوفر (تُضبط يدويًا)</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        ${Object.keys(AVAIL).map(k => `<button class="btn sm ${p.availability === k ? 'pri' : ''}" data-setavail="${p.id}" data-val="${k}">${AVAIL[k].label}</button>`).join('')}
+      </div>
+
+      <div class="seclabel">المسؤوليات</div>
+      ${(p.responsibilities || []).length ? (p.responsibilities || []).map(r => `<div class="li"><span class="b">▪</span><span>${esc(r)}</span></div>`).join('') : '<div class="hint">مفيش مسؤوليات مسجلة.</div>'}
+
+      <div class="seclabel">المهام الحالية (${tasks.length})</div>
+      ${tasks.length ? tasks.map(t => `<div class="li" style="cursor:pointer" data-opentask="${t.id}">
+          <span class="b" style="color:${STATUS[t.status].color}">●</span>
+          <span style="flex:1">${esc(t.title)}</span>
+          <span class="tag">${STATUS[t.status].label}</span>
+          <span class="tag ${relDays(t.due) < 0 ? 'red' : ''}">${fmtDate(t.due)}</span>
+        </div>`).join('') : '<div class="hint">مفيش مهام مفتوحة.</div>'}
+      <div class="hint" style="margin-top:8px">مكتمل: ${done} مهمة · آخر تحديث: ${fmtDT(p.lastUpdate)}</div>
+    </div>
+    <div class="mfoot">
+      <button class="btn pri" data-newtaskfor="${p.id}">+ مهمة له</button>
+      ${canEdit() ? `<button class="btn" data-editperson="${p.id}">تعديل البيانات</button>` : ''}
+      <button class="btn ghost" data-close="1">إغلاق</button>
+    </div>`);
+}
+
+/* ---------------- department ---------------- */
+
+function deptPanel(id) {
+  const d = dept(id); if (!d) return;
+  const mem = deptPeople(id), ts = deptTasks(id);
+  openModal(`
+    <div class="mhead"><h3>${esc(d.icon || '')} ${esc(d.name)}</h3><button class="iconbtn" data-close="1">✕</button></div>
+    <div class="mbody">
+      <div class="kpi" style="margin-bottom:6px">
+        <div class="kpibox teal"><div class="n">${mem.length}</div><div class="l">أعضاء</div></div>
+        <div class="kpibox gold"><div class="n">${ts.filter(t => t.status !== 'done').length}</div><div class="l">مهام مفتوحة</div></div>
+        <div class="kpibox red"><div class="n">${ts.filter(t => t.status !== 'done' && relDays(t.due) < 0).length}</div><div class="l">متأخر</div></div>
+      </div>
+      <div class="seclabel">الأعضاء</div>
+      ${mem.length ? mem.map(p => `<div class="li" style="cursor:pointer" data-person="${p.id}"><span class="b">👤</span><span style="flex:1">${esc(p.name)} — ${esc(p.title || '')}</span><span class="tag">${AVAIL[p.availability].label}</span></div>`).join('') : '<div class="hint">مفيش أعضاء في القسم.</div>'}
+      <div class="seclabel">المهام</div>
+      ${ts.length ? ts.map(t => `<div class="li" style="cursor:pointer" data-opentask="${t.id}"><span class="b" style="color:${STATUS[t.status].color}">●</span><span style="flex:1">${esc(t.title)}</span><span class="tag">${STATUS[t.status].label}</span></div>`).join('') : '<div class="hint">مفيش مهام للقسم.</div>'}
+    </div>
+    <div class="mfoot">
+      <button class="btn pri" data-newtask="${id}">+ مهمة للقسم</button>
+      ${canEdit() ? `<button class="btn" data-editdept="${id}">تعديل القسم</button>` : ''}
+      <button class="btn ghost" data-close="1">إغلاق</button>
+    </div>`);
+}
+
+/* ---------------- task ---------------- */
+
+function taskModal(id, presetDept, presetOwner) {
+  const t = id ? task(id) : null;
+  const projs = S.projects.slice();
+  const cur = t || { title: '', project: projs[0] || '', ownerId: presetOwner || (S.people[0] || {}).id || '', deptId: presetDept || (S.departments[0] || {}).id || '', due: today(), status: 'new', output: '', awaitingOwner: false, handoffs: [] };
+  openModal(`
+    <div class="mhead"><h3>${t ? 'تفاصيل المهمة' : 'مهمة جديدة'}</h3><button class="iconbtn" data-close="1">✕</button></div>
+    <div class="mbody">
+      <div class="field"><label>عنوان المهمة</label><input id="f-title" autofocus value="${esc(cur.title)}" placeholder="مثال: مراجعة شاشة تسجيل الدخول"></div>
+      <div class="grid2">
+        <div class="field"><label>المشروع</label>
+          <input id="f-project" list="projlist" value="${esc(cur.project)}">
+          <datalist id="projlist">${projs.map(p => `<option value="${esc(p)}">`).join('')}</datalist></div>
+        <div class="field"><label>القسم</label><select id="f-dept">${S.departments.filter(d => d.kind !== 'room').map(d => `<option value="${d.id}" ${d.id === cur.deptId ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}</select></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>المسؤول عن التسليم (واحد)</label><select id="f-owner">${S.people.map(p => `<option value="${p.id}" ${p.id === cur.ownerId ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></div>
+        <div class="field"><label>الموعد</label><input type="date" id="f-due" value="${esc(cur.due)}"></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>الحالة</label><select id="f-status">${Object.keys(STATUS).map(k => `<option value="${k}" ${k === cur.status ? 'selected' : ''}>${STATUS[k].label}</option>`).join('')}</select></div>
+        <div class="field"><label>المخرج المطلوب</label><input id="f-output" value="${esc(cur.output)}" placeholder="إيه اللي هيتسلّم بالظبط"></div>
+      </div>
+      <label class="toggle"><input type="checkbox" id="f-ownerq" ${cur.awaitingOwner ? 'checked' : ''}> مستني قرار المالك</label>
+
+      ${t && t.handoffs.length ? `<div class="seclabel">سجل التسليم</div>
+        ${t.handoffs.slice().reverse().map(h => `<div class="li" style="flex-direction:column;align-items:flex-start;gap:2px">
+          <div style="font-size:12px;color:#8fa3bd">${fmtDT(h.at)} · من ${esc(pname(h.from))} إلى ${esc(pname(h.to))}</div>
+          <div>${esc(h.note || 'بدون ملاحظات')}</div>
+        </div>`).join('')}` : ''}
+    </div>
+    <div class="mfoot">
+      <button class="btn pri" data-savetask="${id || ''}">حفظ</button>
+      ${t ? `<button class="btn danger" data-deltask="${id}">حذف المهمة</button>` : ''}
+      <button class="btn ghost" data-close="1">إلغاء</button>
+    </div>`, { wide: true });
+}
+
+/* ---------------- handoff ---------------- */
+
+function handoffModal(id, toStatus) {
+  const t = task(id); if (!t) return;
+  openModal(`
+    <div class="mhead"><h3>نقل المهمة ← ${STATUS[toStatus].label}</h3><button class="iconbtn" data-close="1">✕</button></div>
+    <div class="mbody">
+      <div class="hint" style="margin-bottom:10px">«${esc(t.title)}»</div>
+      <div class="grid2">
+        <div class="field"><label>مين سلّمها</label><select id="h-from">${S.people.map(p => `<option value="${p.id}" ${p.id === t.ownerId ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></div>
+        <div class="field"><label>مين عليه الخطوة الجاية</label><select id="h-to">${S.people.map(p => `<option value="${p.id}" ${p.id === t.ownerId ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></div>
+      </div>
+      <div class="field"><label>إيه اللي اتسلّم؟</label><textarea id="h-note" placeholder="مثال: الشاشة خلصت وجاهزة للمراجعة، مع لينك النسخة التجريبية"></textarea></div>
+      <label class="toggle"><input type="checkbox" id="h-ownerq" ${toStatus === 'review' ? 'checked' : ''}> محتاج قرار المالك قبل ما نكمّل</label>
+    </div>
+    <div class="mfoot">
+      <button class="btn pri" data-dohandoff="${id}" data-to="${toStatus}">تأكيد النقل</button>
+      <button class="btn ghost" data-close="1">إلغاء</button>
+    </div>`);
+}
+
+/* ---------------- forms ---------------- */
+
+function personForm(id) {
+  const p = id ? person(id) : null;
+  const cur = p || { name: '', title: '', deptId: (S.departments[0] || {}).id || '', type: 'team', responsibilities: [], availability: 'available', avatar: { skin: '#e8b98f', hair: '#2b2b33', shirt: '#25d0b4' } };
+  const skins = ['#e8b98f', '#d9a877', '#f2c9a4', '#c99263', '#a8734a'];
+  const shirts = ['#25d0b4', '#8b7cf6', '#ff9f45', '#4aa8ff', '#f0c05a', '#ef6461'];
+  openModal(`
+    <div class="mhead"><h3>${p ? 'تعديل عضو' : 'عضو جديد'}</h3><button class="iconbtn" data-close="1">✕</button></div>
+    <div class="mbody">
+      <div class="grid2">
+        <div class="field"><label>الاسم</label><input id="p-name" autofocus value="${esc(cur.name)}" placeholder="اسم الشخص"></div>
+        <div class="field"><label>المسمى</label><input id="p-title" value="${esc(cur.title)}" placeholder="مثال: مطوّر تطبيقات"></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>القسم</label><select id="p-dept">${S.departments.map(d => `<option value="${d.id}" ${d.id === cur.deptId ? 'selected' : ''}>${esc(d.name)}${d.kind === 'room' ? ' (غرفة)' : ''}</option>`).join('')}</select></div>
+        <div class="field"><label>النوع</label><select id="p-type">${Object.keys(PTYPE).map(k => `<option value="${k}" ${k === cur.type ? 'selected' : ''}>${PTYPE[k].label}</option>`).join('')}</select></div>
+      </div>
+      <div class="field"><label>المسؤوليات (سطر لكل واحدة)</label><textarea id="p-resp">${esc((cur.responsibilities || []).join('\n'))}</textarea></div>
+      <div class="field"><label>لون القميص</label><div style="display:flex;gap:6px">${shirts.map((c, i) => `<button class="iconbtn" data-shirt="${c}" style="background:${c};border-color:${cur.avatar.shirt === c ? '#fff' : 'transparent'}"></button>`).join('')}</div></div>
+      <div class="field"><label>لون البشرة</label><div style="display:flex;gap:6px">${skins.map(c => `<button class="iconbtn" data-skin="${c}" style="background:${c};border-color:${cur.avatar.skin === c ? '#fff' : 'transparent'}"></button>`).join('')}</div></div>
+      <input type="hidden" id="p-shirt" value="${esc(cur.avatar.shirt)}"><input type="hidden" id="p-skin" value="${esc(cur.avatar.skin)}">
+      <div class="hint">«عضو فريق» = شخص حقيقي له حساب · «شخصية عرض» = للتوضيح فقط · «مساعد AI» = مش متصل ومش بينفّذ حاجة.</div>
+    </div>
+    <div class="mfoot">
+      <button class="btn pri" data-saveperson="${id || ''}">حفظ</button>
+      <button class="btn ghost" data-close="1">إلغاء</button>
+    </div>`);
+}
+
+
+function deptForm(id) {
+  const d = id ? dept(id) : null;
+  const cur = d || { name: '', color: '#25d0b4', icon: '◆', kind: 'dept' };
+  const colors = ['#25d0b4', '#8b7cf6', '#ff9f45', '#4aa8ff', '#f0c05a', '#ef6461', '#94a9c4'];
+  openModal(`
+    <div class="mhead"><h3>${d ? 'تعديل قسم' : 'قسم جديد'}</h3><button class="iconbtn" data-close="1">✕</button></div>
+    <div class="mbody">
+      <div class="field"><label>الاسم</label><input id="d-name" autofocus value="${esc(cur.name)}" placeholder="مثال: الإنتاج والتنفيذ"></div>
+      <div class="grid2">
+        <div class="field"><label>النوع</label><select id="d-kind"><option value="dept" ${cur.kind === 'dept' ? 'selected' : ''}>قسم</option><option value="room" ${cur.kind === 'room' ? 'selected' : ''}>غرفة / مرفق</option></select></div>
+        <div class="field"><label>أيقونة (حرف أو رمز)</label><input id="d-icon" value="${esc(cur.icon || '')}" maxlength="3"></div>
+      </div>
+      <div class="field"><label>اللون</label><div style="display:flex;gap:6px">${colors.map(c => `<button class="iconbtn" data-color="${c}" style="background:${c};border-color:${cur.color === c ? '#fff' : 'transparent'}"></button>`).join('')}</div>
+        <input type="hidden" id="d-color" value="${esc(cur.color)}"></div>
+    </div>
+    <div class="mfoot"><button class="btn pri" data-savedept="${id || ''}">حفظ</button><button class="btn ghost" data-close="1">إلغاء</button></div>`);
+}
+
+
+function leadForm(id) {
+  const l = id ? lead(id) : null;
+  const cur = l || { name: '', stage: 'جديد', lastContact: today(), nextAction: '', nextDate: today() };
+  openModal(`
+    <div class="mhead"><h3>${l ? 'تعديل عميل محتمل' : 'عميل محتمل جديد'}</h3><button class="iconbtn" data-close="1">✕</button></div>
+    <div class="mbody">
+      <div class="field"><label>الاسم / الجهة</label><input id="l-name" autofocus value="${esc(cur.name)}"></div>
+      <div class="grid2">
+        <div class="field"><label>المرحلة</label><select id="l-stage">${LEAD_STAGES.map(s => `<option ${s === cur.stage ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
+        <div class="field"><label>آخر تواصل</label><input type="date" id="l-last" value="${esc(cur.lastContact)}"></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>الإجراء التالي</label><input id="l-next" value="${esc(cur.nextAction)}"></div>
+        <div class="field"><label>موعده</label><input type="date" id="l-nextdate" value="${esc(cur.nextDate)}"></div>
+      </div>
+    </div>
+    <div class="mfoot"><button class="btn pri" data-savelead="${id || ''}">حفظ</button><button class="btn ghost" data-close="1">إلغاء</button></div>`);
+}
+
+
+function confirmModal(text, okLabel, cb) {
+  openModal(`<div class="mhead"><h3>تأكيد</h3><button class="iconbtn" data-close="1">✕</button></div>
+    <div class="mbody"><div style="font-size:14px">${text}</div></div>
+    <div class="mfoot"><button class="btn danger" id="confirmYes">${okLabel || 'تأكيد'}</button><button class="btn ghost" data-close="1">إلغاء</button></div>`);
+  bid('confirmYes').onclick = () => { closeModal(); cb(); };
+}
+/* ============================================================
+   التشغيل — الأحداث والربط
+   ============================================================ */
+
+let role = 'owner';
+
+function toast(msg, err) {
+  const t = bid('toast');
+  t.textContent = msg;
+  t.className = 'toast on' + (err ? ' err' : '');
+  clearTimeout(t._h);
+  t._h = setTimeout(() => { t.className = 'toast' + (err ? ' err' : ''); }, 2600);
+}
+
+/* ---------------- navigation ---------------- */
+bid('nav').addEventListener('click', e => {
+  const b = e.target.closest('button[data-view]');
+  if (b) switchView(b.dataset.view);
+});
+bid('btnTo2D').onclick = () => switchView('map');
+bid('btnTo3D').onclick = () => switchView('office');
+
+/* ---------------- role ---------------- */
+bid('roleSel').onchange = e => {
+  role = e.target.value;
+  if (role === 'client') {
+    const t = visibleTasks()[0];
+    if (t && !S.settings.clientProject) S.settings.clientProject = t.project;
+  }
+  renderAll();
+  toast(role === 'owner' ? 'وضع المالك' : role === 'team' ? 'وضع الفريق — عرض محدود' : 'وضع العميل — مشروعه فقط');
+};
+
+/* ---------------- 3D camera ---------------- */
+
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'office-backup-' + today() + '.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  toast('تم تصدير نسخة JSON');
+}
+bid('fileImport').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const data = JSON.parse(r.result);
+      if (!data || !data.departments || !data.people) throw new Error('الملف مش نسخة صحيحة');
+      confirmModal('استيراد الملف هيستبدل البيانات الحالية كلها. نكمّل؟', 'استورد', () => {
+        S = data; migrate(); save(); renderAll(); toast('تم استيراد البيانات');
+      });
+    } catch (err) { toast('ملف غير صالح: ' + err.message, true); }
+  };
+  r.readAsText(f);
+  e.target.value = '';
+});
+
+
+function clearDemo() {
+  confirmModal('امسح كل البيانات التجريبية (الأقسام والأشخاص والمهام والعملاء المعلّمين كتجريبي)؟ اللي انت ضفته بإيدك هيفضل.', 'امسح', () => {
+    S.departments = S.departments.filter(d => !d.isDemo);
+    S.people = S.people.filter(p => !p.isDemo);
+    S.tasks = S.tasks.filter(t => !t.isDemo);
+    S.leads = S.leads.filter(l => !l.isDemo);
+    const first = S.people[0];
+    S.tasks.forEach(t => {
+      if (!S.people.some(p => p.id === t.ownerId)) t.ownerId = first ? first.id : '';
+      if (!S.departments.some(d => d.id === t.deptId)) t.deptId = S.departments[0] ? S.departments[0].id : '';
+    });
+    save(); renderAll(); toast('اتمسحت البيانات التجريبية');
+  });
+}
+
+
+function blank() {
+  const mk = (name, color, icon, kind) => ({ id: uid('d'), name, color, icon, kind: kind || 'dept' });
+  return {
+    v: 1,
+    company: { name: S.company.name || 'شركة البرمجة', field: S.company.field || '', goals: S.company.goals || [], color: '#25d0b4' },
+    settings: { showLeads: true, ownerPin: '', view: '3d', clientProject: '' },
+    projects: [], departments: [mk('الإدارة', '#f0c05a', '⚙'), mk('التشغيل', '#25d0b4', '◈'), mk('الإنتاج والتنفيذ', '#8b7cf6', '⌘'), mk('التسويق والمبيعات', '#ff9f45', '◆'), mk('خدمة العملاء', '#4aa8ff', '☎'), mk('الاستقبال', '#94a9c4', '⌂', 'room'), mk('غرفة الاجتماعات', '#7f8fa6', '▣', 'room')],
+    people: [], tasks: [], leads: [], activity: []
+  };
+}
+
+function resetAll() {
+  confirmModal('امسح كل حاجة (أشخاص، مهام، أقسام، عملاء) وابدأ من جديد؟ الخطوة دي مش بترجع.', 'امسح الكل', () => {
+    S = blank(); save(); renderAll(); toast('بدأنا من جديد');
+  });
+}
+
+/* ---------------- init ---------------- */
+
+
+/* ---------------- global click delegation ---------------- */
+root.addEventListener('click', e => {
+  const el = e.target.closest('[data-person],[data-dept],[data-board],[data-opentask],[data-move],[data-close],[data-newtaskfor],[data-newtask],[data-editperson],[data-editdept],[data-editlead],[data-dellead],[data-deltask],[data-setavail],[data-delperson],[data-deldept],[data-delproj],[data-shirt],[data-skin],[data-color],[data-saveperson],[data-savedept],[data-savetask],[data-savelead],[data-dohandoff]');
+  if (!el) return;
+
+  if (el.dataset.close) return closeModal();
+  if (el.dataset.person) { closeModal(); return personCard(el.dataset.person); }
+  if (el.dataset.dept) { closeModal(); return deptPanel(el.dataset.dept); }
+  if (el.dataset.board) { closeModal(); switchView('tasks'); return; }
+  if (el.dataset.opentask) { closeModal(); return taskModal(el.dataset.opentask); }
+  if (el.dataset.newtaskfor) { closeModal(); return taskModal(null, person(el.dataset.newtaskfor).deptId, el.dataset.newtaskfor); }
+  if (el.dataset.newtask) { closeModal(); return taskModal(null, el.dataset.newtask); }
+  if (el.dataset.editperson) { closeModal(); return personForm(el.dataset.editperson); }
+  if (el.dataset.editdept) { closeModal(); return deptForm(el.dataset.editdept); }
+  if (el.dataset.editlead) return leadForm(el.dataset.editlead);
+  if (el.dataset.dellead) {
+    const l = lead(el.dataset.dellead);
+    return confirmModal('أحذف «' + esc(l.name) + '» من سجل العملاء؟', 'احذف', () => {
+      S.leads = S.leads.filter(x => x.id !== l.id); save(); renderAll(); toast('تم الحذف');
+    });
+  }
+  if (el.dataset.deltask) {
+    const t = task(el.dataset.deltask);
+    return confirmModal('أحذف المهمة «' + esc(t.title) + '»؟', 'احذف', () => {
+      S.tasks = S.tasks.filter(x => x.id !== t.id); save(); closeModal(); renderAll(); toast('تم حذف المهمة');
+    });
+  }
+  if (el.dataset.delperson) {
+    const p = person(el.dataset.delperson);
+    return confirmModal('أحذف «' + esc(p.name) + '»؟ مهامه هتفضل بدون مسؤول.', 'احذف', () => {
+      S.people = S.people.filter(x => x.id !== p.id);
+      S.tasks.forEach(t => { if (t.ownerId === p.id) t.ownerId = ''; });
+      save(); renderAll(); toast('تم حذف العضو');
+    });
+  }
+  if (el.dataset.deldept) {
+    const d = dept(el.dataset.deldept);
+    return confirmModal('أحذف قسم «' + esc(d.name) + '»؟ الأعضاء والمهام هيفضلوا بدون قسم.', 'احذف', () => {
+      S.departments = S.departments.filter(x => x.id !== d.id);
+      S.people.forEach(p => { if (p.deptId === d.id) p.deptId = ''; });
+      S.tasks.forEach(t => { if (t.deptId === d.id) t.deptId = ''; });
+      save(); renderAll(); toast('تم حذف القسم');
+    });
+  }
+  if (el.dataset.delproj) {
+    S.projects.splice(Number(el.dataset.delproj), 1); save(); renderAll(); return;
+  }
+  if (el.dataset.move) return handoffModal(el.dataset.move, el.dataset.to);
+  if (el.dataset.setavail) {
+    const p = person(el.dataset.setavail);
+    p.availability = el.dataset.val; p.lastUpdate = nowISO();
+    log('حالة ' + p.name + ' بقت ' + AVAIL[p.availability].label);
+    save(); renderAll(); personCard(p.id); toast('تم تحديث الحالة');
+    return;
+  }
+  if (el.dataset.shirt) { bid('p-shirt').value = el.dataset.shirt; el.parentElement.querySelectorAll('[data-shirt]').forEach(b => b.style.borderColor = 'transparent'); el.style.borderColor = '#fff'; return; }
+  if (el.dataset.skin) { bid('p-skin').value = el.dataset.skin; el.parentElement.querySelectorAll('[data-skin]').forEach(b => b.style.borderColor = 'transparent'); el.style.borderColor = '#fff'; return; }
+  if (el.dataset.color) { bid('d-color').value = el.dataset.color; el.parentElement.querySelectorAll('[data-color]').forEach(b => b.style.borderColor = 'transparent'); el.style.borderColor = '#fff'; return; }
+
+  /* ---- saves ---- */
+  if (el.dataset.saveperson !== undefined && el.hasAttribute('data-saveperson')) {
+    const id = el.dataset.saveperson;
+    const name = bid('p-name').value.trim();
+    if (!name) return toast('اكتب الاسم الأول', true);
+    const data = {
+      name,
+      title: bid('p-title').value.trim(),
+      deptId: bid('p-dept').value,
+      type: bid('p-type').value,
+      responsibilities: bid('p-resp').value.split('\n').map(s => s.trim()).filter(Boolean),
+      avatar: { shirt: bid('p-shirt').value, skin: bid('p-skin').value }
+    };
+    if (id) { Object.assign(person(id), data, { lastUpdate: nowISO() }); log('تعديل بيانات ' + name); }
+    else { S.people.push(Object.assign({ id: uid('p'), availability: 'available', lastUpdate: nowISO() }, data)); log('إضافة عضو: ' + name); }
+    save(); closeModal(); renderAll(); toast(id ? 'تم تحديث العضو' : 'تمت إضافة ' + name);
+    return;
+  }
+  if (el.hasAttribute('data-savedept')) {
+    const id = el.dataset.savedept;
+    const name = bid('d-name').value.trim();
+    if (!name) return toast('اكتب اسم القسم', true);
+    const data = { name, kind: bid('d-kind').value, icon: bid('d-icon').value.trim(), color: bid('d-color').value };
+    if (id) Object.assign(dept(id), data); else S.departments.push(Object.assign({ id: uid('d') }, data));
+    save(); closeModal(); renderAll(); toast('تم الحفظ');
+    return;
+  }
+  if (el.hasAttribute('data-savetask')) {
+    const id = el.dataset.savetask;
+    const title = bid('f-title').value.trim();
+    if (!title) return toast('اكتب عنوان المهمة', true);
+    const data = {
+      title,
+      project: bid('f-project').value.trim(),
+      deptId: bid('f-dept').value,
+      ownerId: bid('f-owner').value,
+      due: bid('f-due').value,
+      status: bid('f-status').value,
+      output: bid('f-output').value.trim(),
+      awaitingOwner: bid('f-ownerq').checked,
+      updatedAt: nowISO()
+    };
+    if (id) {
+      const t = task(id);
+      if (data.status !== t.status) {
+        t.handoffs.push({ at: nowISO(), from: t.ownerId, to: data.ownerId, note: 'نقل إلى ' + STATUS[data.status].label });
+      }
+      Object.assign(t, data);
+      log('تحديث مهمة: ' + title);
+    } else {
+      S.tasks.push(Object.assign({ id: uid('t'), handoffs: [], isDemo: false, createdAt: nowISO() }, data));
+      log('مهمة جديدة: ' + title);
+    }
+    save(); closeModal(); renderAll(); toast('تم حفظ المهمة');
+    return;
+  }
+  if (el.hasAttribute('data-savelead')) {
+    const id = el.dataset.savelead;
+    const name = bid('l-name').value.trim();
+    if (!name) return toast('اكتب الاسم', true);
+    const data = {
+      name, stage: bid('l-stage').value,
+      lastContact: bid('l-last').value,
+      nextAction: bid('l-next').value.trim(),
+      nextDate: bid('l-nextdate').value
+    };
+    if (id) Object.assign(lead(id), data); else S.leads.push(Object.assign({ id: uid('l'), isDemo: false }, data));
+    save(); closeModal(); renderAll(); toast('تم الحفظ');
+    return;
+  }
+  if (el.hasAttribute('data-dohandoff')) {
+    const t = task(el.dataset.dohandoff);
+    const to = el.dataset.to;
+    const from = bid('h-from').value;
+    const next = bid('h-to').value;
+    const note = bid('h-note').value.trim();
+    t.handoffs.push({ at: nowISO(), from, to: next, note });
+    t.status = to;
+    t.ownerId = next;
+    t.awaitingOwner = bid('h-ownerq').checked;
+    t.updatedAt = nowISO();
+    const np = person(next); if (np) np.lastUpdate = nowISO();
+    log('«' + t.title + '» انتقلت إلى ' + STATUS[to].label + ' — ' + pname(next));
+    save(); closeModal(); renderAll(); toast('تم النقل إلى ' + STATUS[to].label);
+    return;
+  }
+});
+
+/* ---------------- drag & drop tasks ---------------- */
+root.addEventListener('dragstart', e => {
+  const c = e.target.closest('.tcard');
+  if (c) { e.dataTransfer.setData('text/plain', c.dataset.task); e.dataTransfer.effectAllowed = 'move'; }
+});
+root.addEventListener('dragover', e => {
+  const col = e.target.closest('.col');
+  if (col) { e.preventDefault(); col.classList.add('drop'); }
+});
+root.addEventListener('dragleave', e => {
+  const col = e.target.closest('.col');
+  if (col) col.classList.remove('drop');
+});
+root.addEventListener('drop', e => {
+  const col = e.target.closest('.col');
+  if (!col) return;
+  e.preventDefault(); col.classList.remove('drop');
+  const id = e.dataTransfer.getData('text/plain');
+  const t = task(id);
+  if (!t || t.status === col.dataset.status) return;
+  handoffModal(id, col.dataset.status);
+});
+
+/* ---------------- buttons ---------------- */
+bid('btnAddTask').onclick = () => taskModal();
+bid('btnAddPerson').onclick = () => personForm();
+(bid('btnAddDept2') || {}).onclick = () => deptForm();
+bid('btnAddLead').onclick = () => leadForm();
+bid('taskSearch').addEventListener('input', renderTasks);
+bid('overlay').addEventListener('click', e => { if (e.target.id === 'overlay') closeModal(); });
+window.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+/* ---------------- settings live binding ---------------- */
+root.addEventListener('input', e => {
+  const s = e.target.closest('[data-set]');
+  if (!s) return;
+  const path = s.dataset.set;
+  const val = path === 'company.goals' ? s.value.split('\n').map(x => x.trim()).filter(Boolean) : s.value;
+  const [a, b] = path.split('.');
+  S[a][b] = val; save();
+  if (a === 'company') {
+    bid('companyName').textContent = S.company.name;
+    bid('footCompany').textContent = S.company.name;
+    bid('brandMark').textContent = (S.company.name || 'ب').trim().charAt(0);
+    bid('officeTitle').textContent = S.company.name + ' — نظرة سريعة';
+    const f = bid('floor');
+    if (f) { const sign = f.querySelector('.wsign'); if (sign) sign.textContent = S.company.name; }
+  }
+});
+root.addEventListener('change', e => {
+  const t = e.target.closest('[data-toggle]');
+  if (t) { S.settings[t.dataset.toggle] = t.checked; save(); renderAll(); }
+});
+root.addEventListener('click', e => {
+  const id = e.target.id;
+  if (id === 'btnAddPerson2') personForm();
+  if (id === 'btnAddDept') deptForm();
+  if (id === 'btnAddProj') {
+    const v = bid('newProj').value.trim();
+    if (!v) return;
+    S.projects.push(v); save(); renderAll(); toast('تمت إضافة المشروع');
+  }
+  if (id === 'btnExport' || id === 'btnExport2') exportJSON();
+  if (id === 'btnImport' || id === 'btnImport2') bid('fileImport').click();
+  if (id === 'btnClearDemo' || id === 'btnClearDemo2') clearDemo();
+  if (id === 'btnResetAll') resetAll();
+});
+
+
+bid('fileImport').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const data = JSON.parse(r.result);
+      if (!data || !data.departments || !data.people) throw new Error('الملف مش نسخة صحيحة');
+      confirmModal('استيراد الملف هيستبدل البيانات الحالية كلها. نكمّل؟', 'استورد', () => {
+        S = data; migrate(); save(); renderAll(); toast('تم استيراد البيانات');
+      });
+    } catch (err) { toast('ملف غير صالح: ' + err.message, true); }
+  };
+  r.readAsText(f);
+  e.target.value = '';
+});
+
+
+function upgradeCast() {
+  if (S.v === 2) return;
+  if (isDemoOn()) { S = seed(); save(); return; }
+  S.v = 2; save();
+}
+
+
+
+/* الموظفين التجريبيين الجداد بيضافوا مرة واحدة لأي حد عنده بيانات تجريبية محفوظة */
+function addDemoExtras() {
+  if (typeof DEMO_EXTRA_PEOPLE === 'undefined') return;
+  if (!isDemoOn()) return;
+  let changed = false;
+  for (const p of DEMO_EXTRA_PEOPLE) {
+    if (S.people.some(q => q.id === p.id)) continue;
+    if (!S.departments.some(d => d.id === p.deptId)) continue;
+    S.people.push(Object.assign({}, p, { lastUpdate: nowISO() }));
+    changed = true;
+  }
+  if (changed) save();
+}
+
+/* ---------- renderAll (3D app version: no 2D scene/map) ---------- */
+function renderAll() {
+  renderTasks(); renderToday(); renderPeople(); renderLeads(); renderSettings();
+  if (typeof renderProjects === 'function') renderProjects();
+  const set = (id, txt) => { const el = bid(id); if (el) el.textContent = txt; };
+  set('companyName', S.company.name); set('footCompany', S.company.name);
+  set('brandMark', (S.company.name || 'ب').trim().charAt(0));
+  set('officeTitle', S.company.name + ' — نظرة سريعة');
+  const bar = bid('demoBar'); if (bar) bar.hidden = !isDemoOn();
+  const nl = bid('navLeads'); if (nl) nl.hidden = !S.settings.showLeads;
+  const c = bid('clientProj');
+  if (c) {
+    c.hidden = role !== 'client';
+    c.innerHTML = S.projects.map(p => `<option ${p === S.settings.clientProject ? 'selected' : ''}>${esc(p)}</option>`).join('');
+  }
+  const dot = bid('todayDot');
+  if (dot) {
+    const open = S.tasks.filter(t => t.status !== 'done');
+    const n = open.filter(t => relDays(t.due) < 0).length + open.filter(t => relDays(t.due) === 0).length + open.filter(t => t.awaitingOwner).length;
+    dot.hidden = n === 0; dot.textContent = n;
+  }
+}
+
+
+
+/* ---------- boot ---------- */
+load();
+upgradeCast();
+addDemoExtras();
+role = 'owner';
+renderAll();
+window.__board = { get S() { return S; }, renderAll, taskModal, personCard, exportJSON, bdTab, openPanel, closePanel, renderProjects };
+
+
+})();</script>
+</body>
+</html>
