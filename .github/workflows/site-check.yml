@@ -12,7 +12,11 @@ jobs:
           set -euo pipefail
           code=$(curl -s -o /tmp/p.html -w '%{http_code}' https://assmhamza.github.io/)
           bytes=$(wc -c < /tmp/p.html)
-          echo "status=$code bytes=$bytes"
+          echo "page status=$code bytes=$bytes"
           if [ "$code" != "200" ]; then echo "::error::site returned $code"; exit 1; fi
-          if ! grep -q "BUILD='" /tmp/p.html; then echo "::error::no BUILD marker in the page"; exit 1; fi
-          grep -o "BUILD='[a-z0-9]*'" /tmp/p.html | head -1
+          acode=$(curl -s -o /tmp/app.js -w '%{http_code}' https://assmhamza.github.io/app.js)
+          abytes=$(wc -c < /tmp/app.js)
+          echo "app.js status=$acode bytes=$abytes"
+          if [ "$acode" != "200" ]; then echo "::error::app.js returned $acode"; exit 1; fi
+          if ! grep -q "BUILD='" /tmp/app.js; then echo "::error::no BUILD marker in app.js"; exit 1; fi
+          grep -o "BUILD='[a-z0-9]*'" /tmp/app.js | head -1
