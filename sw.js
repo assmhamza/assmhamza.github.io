@@ -1,9 +1,33 @@
-// منصة البرمجة: service worker بسيط. الصفحة دايماً بتتحمّل من النت (علشان إشعار النسخة الجديدة يشتغل)، ومفيش تخزين لبيانات الطلبة.
-self.addEventListener('install',()=>self.skipWaiting());
-self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+// منصة البرمجة: service worker — تخزين هيكل التطبيق للأوفلاين + إشعارات
+const CACHE='app-shell-v1';
+const CORE=['./','./index.html','./app.css','./app.js','./vendor.js','./manifest.json','./icon-192.png','./fonts/f1.woff2','./fonts/f2.woff2','./fonts/f3.woff2','./fonts/f4.woff'];
+const OFFLINE='<html dir="rtl" lang="ar"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><body style="font-family:sans-serif;text-align:center;padding:40px"><h2>مفيش اتصال بالنت</h2><p>المنصة محتاجة نت. جرّب تاني لما النت يرجع.</p></body></html>';
+
+self.addEventListener('install',e=>{
+  e.waitUntil(caches.open(CACHE).then(c=>Promise.all(CORE.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()));
+});
+self.addEventListener('activate',e=>{
+  e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
+});
 self.addEventListener('fetch',e=>{
-  if(e.request.method!=='GET') return;
-  e.respondWith(fetch(e.request).catch(()=>new Response('<html dir="rtl" lang="ar"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><body style="font-family:sans-serif;text-align:center;padding:40px"><h2>مفيش اتصال بالنت</h2><p>المنصة محتاجة نت. جرّب تاني لما النت يرجع.</p></body></html>',{status:503,headers:{'Content-Type':'text/html; charset=utf-8'}})));
+  const req=e.request;
+  if(req.method!=='GET') return;
+  const u=new URL(req.url);
+  if(u.origin!==location.origin) return;
+  if(req.mode==='navigate'){
+    e.respondWith(fetch(req).then(r=>{
+      if(r&&r.ok){ const cp=r.clone(); caches.open(CACHE).then(c=>c.put('./index.html',cp)); }
+      return r;
+    }).catch(()=>caches.match('./index.html').then(h=>h||new Response(OFFLINE,{status:503,headers:{'Content-Type':'text/html; charset=utf-8'}}))));
+    return;
+  }
+  e.respondWith(caches.match(req,{ignoreSearch:true}).then(hit=>{
+    const net=fetch(req).then(r=>{
+      if(r&&r.ok){ const cp=r.clone(); caches.open(CACHE).then(c=>c.put(req,cp)); }
+      return r;
+    }).catch(()=>hit);
+    return hit||net;
+  }));
 });
 self.addEventListener('push',e=>{
   let d={}; try{ d=e.data?e.data.json():{}; }catch(x){}
