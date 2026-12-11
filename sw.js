@@ -1,5 +1,5 @@
 // منصة البرمجة: service worker — تخزين هيكل التطبيق للأوفلاين + إشعارات
-const CACHE='app-shell-v1';
+const CACHE='app-shell-v2';
 const CORE=['./','./index.html','./app.css','./app.js','./vendor.js','./manifest.json','./icon-192.png','./fonts/f1.woff2','./fonts/f2.woff2','./fonts/f3.woff2','./fonts/f4.woff'];
 const OFFLINE='<html dir="rtl" lang="ar"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><body style="font-family:sans-serif;text-align:center;padding:40px"><h2>مفيش اتصال بالنت</h2><p>المنصة محتاجة نت. جرّب تاني لما النت يرجع.</p></body></html>';
 
@@ -22,7 +22,7 @@ self.addEventListener('fetch',e=>{
     return;
   }
   e.respondWith(caches.match(req,{ignoreSearch:true}).then(hit=>{
-    const net=fetch(req).then(r=>{
+    const net=fetch(req,{cache:'reload'}).then(r=>{
       if(r&&r.ok){ const cp=r.clone(); caches.open(CACHE).then(c=>c.put(req,cp)); }
       return r;
     }).catch(()=>hit);
