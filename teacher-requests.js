@@ -32,32 +32,19 @@
       + '<div style="margin-top:8px">'+btns+'</div></div>';
   }
 
-  var ARCH_OPEN = false;
-
   function render(list){
     var host = document.getElementById('t-req-body');
     if(!host) return;
     list = list || [];
     var pend = list.filter(function(r){ return r.status === 'pending'; });
-    var arch = list.filter(function(r){ return r.status !== 'pending'; });
     var badge = document.getElementById('t-req-count');
     if(badge){
       badge.textContent = pend.length ? (pend.length + ' معلّق') : 'مفيش معلّق';
       badge.style.display = 'inline-block';
     }
-    var html = pend.length
+    host.innerHTML = pend.length
       ? pend.slice(0, 30).map(function(r){ return rowHTML(r, false); }).join('')
       : '<div class="mut" style="font-size:.9em">مفيش طلبات محتاجة إجراء.</div>';
-    if(arch.length){
-      html += '<div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px">'
-        + '<button class="btn sm sec" id="t-req-arch" type="button">السجل (' + arch.length + ')</button>'
-        + '<span class="mut" style="font-size:.8em">الطلبات اللي خلصت بتتحفظ هنا</span></div>';
-      if(ARCH_OPEN){
-        html += '<div id="t-req-arch-body" style="opacity:.9">'
-          + arch.slice(0, 30).map(function(r){ return rowHTML(r, true); }).join('') + '</div>';
-      }
-    }
-    host.innerHTML = html;
     Array.prototype.forEach.call(host.querySelectorAll('[data-ar-set]'), function(b){
       b.onclick = function(){
         b.disabled = true;
@@ -66,8 +53,6 @@
           .catch(function(){ b.disabled=false; });
       };
     });
-    var archBtn = document.getElementById('t-req-arch');
-    if(archBtn) archBtn.onclick = function(){ ARCH_OPEN = !ARCH_OPEN; render(list); };
   }
 
   function load(){
