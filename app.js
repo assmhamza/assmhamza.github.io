@@ -461,7 +461,7 @@ async function viewStudent(tab){
   const navTab=inLab?'lab':tab;
   S.tab=tab;
   const p=S.profile;
-  let tabs=[['home','الرئيسية','home'],['kirio','منصة كيريو','code'],['att','حضوري','att'],['grades','درجاتي','chart'],['exams','الاختبارات','book'],['mk','مراجعة الأخطاء','check'],['hw','الواجبات','clip'],['bank','بنك الأسئلة','book'],['fc','فلاش كاردز','spark'],['rank','الترتيب والشارات','medal'],['live','حصص أونلاين','play'],['lab','ورشة البرمجة','code'],['quiz','مسابقة مباشرة','star'],['oc','مسابقة مفتوحة','medal'],['daily','تحدي اليوم','spark'],['cert','شهاداتي','medal'],['idc','بطاقتي','user'],['ask','اسأل المدرس','chat'],['files','دروس المنهج','folder'],['ann','الإعلانات','mega']];
+  let tabs=[['home','الرئيسية','home'],['kirio','منصة كيريو','code'],['att','حضوري','att'],['grades','درجاتي','chart'],['files','دروس المنهج','folder'],['exams','الاختبارات','book'],['oc','مسابقة مفتوحة','medal'],['mk','مراجعة الأخطاء','check'],['hw','الواجبات','clip'],['bank','بنك الأسئلة','book'],['fc','فلاش كاردز','spark'],['rank','الترتيب والشارات','medal'],['live','حصص أونلاين','play'],['lab','ورشة البرمجة','code'],['quiz','مسابقة مباشرة','star'],['daily','تحدي اليوم','spark'],['cert','شهاداتي','medal'],['idc','بطاقتي','user'],['ask','اسأل المدرس','chat'],['ann','الإعلانات','mega']];
   tabs=tabs.filter(t=>t[0]==='home'||(t[0]==='lab'?LAB.length>0:!HID.includes(t[0])&&!(t[0]==='bank'&&HID.includes('qb'))));
   root.innerHTML=`
   ${heroHTML('أهلًا '+p.name.split(' ')[0]+' · '+(p.group_name?'شعبة '+p.group_name:S.brand.grade), true)}
@@ -1102,7 +1102,7 @@ async function doTeacherLogin(){
 }
 
 /* ================= teacher shell ================= */
-const TTABS=[['home','الرئيسية','home'],['kirio','منصة كيريو','code'],['fc','فلاش كاردز','spark'],['rv','بنك الأسئلة','book'],['students','الطلاب','users'],['att','الحضور','att'],['grades','الدرجات','chart'],['exams','الاختبارات','book'],['hw','الواجبات','clip'],['rank','الترتيب والشارات','medal'],['rep','تقرير أولياء الأمور','mega'],['week','تقرير الأسبوع','chart'],['an','التحليلات','chart'],['live','حصص أونلاين','play'],['quiz','مسابقة مباشرة','star'],['oc','مسابقة مفتوحة','medal'],['qbank','إضافة أسئلة التدريب','book'],['daily','تحدي اليوم (معاينة)','spark'],['proj','مشاريع الطلاب','palette'],['qa','الأسئلة','chat'],['files','دروس المنهج','folder'],['ann','الإعلانات','mega'],['settings','الإعدادات','gear'],['extras','إضافات','star']];
+const TTABS=[['home','الرئيسية','home'],['kirio','منصة كيريو','code'],['fc','فلاش كاردز','spark'],['rv','بنك الأسئلة','book'],['students','الطلاب','users'],['att','الحضور','att'],['grades','الدرجات','chart'],['files','دروس المنهج','folder'],['exams','الاختبارات','book'],['oc','مسابقة مفتوحة','medal'],['hw','الواجبات','clip'],['rank','الترتيب والشارات','medal'],['rep','تقرير أولياء الأمور','mega'],['week','تقرير الأسبوع','chart'],['an','التحليلات','chart'],['live','حصص أونلاين','play'],['quiz','مسابقة مباشرة','star'],['qbank','إضافة أسئلة التدريب','book'],['daily','تحدي اليوم (معاينة)','spark'],['proj','مشاريع الطلاب','palette'],['qa','الأسئلة','chat'],['ann','الإعلانات','mega'],['settings','الإعدادات','gear'],['extras','إضافات','star']];
 /* ===== مراجعة الأخطاء (الطالب) ===== */
 window.MK={rows:null,i:0,run:[]};
 async function sMistakes(body){
