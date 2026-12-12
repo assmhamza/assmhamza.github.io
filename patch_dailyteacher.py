@@ -1,17 +1,39 @@
-import base64, json, os, re, subprocess
-D = json.loads(base64.b64decode("eyJWRVIiOiAiMjAyNjEyMTJlIiwgIkJBREdFIjogIi8qINiy2LEg2KrYrdiv2YrYqyDYp9mE2YXZhti12Kkg4oCUINmK2LjZh9ixINij2YjZhCDZhdinINmK2YbYstmEINil2LXYr9in2LEg2KzYr9mK2K8g2YjZitmB2LbZhCDYuNin2YfYsSDZhNit2K8g2YXYpyDYp9mE2YXYs9iq2K7Yr9mFINmK2K/ZiNizICovXG4oZnVuY3Rpb24oKXtcbiAgdmFyIE1ZPScyMDI2MTIxMmUnO1xuICB2YXIgYnVzeT1mYWxzZTtcbiAgZnVuY3Rpb24gc2hvdygpe1xuICAgIGlmKGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCd1cGQtYmFkZ2UnKXx8YnVzeSkgcmV0dXJuO1xuICAgIHZhciBiPWRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2J1dHRvbicpO1xuICAgIGIuaWQ9J3VwZC1iYWRnZSc7IGIudHlwZT0nYnV0dG9uJztcbiAgICBiLnRleHRDb250ZW50PSfZgdmK2Ycg2YbYs9iu2Kkg2KzYr9mK2K/YqSDZhdmGINin2YTZhdmG2LXYqSDigJQg2KfYtti62Lcg2YfZhtinINmE2YTYqtit2K/ZitirJztcbiAgICBiLnN0eWxlLmNzc1RleHQ9J3Bvc2l0aW9uOmZpeGVkO2xlZnQ6NTAlO3RyYW5zZm9ybTp0cmFuc2xhdGVYKC01MCUpO2JvdHRvbToxNnB4O3otaW5kZXg6MjE0NzQ4MzAwMDttYXgtd2lkdGg6OTJ2dztwYWRkaW5nOjEycHggMThweDtib3JkZXI6MDtib3JkZXItcmFkaXVzOjE0cHg7YmFja2dyb3VuZDojMGVhNWU5O2NvbG9yOiNmZmY7Zm9udDo3MDAgMTVweC8xLjI1IHN5c3RlbS11aSwtYXBwbGUtc3lzdGVtLHNhbnMtc2VyaWY7Ym94LXNoYWRvdzowIDEwcHggMjZweCByZ2JhKDAsMCwwLC4zKTtjdXJzb3I6cG9pbnRlcic7XG4gICAgYi5vbmNsaWNrPWZ1bmN0aW9uKCl7XG4gICAgICBidXN5PXRydWU7IGIuZGlzYWJsZWQ9dHJ1ZTsgYi50ZXh0Q29udGVudD0n2KjZhtit2K/Zkdir4oCmJztcbiAgICAgIHZhciBkb25lPWZ1bmN0aW9uKCl7IHZhciB1PW5ldyBVUkwobG9jYXRpb24uaHJlZik7IHUuc2VhcmNoUGFyYW1zLnNldCgndicsRGF0ZS5ub3coKSk7IGxvY2F0aW9uLnJlcGxhY2UodS50b1N0cmluZygpKTsgfTtcbiAgICAgIGlmKHdpbmRvdy5jYWNoZXMmJmNhY2hlcy5rZXlzKXtcbiAgICAgICAgY2FjaGVzLmtleXMoKS50aGVuKGZ1bmN0aW9uKGtzKXsgcmV0dXJuIFByb21pc2UuYWxsKGtzLm1hcChmdW5jdGlvbihrKXsgcmV0dXJuIGNhY2hlcy5kZWxldGUoayk7IH0pKTsgfSkudGhlbihkb25lKS5jYXRjaChkb25lKTtcbiAgICAgIH0gZWxzZSB7IGRvbmUoKTsgfVxuICAgIH07XG4gICAgZG9jdW1lbnQuYm9keS5hcHBlbmRDaGlsZChiKTtcbiAgfVxuICBmdW5jdGlvbiByZWFkVmVyc2lvbih0eHQpe1xuICAgIHZhciB0PVN0cmluZyh0eHR8fCcnKS50cmltKCk7XG4gICAgdHJ5eyB2YXIgaj1KU09OLnBhcnNlKHQpOyBpZihqJiZqLnYpIHJldHVybiBTdHJpbmcoai52KTsgfWNhdGNoKGUpe31cbiAgICB2YXIgbT10Lm1hdGNoKC9cInZcIlxccyo6XFxzKlwiKFteXCJdKylcIi8pOyBpZihtKSByZXR1cm4gbVsxXTtcbiAgICBpZigvXltBLVphLXowLTkuXy1dezEsNDB9JC8udGVzdCh0KSkgcmV0dXJuIHQ7XG4gICAgcmV0dXJuICcnO1xuICB9XG4gIGZ1bmN0aW9uIGNoZWNrKCl7XG4gICAgaWYoIWRvY3VtZW50LmJvZHkpIHJldHVybjtcbiAgICBmZXRjaCgndmVyc2lvbi5qc29uP189JytEYXRlLm5vdygpLHtjYWNoZTonbm8tc3RvcmUnfSkudGhlbihmdW5jdGlvbihyKXsgcmV0dXJuIHIudGV4dCgpOyB9KS50aGVuKGZ1bmN0aW9uKHR4dCl7XG4gICAgICB2YXIgdj1yZWFkVmVyc2lvbih0eHQpO1xuICAgICAgaWYodiAmJiB2IT09TVkpIHNob3coKTtcbiAgICB9KS5jYXRjaChmdW5jdGlvbigpe30pO1xuICB9XG4gIGRvY3VtZW50LmFkZEV2ZW50TGlzdGVuZXIoJ3Zpc2liaWxpdHljaGFuZ2UnLGZ1bmN0aW9uKCl7IGlmKCFkb2N1bWVudC5oaWRkZW4pIGNoZWNrKCk7IH0pO1xuICB3aW5kb3cuYWRkRXZlbnRMaXN0ZW5lcignZm9jdXMnLGNoZWNrKTtcbiAgc2V0SW50ZXJ2YWwoY2hlY2ssNjAwMDApO1xuICBpZihkb2N1bWVudC5yZWFkeVN0YXRlPT09J2xvYWRpbmcnKSBkb2N1bWVudC5hZGRFdmVudExpc3RlbmVyKCdET01Db250ZW50TG9hZGVkJyxjaGVjayk7IGVsc2UgY2hlY2soKTtcbn0pKCk7XG4ifQ==").decode("utf-8"))
+import base64, json, os, re, subprocess, urllib.request
+D = json.loads(base64.b64decode("eyJWRVIiOiAiMjAyNjEyMTJmIiwgIkNTUyI6ICJcbi8qINiu2LfZiNi3INin2YTZh9mK2LHZiDog2LnZhtmI2KfZhiBSdWJpayBCbGFjayArINiz2LfYsSDYp9mE2KrYudix2YrZgSBFbCBNZXNzaXJpICovXG5AZm9udC1mYWNle2ZvbnQtZmFtaWx5OidFbE1lc3NpcmknO3NyYzp1cmwoL2ZvbnRzL2Y1LndvZmYyKSBmb3JtYXQoJ3dvZmYyJyk7Zm9udC13ZWlnaHQ6NDAwIDcwMDtmb250LXN0eWxlOm5vcm1hbDtmb250LWRpc3BsYXk6c3dhcH1cbi5oZXJvIC50aHUtdGl0bGV7Zm9udC1mYW1pbHk6J1J1YmlrWCcsJ1NlZ29lIFVJJyxUYWhvbWEsc2Fucy1zZXJpZiFpbXBvcnRhbnQ7Zm9udC13ZWlnaHQ6OTAwIWltcG9ydGFudDtsZXR0ZXItc3BhY2luZzowfVxuLmhlcm8gLnRyb2xle2ZvbnQtZmFtaWx5OidFbE1lc3NpcmknLCdTZWdvZSBVSScsVGFob21hLHNhbnMtc2VyaWYhaW1wb3J0YW50fVxuIn0=").decode("utf-8"))
 VER = D["VER"]
-open("update-badge.js", "w", encoding="utf-8").write(D["BADGE"])
+urls = ["https://fonts.gstatic.com/s/elmessiri/v25/K2F0fZBRmr9vQ1pHEey6MoiAAhLz.woff2",
+        "https://fonts.gstatic.com/s/elmessiri/v25/K2F0fZBRmr9vQ1pHEey6MoiAAhLz.woff2?x=1"]
+os.makedirs("fonts", exist_ok=True)
+if not (os.path.exists("fonts/f5.woff2") and os.path.getsize("fonts/f5.woff2") > 10000):
+    ok = False
+    for u in urls:
+        try:
+            data = urllib.request.urlopen(u, timeout=40).read()
+            if len(data) > 10000:
+                open("fonts/f5.woff2", "wb").write(data)
+                print("font downloaded", len(data)); ok = True; break
+        except Exception as e:
+            print("font download failed:", e)
+    assert ok, "could not fetch El Messiri woff2"
+print("font size:", os.path.getsize("fonts/f5.woff2"))
+c = open("app.css", encoding="utf-8").read()
+if "font-family:'ElMessiri'" in c:
+    print("app.css: fonts already added")
+else:
+    open("app.css", "w", encoding="utf-8").write(c + "\n" + D["CSS"])
+    print("app.css: fonts added, bytes", len(c) + len(D["CSS"]))
 open("version.json", "w", encoding="utf-8").write('{"v":"' + VER + '"}')
+ub = open("update-badge.js", encoding="utf-8").read()
+open("update-badge.js", "w", encoding="utf-8").write(re.sub(r"var MY='[^']*'", "var MY='" + VER + "'", ub))
 h = open("index.html", encoding="utf-8").read()
 assets = ("app.css", "vendor.js", "app.js", "access-help.js", "teacher-requests.v2.js", "update-badge.js")
 for f in assets:
     h = re.sub(r'((?:src|href)=")' + re.escape(f) + r'(?:\?v=[^"]*)?(")', lambda m: m.group(1) + f + "?v=" + VER + m.group(2), h)
 open("index.html", "w", encoding="utf-8").write(h)
-print("version.json:", open("version.json").read(), "| tags:", h.count("?v=" + VER), "| MY ok:", ("var MY='" + VER + "'") in D["BADGE"])
+print("version:", open("version.json").read(), "| tags:", h.count("?v=" + VER))
 subprocess.run(["git","config","user.email","assmhamza@users.noreply.github.com"], check=True)
 subprocess.run(["git","config","user.name","assmhamza"], check=True)
 subprocess.run(["git","add","-A"], check=True)
-subprocess.run(["git","commit","-m","fix: version.json صالح كـJSON + قارئ الإصدار يقبل الصيغتين"], check=True)
+subprocess.run(["git","commit","-m","feat: Rubik Black لعنوان الغلاف + El Messiri لسطر التعريف"], check=True)
 subprocess.run(["git","push"], check=True)
 print("DONE")
