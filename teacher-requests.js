@@ -14,7 +14,7 @@
 
   function kindLabel(k){ return k==='pin' ? 'نسيت الرقم السري' : 'حساب مش مفعّل'; }
 
-  function rowHTML(r){
+  function rowHTML(r, archive){
     var st = r.status==='pending' ? '<span class="badge" style="background:#fef3c7;color:#92400e">معلّق</span>'
            : r.status==='done' ? '<span class="badge g">تم</span>'
            : '<span class="badge" style="background:#fee2e2;color:#991b1b">مرفوض</span>';
@@ -32,14 +32,32 @@
       + '<div style="margin-top:8px">'+btns+'</div></div>';
   }
 
+  var ARCH_OPEN = false;
+
   function render(list){
     var host = document.getElementById('t-req-body');
     if(!host) return;
-    if(!list || !list.length){ host.innerHTML='<div class="mut" style="font-size:.9em">مفيش طلبات دلوقتي.</div>'; return; }
-    var pend = list.filter(function(r){ return r.status==='pending'; }).length;
+    list = list || [];
+    var pend = list.filter(function(r){ return r.status === 'pending'; });
+    var arch = list.filter(function(r){ return r.status !== 'pending'; });
     var badge = document.getElementById('t-req-count');
-    if(badge){ badge.textContent = pend ? (pend + ' معلّق') : 'مفيش معلّق'; badge.style.display='inline-block'; }
-    host.innerHTML = list.slice(0,30).map(rowHTML).join('');
+    if(badge){
+      badge.textContent = pend.length ? (pend.length + ' معلّق') : 'مفيش معلّق';
+      badge.style.display = 'inline-block';
+    }
+    var html = pend.length
+      ? pend.slice(0, 30).map(function(r){ return rowHTML(r, false); }).join('')
+      : '<div class="mut" style="font-size:.9em">مفيش طلبات محتاجة إجراء.</div>';
+    if(arch.length){
+      html += '<div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px">'
+        + '<button class="btn sm sec" id="t-req-arch" type="button">السجل (' + arch.length + ')</button>'
+        + '<span class="mut" style="font-size:.8em">الطلبات اللي خلصت بتتحفظ هنا</span></div>';
+      if(ARCH_OPEN){
+        html += '<div id="t-req-arch-body" style="opacity:.9">'
+          + arch.slice(0, 30).map(function(r){ return rowHTML(r, true); }).join('') + '</div>';
+      }
+    }
+    host.innerHTML = html;
     Array.prototype.forEach.call(host.querySelectorAll('[data-ar-set]'), function(b){
       b.onclick = function(){
         b.disabled = true;
@@ -48,6 +66,8 @@
           .catch(function(){ b.disabled=false; });
       };
     });
+    var archBtn = document.getElementById('t-req-arch');
+    if(archBtn) archBtn.onclick = function(){ ARCH_OPEN = !ARCH_OPEN; render(list); };
   }
 
   function load(){
@@ -63,7 +83,7 @@
     host.insertAdjacentHTML('afterbegin',
       '<div class="card" id="t-req-card" style="margin-bottom:14px">'
       + '<div class="sec-title" style="display:flex;justify-content:space-between;align-items:center;gap:8px">'
-      + '<span style="display:flex;align-items:center;gap:8px"><span class="tic">✉</span><h2 class="h3k" style="margin:0">طلبات الطلاب</span>'
+      + '<span style="display:flex;align-items:center;gap:8px"><span class="tic">✉</span><h2 class="h3k" style="margin:0">طلبات الطلاب</h2></span>'
       + '<span class="badge" id="t-req-count" style="display:none"></span></div>'
       + '<div id="t-req-body"><div class="mut" style="font-size:.9em">بنحمّل الطلبات…</div></div></div>');
     load();
