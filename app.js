@@ -359,10 +359,10 @@ function viewStudentAuth(mode){
       <div class="hint" style="background:#fef3c7;border:1.5px solid #fde68a;border-radius:10px;padding:9px 12px;margin-bottom:10px">مهم: احفظ <b>اسمك زي ما بتكتبه بالظبط</b> و<b>الرقم السري</b>، لأنك هتدخل بيهم على المنصة كل مرة ومن أي جهاز.</div>
       <div class="field"><label>الاسم بالكامل</label><input id="f-name" placeholder="مثال: أحمد محمد علي" autocomplete="name"></div>
       <div class="field"><label>الشعبة / المجموعة</label><select id="f-group">${groupOpts}</select></div>
-      <div class="field"><label>رقم الموبايل (اختياري)</label><input id="f-phone" inputmode="tel" placeholder="01xxxxxxxxx"></div>
-      <div class="field"><label>رقم سري (4 أرقام أو أكثر)</label><input id="f-pin" type="password" inputmode="numeric" placeholder="تحفظه عندك وتدخل به من أي جهاز">
+      <div class="field"><label>رقم الموبايل (اختياري)</label><input id="f-phone" inputmode="tel" autocomplete="tel" maxlength="15" placeholder="01xxxxxxxxx"></div>
+      <div class="field"><label>رقم سري (4 أرقام أو أكثر)</label><input id="f-pin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="تحفظه عندك وتدخل به من أي جهاز">
       <div class="hint">الرقم السري ده اللي هتدخل بيه بعد كده، احفظه كويس.</div></div>
-      <div class="field"><label>تأكيد الرقم السري</label><input id="f-pin2" type="password" inputmode="numeric"></div>
+      <div class="field"><label>تأكيد الرقم السري</label><input id="f-pin2" type="password" inputmode="numeric" autocomplete="new-password"></div>
       <button class="btn" id="btn-reg" onclick="doRegister()">${ic('check',18)} إنشاء الحساب</button>
       `:`
       <div class="field"><label>الاسم بالكامل (زي ما سجلت بالظبط)</label><input id="f-name"></div>
@@ -386,12 +386,15 @@ async function ensureAnon(){
 async function doRegister(){
   const name=v('f-name').trim(), group=v('f-group'), phone=v('f-phone').trim(), pin=v('f-pin'), pin2=v('f-pin2');
   const ne=L.validateName(name); if(ne) return toast(ne,true);
+  const ph=phone.replace(/[^0-9]/g,'');
+  if(phone && !/^[0-9]{10,15}$/.test(ph)) return toast('رقم الموبايل لازم يكون أرقام بس (١١ رقم مثلًا) — أو سيبه فاضي',true);
   const pe=L.validatePin(pin); if(pe) return toast(pe,true);
+  if(!pin2) return toast('اكتب تأكيد الرقم السري',true);
   if(pin!==pin2) return toast('الرقم السري وتأكيده مش متطابقين',true);
   const b=document.getElementById('btn-reg'); b.disabled=true; b.innerHTML='<span class="spin"></span>';
   try{
     await ensureAnon();
-    const r = await api(sb.rpc('register_student',{p_name:name,p_group:group,p_phone:phone,p_pin:pin}));
+    const r = await api(sb.rpc('register_student',{p_name:name,p_group:group,p_phone:ph,p_pin:pin}));
     if(!r.ok){
       if(r.error==='name_taken') throw new Error('الاسم ده متسجل قبل كده. لو ده إنت، ادخل من "عندي حساب". لو مش إنت، كلّم المدرس.');
       if(r.error==='closed') throw new Error('التسجيل الجديد مقفول حاليًا. كلّم المدرس.');
@@ -461,7 +464,7 @@ async function viewStudent(tab){
   const navTab=inLab?'lab':tab;
   S.tab=tab;
   const p=S.profile;
-  let tabs=[['home','الرئيسية','home'],['kirio','منصة كيريو','code'],['att','حضوري','att'],['grades','درجاتي','chart'],['files','دروس المنهج','folder'],['exams','الاختبارات','book'],['oc','مسابقة مفتوحة','medal'],['mk','مراجعة الأخطاء','check'],['hw','الواجبات','clip'],['bank','بنك الأسئلة','book'],['fc','فلاش كاردز','spark'],['rank','الترتيب والشارات','medal'],['live','حصص أونلاين','play'],['lab','ورشة البرمجة','code'],['quiz','مسابقة مباشرة','star'],['daily','تحدي اليوم','spark'],['cert','شهاداتي','medal'],['idc','بطاقتي','user'],['ask','اسأل المدرس','chat'],['ann','الإعلانات','mega']];
+  let tabs=[['home','الرئيسية','home'],['kirio','منصة كيريو','code'],['att','حضوري','att'],['grades','درجاتي','chart'],['rank','الترتيب والشارات','medal'],['files','دروس المنهج','folder'],['exams','الاختبارات','book'],['oc','مسابقة مفتوحة','medal'],['mk','مراجعة الأخطاء','check'],['hw','الواجبات','clip'],['bank','بنك الأسئلة','book'],['fc','فلاش كاردز','spark'],['live','حصص أونلاين','play'],['lab','ورشة البرمجة','code'],['quiz','مسابقة مباشرة','star'],['daily','تحدي اليوم','spark'],['cert','شهاداتي','medal'],['idc','بطاقتي','user'],['ask','اسأل المدرس','chat'],['ann','الإعلانات','mega']];
   tabs=tabs.filter(t=>t[0]==='home'||(t[0]==='lab'?LAB.length>0:!HID.includes(t[0])&&!(t[0]==='bank'&&HID.includes('qb'))));
   root.innerHTML=`
   ${heroHTML('أهلًا '+p.name.split(' ')[0]+' · '+(p.group_name?'شعبة '+p.group_name:S.brand.grade), true)}
@@ -1102,7 +1105,7 @@ async function doTeacherLogin(){
 }
 
 /* ================= teacher shell ================= */
-const TTABS=[['home','الرئيسية','home'],['kirio','منصة كيريو','code'],['fc','فلاش كاردز','spark'],['rv','بنك الأسئلة','book'],['students','الطلاب','users'],['att','الحضور','att'],['grades','الدرجات','chart'],['files','دروس المنهج','folder'],['exams','الاختبارات','book'],['oc','مسابقة مفتوحة','medal'],['hw','الواجبات','clip'],['rank','الترتيب والشارات','medal'],['rep','تقرير أولياء الأمور','mega'],['week','تقرير الأسبوع','chart'],['an','التحليلات','chart'],['live','حصص أونلاين','play'],['quiz','مسابقة مباشرة','star'],['qbank','إضافة أسئلة التدريب','book'],['daily','تحدي اليوم (معاينة)','spark'],['proj','مشاريع الطلاب','palette'],['qa','الأسئلة','chat'],['ann','الإعلانات','mega'],['settings','الإعدادات','gear'],['extras','إضافات','star']];
+const TTABS=[['home','الرئيسية','home'],['kirio','منصة كيريو','code'],['fc','فلاش كاردز','spark'],['rv','بنك الأسئلة','book'],['students','الطلاب','users'],['att','الحضور','att'],['grades','الدرجات','chart'],['rank','الترتيب والشارات','medal'],['files','دروس المنهج','folder'],['exams','الاختبارات','book'],['oc','مسابقة مفتوحة','medal'],['hw','الواجبات','clip'],['rep','تقرير أولياء الأمور','mega'],['week','تقرير الأسبوع','chart'],['an','التحليلات','chart'],['live','حصص أونلاين','play'],['quiz','مسابقة مباشرة','star'],['qbank','إضافة أسئلة التدريب','book'],['daily','تحدي اليوم (معاينة)','spark'],['proj','مشاريع الطلاب','palette'],['qa','الأسئلة','chat'],['ann','الإعلانات','mega'],['settings','الإعدادات','gear'],['extras','إضافات','star']];
 /* ===== مراجعة الأخطاء (الطالب) ===== */
 window.MK={rows:null,i:0,run:[]};
 async function sMistakes(body){
