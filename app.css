@@ -663,3 +663,8 @@ html[data-theme] .ex-th-pill{background:rgba(168,85,247,.22);color:#ddd6fe}
 .sotw-grid .sotw .win>span{font-size:16px!important}
 .sotw-grid .sotw .sp{display:none}
 @media (max-width:430px){.sotw-grid{gap:8px}.sotw-grid .sotw{padding:9px 8px 7px}.sotw-grid .sotw .win b{font-size:12.5px}.sotw-grid .sotw>.row>div>div:first-child{font-size:13.5px!important}}
+
+/* خطوط الهيرو: عنوان Rubik Black + سطر التعريف El Messiri */
+@font-face{font-family:'ElMessiri';src:url(/fonts/f5.woff2) format('woff2');font-weight:400 700;font-style:normal;font-display:swap}
+.hero .thu-title{font-family:'RubikX','Segoe UI',Tahoma,sans-serif!important;font-weight:900!important;letter-spacing:0}
+.hero .trole{font-family:'ElMessiri','Segoe UI',Tahoma,sans-serif!important}
