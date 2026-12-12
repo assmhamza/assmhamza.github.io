@@ -1,6 +1,6 @@
 /* زر تحديث المنصة — يظهر أول ما ينزل إصدار جديد ويفضل ظاهر لحد ما المستخدم يدوس */
 (function(){
-  var MY='20261212d';
+  var MY='20261212e';
   var busy=false;
   function show(){
     if(document.getElementById('upd-badge')||busy) return;
@@ -17,14 +17,22 @@
     };
     document.body.appendChild(b);
   }
+  function readVersion(txt){
+    var t=String(txt||'').trim();
+    try{ var j=JSON.parse(t); if(j&&j.v) return String(j.v); }catch(e){}
+    var m=t.match(/"v"\s*:\s*"([^"]+)"/); if(m) return m[1];
+    if(/^[A-Za-z0-9._-]{1,40}$/.test(t)) return t;
+    return '';
+  }
   function check(){
     if(!document.body) return;
-    fetch('version.json?_='+Date.now(),{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
-      if(j && j.v && j.v!==MY) show();
+    fetch('version.json?_='+Date.now(),{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(txt){
+      var v=readVersion(txt);
+      if(v && v!==MY) show();
     }).catch(function(){});
   }
   document.addEventListener('visibilitychange',function(){ if(!document.hidden) check(); });
   window.addEventListener('focus',check);
-  setInterval(check,120000);
+  setInterval(check,60000);
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',check); else check();
 })();
