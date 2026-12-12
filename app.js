@@ -137,7 +137,7 @@ function pwaCardHTML(){
   return `<div class="pwacard pwamini" id="pwa-card"><span class="pic">${ic('mobile',20)}</span><div class="grow" style="min-width:0"><b>ثبّت المنصة على موبايلك</b></div><button class="pbtn" onclick="pwaInstall()">${ic('dl',15)} ثبّت</button><button class="pclose" aria-label="إغلاق" onclick="pwaDismiss()">×</button></div>`;
 }
 function pwaInject(body){ try{ if(!body||!body.isConnected||document.getElementById('pwa-card')) return; const h=pwaCardHTML(); if(h) body.insertAdjacentHTML('afterbegin',h); }catch(e){} }
-if('serviceWorker' in navigator && /\.github\.io$/.test(location.hostname)) window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+/* الأوفلاين وال-service worker اتشالوا — التحديث بييجي من الشبكة مباشرة */
 function footHTML(){
   return `<div class="foot"><div class="fline"></div>
     إعداد وتطوير <b>${esc(S.brand.name)}</b><br>معلم البرمجة والذكاء الاصطناعي بمدرسة قطور الثانوية المشتركة<br>مدرب مايكروسوفت المعتمد ومبرمج ومصمم جرافيك
@@ -4800,7 +4800,7 @@ async function tPushSend(kind,title,body,group){
     const j=await r.json().catch(()=>null);
     if(j&&j.ok) toast('اتبعت إشعار لـ '+j.sent+' طالب'); }catch(e){}
 }
-function pushSupported(){ return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&/\.github\.io$/.test(location.hostname); }
+function pushSupported(){ return false; }
 function pushIsIos(){ return /iphone|ipad|ipod/i.test(navigator.userAgent); }
 function pushStandalone(){ return window.matchMedia('(display-mode: standalone)').matches||navigator.standalone; }
 async function sPushCard(body){

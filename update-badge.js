@@ -1,6 +1,6 @@
 /* زر تحديث المنصة — يظهر أول ما ينزل إصدار جديد ويفضل ظاهر لحد ما المستخدم يدوس */
 (function(){
-  var MY='20261212c';
+  var MY='20261212d';
   var busy=false;
   function show(){
     if(document.getElementById('upd-badge')||busy) return;
