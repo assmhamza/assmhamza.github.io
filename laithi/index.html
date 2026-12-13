@@ -284,6 +284,39 @@ footer{border-top:1px solid var(--line2);color:var(--mut2)}
 }
 @media(max-width:819px){.chips{justify-content:flex-start}}
 
+
+/* ===== قائمة يمين ===== */
+.layout{display:flex;gap:22px;align-items:flex-start}
+.menu{order:-1;flex:0 0 258px;background:#fff;border:1px solid rgba(18,59,44,.13);border-radius:14px;
+  padding:10px 10px 12px;box-shadow:0 1px 2px rgba(18,59,44,.05),0 8px 20px rgba(18,59,44,.04);
+  position:sticky;top:74px;align-self:flex-start;max-height:calc(100vh - 190px);overflow:auto;scrollbar-width:thin}
+.menuHead{display:flex;align-items:center;justify-content:space-between;padding:2px 6px 10px;font-size:12.5px;font-weight:700;color:#123B2C}
+.menuClose{display:none;width:30px;height:30px;border-radius:8px;border:1px solid rgba(18,59,44,.14);color:#33463C;font-size:18px;line-height:1}
+.msub{margin:10px 0 4px;padding:0 10px;font-size:10.5px;font-weight:700;color:#7A5D18;letter-spacing:.05em}
+.mitem{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:9px 10px;border-radius:9px;
+  font-size:13px;color:#23342B;text-align:right;background:none;border:0}
+.mitem span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mitem b{font-weight:600;color:#7A5D18;font-size:11.5px;flex:0 0 auto}
+.mitem:hover{background:rgba(169,131,47,.08)}
+.mitem[aria-current=true]{background:linear-gradient(180deg,rgba(169,131,47,.16),rgba(169,131,47,.06));color:#123B2C;box-shadow:inset -3px 0 0 #A9832F}
+.mitem.all{border:1px solid rgba(169,131,47,.40);margin-bottom:2px}
+.menuBtn{display:none;align-items:center;gap:7px;height:38px;padding:0 12px;border-radius:10px;border:1px solid rgba(169,131,47,.45);
+  color:#7A5D18;font-size:12.5px;font-weight:600;background:#fff;margin-bottom:8px}
+.menuBtn svg{width:16px;height:16px;stroke:currentColor}
+.scrim{display:none}
+@media(max-width:899px){
+  .menuBtn{display:inline-flex}
+  .layout{display:block}
+  .menu{position:fixed;top:0;right:0;bottom:auto;left:auto;width:min(86vw,340px);height:100vh;max-height:100vh;z-index:80;
+    border-radius:0;border-left:1px solid rgba(18,59,44,.13);transform:translateX(104%);transition:transform .22s ease;
+    padding:14px 12px calc(18px + env(safe-area-inset-bottom));box-shadow:-10px 0 34px rgba(18,59,44,.16)}
+  .menu.open{transform:none}
+  .menuClose{display:block}
+  body.menu-open{overflow:hidden}
+  .scrim{display:block;position:fixed;inset:0;background:rgba(18,59,44,.34);z-index:75;opacity:0;pointer-events:none;transition:opacity .2s}
+  .scrim.show{opacity:1;pointer-events:auto}
+}
+
 </style>
 </head>
 <body>
@@ -312,12 +345,12 @@ footer{border-top:1px solid var(--line2);color:var(--mut2)}
 
 <div class="toolbar">
   <div class="wrap">
+    <button class="menuBtn" id="menuBtn" aria-label="القوائم"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>القوائم</span></button>
     <div class="search">
       <input id="q" type="search" inputmode="search" placeholder="ابحث في السور أو الأماكن أو السنوات…" aria-label="بحث في التلاوات">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
     </div>
-    <div class="chips" id="placeChips" role="group" aria-label="الأماكن"></div>
-    <div class="chips occ" id="occChips" role="group" aria-label="المناسبات"></div>
+    
   </div>
 </div>
 
@@ -326,7 +359,14 @@ footer{border-top:1px solid var(--line2);color:var(--mut2)}
   <div class="picks" id="picks"></div>
 </div>
 
-<main class="wrap" id="list"><noscript><p style="padding:24px 0;color:#9a948a">تحتاج هذه الصفحة إلى JavaScript للعمل.</p></noscript></main>
+<div class="layout wrap">
+  <aside class="menu" id="menu" aria-label="القوائم">
+    <div class="menuHead"><span>القوائم</span><button class="menuClose" id="menuClose" aria-label="إغلاق">&times;</button></div>
+    <nav id="menuList"></nav>
+  </aside>
+  <main id="list"><noscript><p style="padding:24px 0;color:#5E6B62">تحتاج هذه الصفحة إلى JavaScript للعمل.</p></noscript></main>
+</div>
+<div class="scrim" id="scrim"></div>
 
 <div class="wrap">
   <footer id="foot"></footer>
@@ -358,6 +398,7 @@ footer{border-top:1px solid var(--line2);color:var(--mut2)}
 <audio id="au" preload="none" playsinline></audio>
 
 <script>
+
 /* ====== إعدادات الصفحة — العنوان والنعت في مكان واحد ====== */
 var SITE = {
   kicker:'تلاوات',
@@ -397,8 +438,16 @@ function norm(t){ return String(t||'').toLowerCase().replace(/[\u064B-\u065F\u06
 var placeCount={}, PLACES=[];
 var state={view:'all', pl:'all', q:'', list:[], cur:-1, secRows:{}};
 var au=document.getElementById('au');
-var elList=document.getElementById('list'), elPlace=document.getElementById('placeChips'), elQ=document.getElementById('q');
-var elOcc=document.getElementById('occChips');
+var elList=document.getElementById('list'), elQ=document.getElementById('q');
+var elMenu=document.getElementById('menu'), elMenuList=document.getElementById('menuList'),
+    elScrim=document.getElementById('scrim'), elMenuBtn=document.getElementById('menuBtn'),
+    elMenuClose=document.getElementById('menuClose');
+var _menuHome=null;
+function openMenu(){ if(!elMenu) return;
+  if(!_menuHome && elMenu.parentElement && elMenu.parentElement!==document.body){ _menuHome={p:elMenu.parentElement,n:elMenu.nextSibling}; document.body.appendChild(elMenu); if(elScrim) document.body.appendChild(elScrim); }
+  elMenu.classList.add('open'); if(elScrim) elScrim.classList.add('show'); document.body.classList.add('menu-open'); }
+function closeMenu(){ if(!elMenu) return; elMenu.classList.remove('open'); if(elScrim) elScrim.classList.remove('show'); document.body.classList.remove('menu-open');
+  if(_menuHome){ _menuHome.p.insertBefore(elMenu, _menuHome.n); if(elScrim) _menuHome.p.insertBefore(elScrim, _menuHome.n); _menuHome=null; } }
 
 function playIcon(on){ return on? '<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>'
   : '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>'; }
@@ -567,15 +616,21 @@ function renderIndex(){
     if(g){ state.view='place'; state.pl=g.getAttribute('data-gopl'); refresh(); scrollToList(); }
   });
 }
-function renderChips(){
-  var h='<button class="chip" data-pl="all" aria-pressed="'+(state.view==='all')+'">كل التلاوات <b>'+ar(grp(META.concerts||DATA.length))+'</b></button>';
-  PLACES.slice(0,12).forEach(function(p){
-    h+='<button class="chip" data-pl="'+esc(p)+'" aria-pressed="'+(state.view==='place'&&state.pl===p)+'">'+esc(p)+' <b>'+ar(placeCount[p])+'</b></button>';
-  });
-  h+='<button class="chip" data-pl="__idx" aria-pressed="'+(state.view==='index')+'">كل الأماكن ('+ar(PLACES.length)+')</button>';
-  h+='<button class="chip" data-pl="'+UNKNOWN+'" aria-pressed="'+(state.view==='unknown')+'">'+UNKNOWN+' <b>'+ar(placeCount[UNKNOWN]||0)+'</b></button>';
-  elPlace.innerHTML=h;
-  if(elOcc) elOcc.style.display='none';
+function menuItem(label,count,pl,cur){
+  return '<button class="mitem'+(pl==='all'?' all':'')+'" data-pl="'+esc(pl)+'" aria-current="'+(cur?'true':'false')+'">'+
+    '<span>'+esc(label)+'</span><b>'+ar(count)+'</b></button>';
+}
+function renderMenu(){
+  if(!elMenuList) return;
+  var top=PLACES.slice(0,3), rest=PLACES.slice(3,42), h='';
+  h+=menuItem('كل التلاوات',META.concerts||DATA.length,'all',state.view==='all');
+  h+='<div class="msub">الأماكن</div>';
+  top.forEach(function(p){ h+=menuItem(p,placeCount[p],p,state.view==='place'&&state.pl===p); });
+  if(rest.length) h+='<div class="msub">بقية الأماكن</div>';
+  rest.forEach(function(p){ h+=menuItem(p,placeCount[p],p,state.view==='place'&&state.pl===p); });
+  h+=menuItem(UNKNOWN,placeCount[UNKNOWN]||0,UNKNOWN,state.view==='unknown');
+  h+=menuItem('كل الأماكن ('+ar(PLACES.length)+')',PLACES.length,'__idx',state.view==='index');
+  elMenuList.innerHTML=h;
 }
 function niceTitle(r){ return r && /[\u0621-\u064A]/.test(r.t) && !/[A-Za-z]{6,}/.test(r.t) && r.t.length<=60 && !/جيجا|ميجا|مجموعة|تحميل/.test(r.t); }
 function renderPicks(){
@@ -612,7 +667,7 @@ function buildList(){
     return true;
   });
 }
-function refresh(){ buildList(); renderChips(); renderRows(); syncNav(); }
+function refresh(){ buildList(); renderMenu(); renderRows(); syncNav(); }
 function scrollToList(){ var tb=document.querySelector('.toolbar'); var th=tb?tb.getBoundingClientRect().height:0; var y=elList.getBoundingClientRect().top+window.scrollY-th-72; window.scrollTo({top:y<0?0:y,behavior:'smooth'}); }
 
 var curIdx=-1;
@@ -758,15 +813,19 @@ elList.addEventListener('click',function(ev){
   var pb=ev.target.closest('[data-play]'); if(pb){ play(+pb.getAttribute('data-play')); return; }
   var mb=ev.target.closest('[data-more]'); if(!mb) return;
 });
-elPlace.addEventListener('click',function(ev){
+elMenuList.addEventListener('click',function(ev){
   var c=ev.target.closest('[data-pl]'); if(!c) return;
   var v=c.getAttribute('data-pl');
   if(v==='all'){ state.view='all'; state.pl='all'; }
   else if(v==='__idx'){ state.view='index'; }
   else if(v===UNKNOWN){ state.view='unknown'; state.pl=UNKNOWN; }
   else { state.view='place'; state.pl=v; }
-  refresh(); scrollToList();
+  refresh(); closeMenu(); scrollToList();
 });
+if(elMenuBtn) elMenuBtn.addEventListener('click',openMenu);
+if(elMenuClose) elMenuClose.addEventListener('click',closeMenu);
+if(elScrim) elScrim.addEventListener('click',closeMenu);
+document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeMenu(); });
 document.getElementById('picks').addEventListener('click',function(ev){
   var b=ev.target.closest('[data-pick]'); if(!b) return;
   var id=b.getAttribute('data-pick');
