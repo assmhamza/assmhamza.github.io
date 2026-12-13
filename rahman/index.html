@@ -79,7 +79,7 @@ footer a{color:var(--pri);text-decoration:none}
 .lw .w{opacity:.13;transition:opacity .18s,color .18s}
 .lw .w.ok{opacity:1;color:#15803d}
 .lw .w.cur{opacity:.5;border-bottom:2px dotted #4f46e5}
-.lw .w.bad{opacity:1;color:#b45309;background:#fdf1d8;border-radius:6px;box-shadow:0 0 0 3px #fdf1d8}
+.lw .w.bad{opacity:1;color:#dc2626;background:#fee2e2;border-radius:6px;box-shadow:0 0 0 3px #fee2e2;font-weight:700}
 .lstat{font-size:12.5px;color:var(--mut);font-weight:700;margin-top:8px;display:flex;align-items:center;gap:7px;min-height:18px}
 .lstat.live:before{content:'';width:9px;height:9px;border-radius:50%;background:#dc2626;animation:pulse 1.1s infinite}
 .lstat.warn{color:#b45309}
@@ -98,7 +98,7 @@ footer a{color:var(--pri);text-decoration:none}
 .lp.hide .lw .w{opacity:1;color:transparent;border-bottom:1px dashed #b9c4dc;background:#f1f4fb;border-radius:6px;box-shadow:0 0 0 2px #f1f4fb}
 .lp.hide .lw .w.ok{color:#15803d;background:transparent;box-shadow:none;border-bottom-color:transparent}
 .lp.hide .lw .w.cur{color:transparent;background:#e7ecff;box-shadow:0 0 0 2px #e7ecff;border-bottom:2px dotted #4f46e5}
-.lp.hide .lw .w.bad{color:#b45309;background:#fdf1d8;box-shadow:0 0 0 4px #fdf1d8;border-bottom-color:transparent}
+.lp.hide .lw .w.bad{color:#dc2626;background:#fee2e2;box-shadow:0 0 0 4px #fee2e2;border-bottom-color:transparent;font-weight:700}
 @media(max-width:400px){.tx{font-size:23px;line-height:2.15}}
 </style>
 </head>
@@ -387,6 +387,7 @@ function dbg(RS){
     +' · آخر خطأ: '+(RS.lastErr||'—')
     +' · الكلمة الحالية: '+cur
     +' · متطابق: '+ar(RS.ptr)+'/'+ar(RS.words.length)
+    +' · غلطات: '+ar((RS.errs||[]).length)
     +' · إعادات: '+ar(RS.restarts||0)
     +' · اللغة: '+(RS.langUsed||'ar-SA');
 }
@@ -413,32 +414,42 @@ function autoMemorize(n){
   }
   updateStates();
 }
-function recFail(RS,idx,reason,heard){
-  RS.helped=true;
-  stopRecEngine(RS);
-  RS.reason=reason||'near';
-  RS.spans.forEach(function(sp){ sp.classList.remove('cur'); });
-  if(RS.spans[idx]) RS.spans[idx].classList.add('bad');
-  if(reason==='skip'){
-    setStatus(RS,'سيبْت كلمة. اللي بعدها: «'+RS.words[idx].t+'»'+(heard?(' (سمعت «'+heard+'») ·'):'')+' اسمعها أو قولها وجرّب تاني.','warn');
+function recWrong(RS,idx,reason,heard){
+  var exp=RS.words[idx];
+  RS.errs=RS.errs||[];
+  RS.errs.push({t:exp.t,said:(heard||''),why:(reason||'near'),i:idx});
+  if(RS.spans[idx]){ RS.spans[idx].classList.remove('cur','ok'); RS.spans[idx].classList.add('bad'); }
+  RS.ptr=idx+1;
+  if(RS.ptr<RS.words.length){
+    if(RS.spans[RS.ptr]) RS.spans[RS.ptr].classList.add('cur');
+    setStatus(RS,'غلطة في «'+exp.t+'»'+(heard?(' (قلت «'+heard+'») '):' ')+'— كمّل عادي…','warn');
+    dbg(RS);
   }else{
-    setStatus(RS,'الكلمة دي مش مظبوطة. الصح: «'+RS.words[idx].t+'»'+(heard?(' · سمعت «'+heard+'»'):'')+'.','warn');
+    dbg(RS);
+    recFinish(RS);
   }
-  dbg(RS);
-  setCtl(RS,[{k:'retry',label:'جرّب تاني',cls:'pri'},{k:'listen',label:'اسمع البلوك',cls:'gld'},{k:'cont',label:'كمّل من الكلمة'},{k:'restart',label:'من الأول'},{k:'close',label:'إغلاق'}]);
 }
 function recFinish(RS){
   stopRecEngine(RS);
-  RS.spans.forEach(function(sp){ sp.classList.remove('cur','bad'); });
+  RS.spans.forEach(function(sp){ sp.classList.remove('cur'); });
   dbg(RS);
-  if(RS.helped){
-    setStatus(RS,'خلصت البلوك، بس كان فيه مساعدة. جرّب «من الأول» لو عايز يتسجل محفوظ أوتوماتيك.','warn');
-    setCtl(RS,[{k:'restart',label:'من الأول',cls:'pri'},{k:'close',label:'إغلاق'}]);
-  }else{
+  var errs=RS.errs||[];
+  if(errs.length===0 && !RS.helped){
     autoMemorize(RS.n);
     setStatus(RS,'تمام! البلوك اتسمّع كامل صح واتسجل محفوظ ✓','good');
     setCtl(RS,[{k:'restart',label:'سمّعه تاني'},{k:'close',label:'إغلاق'}]);
+    return;
   }
+  var msg;
+  if(errs.length){
+    var shown=errs.slice(0,8).map(function(e){return '«'+e.t+'»';}).join('، ');
+    if(errs.length>8) shown+=' وكمان '+ar(errs.length-8);
+    msg='خلصت البلوك. فيك '+ar(errs.length)+(errs.length===1?' غلطة':' غلطات')+': '+shown;
+  }else{
+    msg='خلصت البلوك بمساعدة (سمعت التلاوة).';
+  }
+  setStatus(RS,msg,'warn');
+  setCtl(RS,[{k:'restart',label:'أعد التسميع',cls:'pri'},{k:'force',label:'احفظه على أي حال'},{k:'close',label:'إغلاق'}]);
 }
 var FILL={'و':1,'ام':1,'امم':1,'اه':1,'ايه':1,'يعني':1,'اا':1,'ال':1};
 function isFiller(w){
@@ -480,10 +491,15 @@ function feedWord(RS,w){
   // قال كلمة من اللي بعدها؟ يبقى ساب كلمة
   var wl=normAr(w).length;
   for(var k=RS.ptr+1;k<RS.words.length;k++){
-    if(wordMatch(w,RS.words[k].t) && (wl>=3 || k<=RS.ptr+2)){ recFail(RS,RS.ptr,'skip',w); return; }
+    if(wordMatch(w,RS.words[k].t) && (wl>=3 || k<=RS.ptr+2)){
+      var at=RS.ptr;
+      recWrong(RS,at,'skip',w);
+      if(RS&&RS.running&&RS.ptr<RS.words.length){ feedWord(RS,w); }
+      return;
+    }
   }
   var s=normAr(w), e=normAr(exp.t);
-  if(e.length>=3 && s && lev(s,e)<=2){ recFail(RS,RS.ptr,'near',w); return; }
+  if(e.length>=3 && s && lev(s,e)<=2){ recWrong(RS,RS.ptr,'near',w); return; }
   RS.ignored=(RS.ignored||0)+1;
   setStatus(RS,'سمعت «'+w+'» ومش متطابقة، مستني «'+exp.t+'»…','warn');
   dbg(RS);
@@ -598,7 +614,7 @@ function openRec(n){
   closeRec();
   var panel=card.querySelector('.lp'), tx=card.querySelector('.tx');
   var sess={n:n,panel:panel,tx:tx,lw:panel.querySelector('.lw'),status:panel.querySelector('.lstat'),ctl:panel.querySelector('.lctl'),dbgEl:panel.querySelector('.ldbg'),
-            ptr:0,helped:false,running:false,rec:null,finBuf:[],intBuf:[],committed:0,restarts:0,ignored:0,permFails:0,lastHeard:'',lastErr:'',langUsed:'ar-SA'};
+            ptr:0,helped:false,running:false,rec:null,finBuf:[],intBuf:[],committed:0,restarts:0,ignored:0,permFails:0,errs:[],lastHeard:'',lastErr:'',langUsed:'ar-SA'};
   sess.words=blkWords(b);
   RS=sess;
   var html='';
@@ -619,7 +635,7 @@ function recAction(k){
   if(!RS) return;
   if(k==='stop'||k==='close'){ closeRec(); return; }
   if(k==='retry'){
-    RS.spans.forEach(function(sp){ sp.classList.remove('bad'); });
+    RS.spans.forEach(function(sp){ sp.classList.remove('cur'); });
     if(RS.spans[RS.ptr]) RS.spans[RS.ptr].classList.add('cur');
     RS.lastErr=''; RS.restarts=0;
     setStatus(RS,'جرّب تاني… اتكلم.','live');
@@ -628,11 +644,17 @@ function recAction(k){
     return;
   }
   if(k==='restart'){
-    RS.ptr=0; RS.helped=false; RS.finBuf=[]; RS.intBuf=[]; RS.committed=0; RS.restarts=0; RS.lastErr=''; RS.lastHeard='';
+    RS.ptr=0; RS.helped=false; RS.errs=[]; RS.finBuf=[]; RS.intBuf=[]; RS.committed=0; RS.restarts=0; RS.lastErr=''; RS.lastHeard='';
     RS.spans.forEach(function(sp,i){ sp.className='w'+(i===0?' cur':''); });
     setStatus(RS,'من الأول… ابدأ تسميع البلوك.','live');
     setCtl(RS,[{k:'stop',label:'إيقاف'},{k:'close',label:'إغلاق'}]);
     listen(RS,RS.langUsed);
+    return;
+  }
+  if(k==='force'){
+    autoMemorize(RS.n);
+    setStatus(RS,'اتسجل محفوظ على أي حال ✓','good');
+    setCtl(RS,[{k:'restart',label:'أعد التسميع'},{k:'close',label:'إغلاق'}]);
     return;
   }
   if(k==='cont'){
