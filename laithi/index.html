@@ -272,6 +272,18 @@ body:before{opacity:.055}
 footer{border-top:1px solid var(--line2);color:var(--mut2)}
 .resline{color:var(--mut2)}
 
+
+/* ===== محاذاة القوائم لبداية السطر (اليمين في RTL) ===== */
+.chips,.picks,.ghead,.vhead,.pidx{justify-content:flex-start}
+.chips{text-align:right}
+.ghead,.vhead{text-align:right}
+.search input{text-align:right}
+@media(min-width:820px){
+  .chips{flex-wrap:wrap;overflow-x:visible;overflow-y:visible;-webkit-mask-image:none;mask-image:none;gap:8px;row-gap:8px}
+  .picks{justify-content:start}
+}
+@media(max-width:819px){.chips{justify-content:flex-start}}
+
 </style>
 </head>
 <body>
