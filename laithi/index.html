@@ -146,15 +146,18 @@ main{padding-top:6px}
 .ptitle{font-size:12.5px;font-weight:500;color:#eae4d9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .psub{font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
 .pbar{flex:1 1 220px;min-width:90px;display:flex;align-items:center;gap:9px}
-.seek{position:relative;flex:1;height:22px;display:flex;align-items:center;cursor:pointer;touch-action:none}
-.seek .track{position:absolute;inset:9px 0;border-radius:2px;background:rgba(255,255,255,.10);overflow:hidden}
-.seek .fill{position:absolute;inset:0;width:0;background:linear-gradient(90deg,#a8871f,var(--gold2))}
-.seek .knob{position:absolute;top:50%;right:0;width:10px;height:10px;margin-top:-5px;margin-right:-5px;border-radius:50%;background:var(--gold2);box-shadow:0 0 0 3px rgba(212,175,55,.18);transition:opacity .16s}
+.seek{position:relative;flex:1;height:34px;display:flex;align-items:center;cursor:pointer;touch-action:none;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;z-index:1}
+.seek .track{position:absolute;inset:14px 0;border-radius:3px;background:rgba(255,255,255,.10);overflow:hidden;pointer-events:none}
+.seek .fill{position:absolute;inset:0;width:0;background:linear-gradient(90deg,#a8871f,var(--gold2));pointer-events:none}
+.seek .knob{position:absolute;top:50%;right:0;width:12px;height:12px;pointer-events:none;margin-top:-5px;margin-right:-5px;border-radius:50%;background:var(--gold2);box-shadow:0 0 0 3px rgba(212,175,55,.18);transition:opacity .16s}
 .ptime{font-size:10.5px;color:var(--mut);font-variant-numeric:tabular-nums;min-width:34px;text-align:center}
 .pskip{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;border:1px solid var(--line2);color:var(--gold2)}
 .pskip svg{width:15px;height:15px;fill:currentColor}
 .pskip:hover{border-color:rgba(212,175,55,.4)}
-@media(max-width:700px){.pinner{flex-wrap:wrap;gap:8px 10px}.pbar{order:3;flex:1 1 100%}#b15,#f15{display:none}}
+@media(max-width:700px){.pinner{flex-wrap:wrap;gap:8px 8px}.pbar{order:9;flex:1 1 100%}
+  .pmeta{min-width:54px}}
+@media(max-width:360px){#prev,#next{display:none}}
 .pskip[disabled]{opacity:.32;pointer-events:none}
 footer{margin:34px 0 10px;padding:18px 0 0;border-top:1px solid var(--line2);color:var(--mut2);font-size:11.5px;line-height:1.9}
 :focus-visible{outline:2px solid rgba(212,175,55,.6);outline-offset:2px}
@@ -286,35 +289,38 @@ footer{border-top:1px solid var(--line2);color:var(--mut2)}
 
 
 /* ===== قائمة يمين ===== */
-.layout{display:flex;gap:22px;align-items:flex-start}
-.menu{order:-1;flex:0 0 258px;background:#fff;border:1px solid rgba(18,59,44,.13);border-radius:14px;
-  padding:10px 10px 12px;box-shadow:0 1px 2px rgba(18,59,44,.05),0 8px 20px rgba(18,59,44,.04);
-  position:sticky;top:74px;align-self:flex-start;max-height:calc(100vh - 190px);overflow:auto;scrollbar-width:thin}
-.menuHead{display:flex;align-items:center;justify-content:space-between;padding:2px 6px 10px;font-size:12.5px;font-weight:700;color:#123B2C}
-.menuClose{display:none;width:30px;height:30px;border-radius:8px;border:1px solid rgba(18,59,44,.14);color:#33463C;font-size:18px;line-height:1}
-.msub{margin:10px 0 4px;padding:0 10px;font-size:10.5px;font-weight:700;color:#7A5D18;letter-spacing:.05em}
-.mitem{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:9px 10px;border-radius:9px;
-  font-size:13px;color:#23342B;text-align:right;background:none;border:0}
-.mitem span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mitem b{font-weight:600;color:#7A5D18;font-size:11.5px;flex:0 0 auto}
-.mitem:hover{background:rgba(169,131,47,.08)}
-.mitem[aria-current=true]{background:linear-gradient(180deg,rgba(169,131,47,.16),rgba(169,131,47,.06));color:#123B2C;box-shadow:inset -3px 0 0 #A9832F}
-.mitem.all{border:1px solid rgba(169,131,47,.40);margin-bottom:2px}
-.menuBtn{display:none;align-items:center;gap:7px;height:38px;padding:0 12px;border-radius:10px;border:1px solid rgba(169,131,47,.45);
-  color:#7A5D18;font-size:12.5px;font-weight:600;background:#fff;margin-bottom:8px}
-.menuBtn svg{width:16px;height:16px;stroke:currentColor}
-.scrim{display:none}
+.layout{display:flex;gap:18px;align-items:flex-start}
+.menu{order:-1;flex:0 0 232px;width:232px;position:sticky;top:62px;align-self:flex-start;
+  max-height:calc(100dvh - 152px);overflow-y:auto;overscroll-behavior:contain;
+  display:flex;flex-direction:column;gap:8px;padding:0 2px 2px 0;
+  scrollbar-width:thin;scrollbar-color:rgba(18,59,44,.26) transparent}
+.menu::-webkit-scrollbar{width:6px}
+.menu::-webkit-scrollbar-thumb{background:rgba(18,59,44,.24);border-radius:3px}
+.menu::-webkit-scrollbar-track{background:transparent}
+.msub{padding:7px 8px 1px;font-size:10.5px;font-weight:700;color:#7A5D18;letter-spacing:.04em}
+.mitem{display:flex;align-items:center;gap:9px;width:100%;padding:11px 13px;border-radius:14px;
+  background:#fff;border:1.5px solid rgba(18,59,44,.14);font-size:15px;font-weight:700;color:#123B2C;
+  text-align:right;line-height:1.2;box-shadow:0 1px 2px rgba(18,59,44,.04);
+  transition:background .15s,border-color .15s,box-shadow .15s}
+.mitem .ic{flex:0 0 auto;width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff}
+.mitem .ic svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.mitem .lb{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
+.mitem .ct{flex:0 0 auto;font-size:12px;font-weight:700;color:#7A5D18}
+.mitem:hover{border-color:rgba(169,131,47,.55)}
+.mitem[aria-current=true]{background:linear-gradient(135deg,#1B5B41,#0F3A29);border-color:transparent;color:#fff;
+  box-shadow:0 6px 16px rgba(18,59,44,.22)}
+.mitem[aria-current=true] .ic{background:rgba(255,255,255,.24)!important}
+.mitem[aria-current=true] .ct{color:#F3E2B6}
 @media(max-width:899px){
-  .menuBtn{display:inline-flex}
-  .layout{display:block}
-  .menu{position:fixed;top:0;right:0;bottom:auto;left:auto;width:min(86vw,340px);height:100vh;max-height:100vh;z-index:80;
-    border-radius:0;border-left:1px solid rgba(18,59,44,.13);transform:translateX(104%);transition:transform .22s ease;
-    padding:14px 12px calc(18px + env(safe-area-inset-bottom));box-shadow:-10px 0 34px rgba(18,59,44,.16)}
-  .menu.open{transform:none}
-  .menuClose{display:block}
-  body.menu-open{overflow:hidden}
-  .scrim{display:block;position:fixed;inset:0;background:rgba(18,59,44,.34);z-index:75;opacity:0;pointer-events:none;transition:opacity .2s}
-  .scrim.show{opacity:1;pointer-events:auto}
+  .layout{gap:10px}
+  .menu{flex:0 0 100px;width:100px;top:58px;max-height:calc(100dvh - 148px);gap:6px;padding-left:0}
+  .msub{display:none}
+  .mitem{flex-direction:column;align-items:center;gap:5px;padding:9px 3px;border-radius:12px;
+    font-size:10.5px;text-align:center}
+  .mitem .ic{width:26px;height:26px}
+  .mitem .ic svg{width:14px;height:14px}
+  .mitem .lb{white-space:normal;text-align:center;line-height:1.15;max-height:2.4em;width:100%}
+  .mitem .ct{font-size:9.5px}
 }
 
 </style>
@@ -345,7 +351,6 @@ footer{border-top:1px solid var(--line2);color:var(--mut2)}
 
 <div class="toolbar">
   <div class="wrap">
-    <button class="menuBtn" id="menuBtn" aria-label="القوائم"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>القوائم</span></button>
     <div class="search">
       <input id="q" type="search" inputmode="search" placeholder="ابحث في السور أو الأماكن أو السنوات…" aria-label="بحث في التلاوات">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
@@ -361,12 +366,10 @@ footer{border-top:1px solid var(--line2);color:var(--mut2)}
 
 <div class="layout wrap">
   <aside class="menu" id="menu" aria-label="القوائم">
-    <div class="menuHead"><span>القوائم</span><button class="menuClose" id="menuClose" aria-label="إغلاق">&times;</button></div>
     <nav id="menuList"></nav>
   </aside>
   <main id="list"><noscript><p style="padding:24px 0;color:#5E6B62">تحتاج هذه الصفحة إلى JavaScript للعمل.</p></noscript></main>
 </div>
-<div class="scrim" id="scrim"></div>
 
 <div class="wrap">
   <footer id="foot"></footer>
@@ -389,8 +392,6 @@ footer{border-top:1px solid var(--line2);color:var(--mut2)}
     </div>
     <button class="pskip" id="prev" aria-label="التلاوة السابقة"><svg viewBox="0 0 24 24"><path d="M7 5h2v14H7zM19 5v14L9 12z"/></svg></button>
     <button class="pskip" id="next" aria-label="التلاوة التالية"><svg viewBox="0 0 24 24"><path d="M15 5h2v14h-2zM5 5v14l10-7z"/></svg></button>
-    <button class="pskip" id="b15" aria-label="رجوع ١٥ ثانية"><svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a6 6 0 11-6 6H4a8 8 0 108-8z"/></svg></button>
-    <button class="pskip" id="f15" aria-label="تقديم ١٥ ثانية"><svg viewBox="0 0 24 24" style="transform:scaleX(-1)"><path d="M12 5V1L7 6l5 5V7a6 6 0 11-6 6H4a8 8 0 108-8z"/></svg></button>
   </div>
 </div>
 
@@ -440,14 +441,7 @@ var state={view:'all', pl:'all', q:'', list:[], cur:-1, secRows:{}};
 var au=document.getElementById('au');
 var elList=document.getElementById('list'), elQ=document.getElementById('q');
 var elMenu=document.getElementById('menu'), elMenuList=document.getElementById('menuList'),
-    elScrim=document.getElementById('scrim'), elMenuBtn=document.getElementById('menuBtn'),
-    elMenuClose=document.getElementById('menuClose');
-var _menuHome=null;
-function openMenu(){ if(!elMenu) return;
-  if(!_menuHome && elMenu.parentElement && elMenu.parentElement!==document.body){ _menuHome={p:elMenu.parentElement,n:elMenu.nextSibling}; document.body.appendChild(elMenu); if(elScrim) document.body.appendChild(elScrim); }
-  elMenu.classList.add('open'); if(elScrim) elScrim.classList.add('show'); document.body.classList.add('menu-open'); }
-function closeMenu(){ if(!elMenu) return; elMenu.classList.remove('open'); if(elScrim) elScrim.classList.remove('show'); document.body.classList.remove('menu-open');
-  if(_menuHome){ _menuHome.p.insertBefore(elMenu, _menuHome.n); if(elScrim) _menuHome.p.insertBefore(elScrim, _menuHome.n); _menuHome=null; } }
+    elMenuListDummy=null;
 
 function playIcon(on){ return on? '<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>'
   : '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>'; }
@@ -616,20 +610,38 @@ function renderIndex(){
     if(g){ state.view='place'; state.pl=g.getAttribute('data-gopl'); refresh(); scrollToList(); }
   });
 }
-function menuItem(label,count,pl,cur){
-  return '<button class="mitem'+(pl==='all'?' all':'')+'" data-pl="'+esc(pl)+'" aria-current="'+(cur?'true':'false')+'">'+
-    '<span>'+esc(label)+'</span><b>'+ar(count)+'</b></button>';
+var ICON={
+  all:'<path d="M4 5.6A1.6 1.6 0 015.6 4H10v16H5.6A1.6 1.6 0 014 18.4z"/><path d="M20 5.6A1.6 1.6 0 0018.4 4H14v16h4.4A1.6 1.6 0 0020 18.4z"/>',
+  pin:'<path d="M12 21s6-5.5 6-10.2A6 6 0 006 10.8C6 15.5 12 21 12 21z"/><circle cx="12" cy="10.6" r="2.2"/>',
+  star:'<path d="M12 4l2.5 5.1 5.6.8-4 3.9 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4-3.9 5.6-.8z"/>',
+  book:'<path d="M5 5.5A1.5 1.5 0 016.5 4H11v15H6.5A1.5 1.5 0 015 17.5z"/><path d="M13 4h4.5A1.5 1.5 0 0119 5.5v12a1.5 1.5 0 01-1.5 1.5H13z"/>',
+  grid:'<rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/>',
+  pinMuted:'<path d="M12 21s6-5.5 6-10.2A6 6 0 006 10.8C6 15.5 12 21 12 21z"/><circle cx="12" cy="10.6" r="2.2"/>'
+};
+var ICON_BG={
+  all:'linear-gradient(135deg,#1B5B41,#0F3A29)',
+  a:'linear-gradient(135deg,#2E7D5B,#17503A)',
+  b:'linear-gradient(135deg,#C9A227,#8E6E18)',
+  c:'linear-gradient(135deg,#4C7A5B,#24402E)',
+  m:'linear-gradient(135deg,#9AA79D,#74827A)'
+};
+function menuItem(label,count,pl,cur,icon,bg){
+  icon=icon||'pinMuted'; bg=bg||'m';
+  return '<button class="mitem" data-pl="'+esc(pl)+'" aria-current="'+(cur?'true':'false')+'">'+
+    '<span class="ic" style="background:'+ICON_BG[bg]+'"><svg viewBox="0 0 24 24">'+ICON[icon]+'</svg></span>'+
+    '<span class="lb">'+esc(label)+'</span><b class="ct">'+ar(count)+'</b></button>';
 }
 function renderMenu(){
   if(!elMenuList) return;
   var top=PLACES.slice(0,3), rest=PLACES.slice(3,42), h='';
-  h+=menuItem('كل التلاوات',META.concerts||DATA.length,'all',state.view==='all');
+  var TOPICON=['star','pin','book'], TOPBG=['a','b','c'];
+  h+=menuItem('كل التلاوات',META.concerts||DATA.length,'all',state.view==='all','all','all');
   h+='<div class="msub">الأماكن</div>';
-  top.forEach(function(p){ h+=menuItem(p,placeCount[p],p,state.view==='place'&&state.pl===p); });
+  top.forEach(function(p,i){ h+=menuItem(p,placeCount[p],p,state.view==='place'&&state.pl===p,TOPICON[i],TOPBG[i]); });
   if(rest.length) h+='<div class="msub">بقية الأماكن</div>';
-  rest.forEach(function(p){ h+=menuItem(p,placeCount[p],p,state.view==='place'&&state.pl===p); });
-  h+=menuItem(UNKNOWN,placeCount[UNKNOWN]||0,UNKNOWN,state.view==='unknown');
-  h+=menuItem('كل الأماكن ('+ar(PLACES.length)+')',PLACES.length,'__idx',state.view==='index');
+  rest.forEach(function(p){ h+=menuItem(p,placeCount[p],p,state.view==='place'&&state.pl===p,'pinMuted','m'); });
+  h+=menuItem(UNKNOWN,placeCount[UNKNOWN]||0,UNKNOWN,state.view==='unknown','pinMuted','m');
+  h+=menuItem('كل الأماكن',PLACES.length,'__idx',state.view==='index','grid','m');
   elMenuList.innerHTML=h;
 }
 function niceTitle(r){ return r && /[\u0621-\u064A]/.test(r.t) && !/[A-Za-z]{6,}/.test(r.t) && r.t.length<=60 && !/جيجا|ميجا|مجموعة|تحميل/.test(r.t); }
@@ -741,8 +753,8 @@ function setPosState(){
   h('pause',function(){ au.pause(); });
   h('previoustrack',prev);
   h('nexttrack',next);
-  h('seekbackward',function(d){ au.currentTime=Math.max(0,au.currentTime-((d&&d.seekOffset)||15)); });
-  h('seekforward',function(d){ au.currentTime=Math.min(au.duration||1e9,au.currentTime+((d&&d.seekOffset)||15)); });
+  h('seekbackward',function(d){ au.currentTime=Math.max(0,au.currentTime-((d&&d.seekOffset)||10)); });
+  h('seekforward',function(d){ au.currentTime=Math.min(au.duration||1e9,au.currentTime+((d&&d.seekOffset)||10)); });
   h('seekto',function(d){ if(d&&d.seekTime!=null) au.currentTime=d.seekTime; });
 })();
 document.getElementById('prev').addEventListener('click',prev);
@@ -751,19 +763,47 @@ document.getElementById('pp').addEventListener('click',function(){
   if(!au.getAttribute('src')){ if(state.list.length) play(0); return; }
   if(au.paused) au.play().catch(function(){}); else au.pause();
 });
-document.getElementById('f15').addEventListener('click',function(){ if(au.getAttribute('src')) au.currentTime=Math.min(au.duration||1e9,au.currentTime+15); });
-document.getElementById('b15').addEventListener('click',function(){ if(au.getAttribute('src')) au.currentTime=Math.max(0,au.currentTime-15); });
+
 (function(){
-  var sk=document.getElementById('seek'),drag=false;
-  function at(ev){ var r=sk.getBoundingClientRect(); var x=(ev.touches?ev.touches[0].clientX:ev.clientX);
-    var pct=1-((x-r.left)/r.width); if(au.duration) au.currentTime=Math.max(0,Math.min(1,pct))*au.duration; }
-  sk.addEventListener('pointerdown',function(e){ drag=true; at(e); if(sk.setPointerCapture) sk.setPointerCapture(e.pointerId); });
-  sk.addEventListener('pointermove',function(e){ if(drag) at(e); });
-  sk.addEventListener('pointerup',function(){ drag=false; });
+  var sk=document.getElementById('seek'), drag=false, lastPointer=0;
+  function paint(pct){
+    pct=Math.max(0,Math.min(1,pct));
+    var f=document.getElementById('fill'), k=document.getElementById('knob');
+    f.style.width=(pct*100)+'%';
+    k.style.right=((1-pct)*100)+'%';
+    k.style.opacity=1;
+    sk.setAttribute('aria-valuenow',Math.round(pct*100));
+    if(isFinite(au.duration)&&au.duration>0) document.getElementById('tcur').textContent=dur(pct*au.duration);
+  }
+  function apply(clientX){
+    if(!au.getAttribute('src')) return;
+    var r=sk.getBoundingClientRect();
+    if(!r.width) return;
+    var pct=Math.max(0,Math.min(1,1-((clientX-r.left)/r.width)));
+    paint(pct);
+    if(isFinite(au.duration)&&au.duration>0) au.currentTime=pct*au.duration;
+  }
+  sk.addEventListener('pointerdown',function(e){
+    if(e.pointerType==='mouse'&&e.button!==0) return;
+    lastPointer=Date.now(); drag=true;
+    try{ sk.setPointerCapture(e.pointerId); }catch(err){}
+    apply(e.clientX);
+    e.preventDefault();
+  });
+  sk.addEventListener('pointermove',function(e){
+    if(!drag) return;
+    lastPointer=Date.now();
+    apply(e.clientX);
+    e.preventDefault();
+  });
+  function end(e){ if(drag&&e&&e.clientX!=null) apply(e.clientX); drag=false; }
+  sk.addEventListener('pointerup',end);
   sk.addEventListener('pointercancel',function(){ drag=false; });
+  sk.addEventListener('lostpointercapture',function(){ drag=false; });
+  sk.addEventListener('click',function(e){ if(Date.now()-lastPointer<700) return; apply(e.clientX); });
   sk.addEventListener('keydown',function(e){ if(!au.getAttribute('src')) return;
-    if(e.key==='ArrowLeft'){ au.currentTime=Math.max(0,au.currentTime-5); e.preventDefault(); }
-    if(e.key==='ArrowRight'){ au.currentTime=Math.min(au.duration||0,au.currentTime+5); e.preventDefault(); } });
+    if(e.key==='ArrowLeft'){ var p1=Math.max(0,(au.currentTime-5)/(au.duration||1)); paint(p1); au.currentTime=Math.max(0,au.currentTime-5); e.preventDefault(); }
+    if(e.key==='ArrowRight'){ var p2=Math.min(1,(au.currentTime+5)/(au.duration||1)); paint(p2); au.currentTime=Math.min(au.duration||0,au.currentTime+5); e.preventDefault(); } });
 })();
 function toast(msg){
   var t=document.getElementById('toast');
@@ -820,12 +860,8 @@ elMenuList.addEventListener('click',function(ev){
   else if(v==='__idx'){ state.view='index'; }
   else if(v===UNKNOWN){ state.view='unknown'; state.pl=UNKNOWN; }
   else { state.view='place'; state.pl=v; }
-  refresh(); closeMenu(); scrollToList();
+  refresh(); scrollToList();
 });
-if(elMenuBtn) elMenuBtn.addEventListener('click',openMenu);
-if(elMenuClose) elMenuClose.addEventListener('click',closeMenu);
-if(elScrim) elScrim.addEventListener('click',closeMenu);
-document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeMenu(); });
 document.getElementById('picks').addEventListener('click',function(ev){
   var b=ev.target.closest('[data-pick]'); if(!b) return;
   var id=b.getAttribute('data-pick');
