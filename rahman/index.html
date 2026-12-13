@@ -51,7 +51,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'RubikX','Segoe 
 .blk{background:#fff;border:1px solid var(--line);border-radius:16px;padding:11px 13px 10px;margin-bottom:10px;box-shadow:0 1px 3px rgba(19,28,51,.05)}
 .blk.due{border-color:#f0c76b;box-shadow:0 0 0 3px #fdf4de}
 .blk.done{background:#fbfefc;border-color:#c9ecd2}
-.bh{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.bh{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
 .bn{width:28px;height:28px;flex:0 0 auto;border-radius:9px;background:#eef2ff;color:var(--pri);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
 .br{font-size:11.5px;color:var(--mut)}
 .bt{font-size:13.5px;font-weight:800;color:var(--teal);margin:2px 0 4px}
@@ -71,7 +71,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'RubikX','Segoe 
 footer{text-align:center;font-size:12px;color:#8c9bb8;margin-top:22px;line-height:2}
 footer a{color:var(--pri);text-decoration:none}
 
-.bha{margin-inline-start:auto;display:flex;gap:6px;flex-wrap:wrap}
+.bha{width:100%;display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
 .sm{display:inline-flex;align-items:center;gap:5px;border:1px solid #b7e4c7;background:#eefaf1;color:#15803d;font-weight:700;font-size:12.5px;padding:6px 10px;border-radius:10px;cursor:pointer;font-family:inherit}
 .sm.on{background:#15803d;color:#fff;border-color:#15803d}
 .lp{margin:4px 0 8px;padding:10px 10px 8px;border:1px solid #e3e8f4;border-radius:13px;background:#fbfcff}
@@ -93,7 +93,7 @@ footer a{color:var(--pri);text-decoration:none}
 .lnote{font-size:11.5px;color:#94a3b8;margin-top:7px}
 .ldbg{font-size:10.5px;color:#a8b3c7;margin-top:6px;line-height:1.7;word-break:break-word}
 .lrow{display:flex;justify-content:flex-start;margin:0 0 6px}
-.hidetog{border:1px solid #d9dff0;background:#fff;color:#5b6b8c;font-weight:700;font-size:11.5px;padding:5px 10px;border-radius:9px;cursor:pointer;font-family:inherit}
+.hidetog{display:inline-flex;align-items:center;gap:4px;border:1px solid #d9dff0;background:#fff;color:#5b6b8c;font-weight:700;font-size:11.5px;padding:6px 9px;border-radius:10px;cursor:pointer;font-family:inherit}
 .hidetog.on{background:#1e1b4b;border-color:#1e1b4b;color:#fff}
 .lp.hide .lw .w{opacity:1;color:transparent;border-bottom:1px dashed #b9c4dc;background:#f1f4fb;border-radius:6px;box-shadow:0 0 0 2px #f1f4fb}
 .lp.hide .lw .w.ok{color:#15803d;background:transparent;box-shadow:none;border-bottom-color:transparent}
@@ -197,10 +197,11 @@ function buildCards(){
       +'<button class="sm" type="button" data-b="'+b.n+'" aria-label="سمّعني البلوك '+ar(b.n)+'">'
       +'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z" fill="currentColor"/></svg>'
       +'<span class="smt">سمّعني</span></button>'
+      +'<button class="hidetog" type="button" aria-pressed="false" title="إخفاء كلمات البلوك لحد ما تسمّعها">إخفاء النص</button>'
       +'</div></div>'
       +(b.title?('<h3 class="bt">'+b.title+'</h3>'):'')
       +'<p class="tx">'+parts.join(' ')+'</p>'
-      +'<div class="lp" hidden><div class="lrow"><button class="hidetog" type="button">إخفاء النص</button></div><div class="lw"></div><div class="lstat"></div><div class="lctl"></div><div class="ldbg"></div><div class="lnote">الصوت بيتحوّل لكلام جوه المتصفح، وإحنا مش بنسجّل ولا بنخزّن أي صوت.</div></div>'
+      +'<div class="lp" hidden><div class="lw"></div><div class="lstat"></div><div class="lctl"></div><div class="ldbg"></div><div class="lnote">الصوت بيتحوّل لكلام جوه المتصفح، وإحنا مش بنسجّل ولا بنخزّن أي صوت.</div></div>'
       +'<div class="lmsg" hidden></div>'
       +'<div class="bf"><button class="mem" type="button" data-b="'+b.n+'"></button>'
       +'<span class="chip" data-chip="'+b.n+'"></span>'
@@ -568,18 +569,21 @@ function listen(RS,lang){
   try{ r.start(); }catch(e){ recError(RS,'start-failed'); }
 }
 function hideMode(){ try{ return localStorage.getItem('hfz-hide')==='1'; }catch(e){ return false; } }
-function applyHide(panel){
-  if(!panel) return;
+function applyHideAll(){
   var on=hideMode();
-  panel.classList.toggle('hide',on);
-  var t=panel.querySelector('.hidetog');
-  if(t) t.classList.toggle('on',on);
+  var panels=document.querySelectorAll('.lp');
+  for(var i=0;i<panels.length;i++){ panels[i].classList.toggle('hide',on); }
+  var togs=document.querySelectorAll('.hidetog');
+  for(var j=0;j<togs.length;j++){
+    togs[j].classList.toggle('on',on);
+    togs[j].setAttribute('aria-pressed',on?'true':'false');
+    togs[j].textContent=on?'إظهار النص':'إخفاء النص';
+  }
 }
 function toggleHide(){
   var on=!hideMode();
   try{ localStorage.setItem('hfz-hide',on?'1':'0'); }catch(e){}
-  var panels=document.querySelectorAll('.lp');
-  for(var i=0;i<panels.length;i++) applyHide(panels[i]);
+  applyHideAll();
   if(RS) dbg(RS);
 }
 function openRec(n){
@@ -606,7 +610,6 @@ function openRec(n){
   sess.spans=Array.prototype.slice.call(sess.lw.querySelectorAll('.w'));
   if(sess.spans.length) sess.spans[0].classList.add('cur');
   panel.hidden=false; tx.hidden=true;
-  applyHide(panel);
   var sb=document.querySelector('.sm[data-b="'+n+'"]'); if(sb) sb.classList.add('on');
   setStatus(sess,'بيسمعك… ابدأ تسميع البلوك.','live');
   setCtl(sess,[{k:'stop',label:'إيقاف'},{k:'close',label:'إغلاق'}]);
@@ -692,6 +695,7 @@ function boot(){
     sel.addEventListener('change',function(){location.search='?s='+this.value;});
   }
   buildCards();
+  applyHideAll();
   document.getElementById('list').addEventListener('click',onListClick);
   var tabs=document.querySelectorAll('.tab');
   for(var i=0;i<tabs.length;i++){tabs[i].addEventListener('click',function(){setFilter(this.dataset.f);});}
