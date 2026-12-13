@@ -812,14 +812,15 @@ function b64bytes(str){
   for(var i=0;i<n;i++) u[i]=bin.charCodeAt(i);
   return u;
 }
+var DATA_V='?v=4';  /* غيّرها مع كل تحديث للبيانات عشان كاش جيت‌هاب */
 function getData(){
-  return fetch('data.json',{cache:'force-cache'}).then(function(r){
+  return fetch('data.json'+DATA_V,{cache:'force-cache'}).then(function(r){
     if(!r.ok) throw new Error('no plain data');
     return r.json();
   }).catch(function(){
     return Promise.all([
-      fetch('data.b64.0').then(function(r){ if(!r.ok) throw new Error('part 0'); return r.text(); }),
-      fetch('data.b64.1').then(function(r){ if(!r.ok) throw new Error('part 1'); return r.text(); })
+      fetch('data.b64.0'+DATA_V).then(function(r){ if(!r.ok) throw new Error('part 0'); return r.text(); }),
+      fetch('data.b64.1'+DATA_V).then(function(r){ if(!r.ok) throw new Error('part 1'); return r.text(); })
     ]).then(function(parts){
       var b64=parts.join('').replace(/\s+/g,'');
       if(typeof DecompressionStream==='undefined') throw new Error('no DecompressionStream');
@@ -830,7 +831,7 @@ function getData(){
   });
 }
 getData().then(function(d){
-  return fetch('meta.json').then(function(r){return r.json();}).then(function(m){ boot(d,m); });
+  return fetch('meta.json'+DATA_V).then(function(r){return r.json();}).then(function(m){ boot(d,m); });
 }).catch(function(e){
   elList.innerHTML='<div class="empty">تعذّر تحميل قائمة التلاوات. جرّب تحديث الصفحة.</div>';
 });
