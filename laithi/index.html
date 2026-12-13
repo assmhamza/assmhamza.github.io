@@ -805,6 +805,18 @@ document.getElementById('pp').addEventListener('click',function(){
     if(e.key==='ArrowLeft'){ var p1=Math.max(0,(au.currentTime-5)/(au.duration||1)); paint(p1); au.currentTime=Math.max(0,au.currentTime-5); e.preventDefault(); }
     if(e.key==='ArrowRight'){ var p2=Math.min(1,(au.currentTime+5)/(au.duration||1)); paint(p2); au.currentTime=Math.min(au.duration||0,au.currentTime+5); e.preventDefault(); } });
 })();
+function fitMenu(){
+  var m=document.getElementById('menu'); if(!m) return;
+  var pl=document.querySelector('.player');
+  var ph=pl?pl.getBoundingClientRect().height:0;
+  var top=parseFloat(getComputedStyle(m).top)||0;
+  var avail=window.innerHeight-top-ph-14;
+  m.style.maxHeight=(avail>200?avail:200)+'px';
+}
+window.addEventListener('resize',fitMenu);
+window.addEventListener('orientationchange',function(){ setTimeout(fitMenu,120); });
+setTimeout(fitMenu,0);
+window.addEventListener('load',fitMenu);
 function toast(msg){
   var t=document.getElementById('toast');
   t.textContent=msg; t.classList.add('show');
