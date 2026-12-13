@@ -770,7 +770,7 @@ document.getElementById('pp').addEventListener('click',function(){
     pct=Math.max(0,Math.min(1,pct));
     var f=document.getElementById('fill'), k=document.getElementById('knob');
     f.style.width=(pct*100)+'%';
-    k.style.right=((1-pct)*100)+'%';
+    k.style.right=(pct*100)+'%';
     k.style.opacity=1;
     sk.setAttribute('aria-valuenow',Math.round(pct*100));
     if(isFinite(au.duration)&&au.duration>0) document.getElementById('tcur').textContent=dur(pct*au.duration);
