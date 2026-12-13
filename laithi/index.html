@@ -708,7 +708,7 @@ function syncIcons(){
 au.addEventListener('timeupdate',function(){
   var d=au.duration||0,c=au.currentTime||0,pct=d?(c/d*100):0;
   document.getElementById('fill').style.width=pct+'%';
-  var k=document.getElementById('knob'); k.style.right=(100-pct)+'%'; k.style.opacity=d?1:0;
+  var k=document.getElementById('knob'); k.style.right=pct+'%'; k.style.opacity=d?1:0;
   document.getElementById('tcur').textContent=dur(c);
   document.getElementById('seek').setAttribute('aria-valuenow',Math.round(pct));
   setPosState();
