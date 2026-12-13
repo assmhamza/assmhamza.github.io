@@ -92,6 +92,13 @@ footer a{color:var(--pri);text-decoration:none}
 .lmsg{margin:0 0 8px;padding:9px 11px;border-radius:11px;background:#fff7ed;border:1px solid #fbd9a5;color:#92400e;font-size:12.5px;font-weight:600;line-height:1.7}
 .lnote{font-size:11.5px;color:#94a3b8;margin-top:7px}
 .ldbg{font-size:10.5px;color:#a8b3c7;margin-top:6px;line-height:1.7;word-break:break-word}
+.lrow{display:flex;justify-content:flex-start;margin:0 0 6px}
+.hidetog{border:1px solid #d9dff0;background:#fff;color:#5b6b8c;font-weight:700;font-size:11.5px;padding:5px 10px;border-radius:9px;cursor:pointer;font-family:inherit}
+.hidetog.on{background:#1e1b4b;border-color:#1e1b4b;color:#fff}
+.lp.hide .lw .w{opacity:1;color:transparent;border-bottom:1px dashed #b9c4dc;background:#f1f4fb;border-radius:6px;box-shadow:0 0 0 2px #f1f4fb}
+.lp.hide .lw .w.ok{color:#15803d;background:transparent;box-shadow:none;border-bottom-color:transparent}
+.lp.hide .lw .w.cur{color:transparent;background:#e7ecff;box-shadow:0 0 0 2px #e7ecff;border-bottom:2px dotted #4f46e5}
+.lp.hide .lw .w.bad{color:#b45309;background:#fdf1d8;box-shadow:0 0 0 4px #fdf1d8;border-bottom-color:transparent}
 @media(max-width:400px){.tx{font-size:23px;line-height:2.15}}
 </style>
 </head>
@@ -193,7 +200,7 @@ function buildCards(){
       +'</div></div>'
       +(b.title?('<h3 class="bt">'+b.title+'</h3>'):'')
       +'<p class="tx">'+parts.join(' ')+'</p>'
-      +'<div class="lp" hidden><div class="lw"></div><div class="lstat"></div><div class="lctl"></div><div class="ldbg"></div><div class="lnote">الصوت بيتحوّل لكلام جوه المتصفح، وإحنا مش بنسجّل ولا بنخزّن أي صوت.</div></div>'
+      +'<div class="lp" hidden><div class="lrow"><button class="hidetog" type="button">إخفاء النص</button></div><div class="lw"></div><div class="lstat"></div><div class="lctl"></div><div class="ldbg"></div><div class="lnote">الصوت بيتحوّل لكلام جوه المتصفح، وإحنا مش بنسجّل ولا بنخزّن أي صوت.</div></div>'
       +'<div class="lmsg" hidden></div>'
       +'<div class="bf"><button class="mem" type="button" data-b="'+b.n+'"></button>'
       +'<span class="chip" data-chip="'+b.n+'"></span>'
@@ -560,6 +567,21 @@ function listen(RS,lang){
   dbg(RS);
   try{ r.start(); }catch(e){ recError(RS,'start-failed'); }
 }
+function hideMode(){ try{ return localStorage.getItem('hfz-hide')==='1'; }catch(e){ return false; } }
+function applyHide(panel){
+  if(!panel) return;
+  var on=hideMode();
+  panel.classList.toggle('hide',on);
+  var t=panel.querySelector('.hidetog');
+  if(t) t.classList.toggle('on',on);
+}
+function toggleHide(){
+  var on=!hideMode();
+  try{ localStorage.setItem('hfz-hide',on?'1':'0'); }catch(e){}
+  var panels=document.querySelectorAll('.lp');
+  for(var i=0;i<panels.length;i++) applyHide(panels[i]);
+  if(RS) dbg(RS);
+}
 function openRec(n){
   hideMsg(n);
   var b=blockOf(n); if(!b) return;
@@ -584,6 +606,7 @@ function openRec(n){
   sess.spans=Array.prototype.slice.call(sess.lw.querySelectorAll('.w'));
   if(sess.spans.length) sess.spans[0].classList.add('cur');
   panel.hidden=false; tx.hidden=true;
+  applyHide(panel);
   var sb=document.querySelector('.sm[data-b="'+n+'"]'); if(sb) sb.classList.add('on');
   setStatus(sess,'بيسمعك… ابدأ تسميع البلوك.','live');
   setCtl(sess,[{k:'stop',label:'إيقاف'},{k:'close',label:'إغلاق'}]);
@@ -634,6 +657,7 @@ function onListClick(ev){
   if(t.classList.contains('pl')){playBlock(n);return;}
   if(t.classList.contains('sm')){openRec(n);return;}
   if(t.classList.contains('lbtn')){recAction(t.dataset.k);return;}
+  if(t.classList.contains('hidetog')){toggleHide();return;}
   if(t.classList.contains('mem')){
     if(S.b[n]){
       if(confirm('تشيل علامة الحفظ من البلوك '+ar(n)+'؟')){delete S.b[n];save();updateStates();}
