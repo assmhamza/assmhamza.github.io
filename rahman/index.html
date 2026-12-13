@@ -282,6 +282,7 @@ function stopPlay(){
 function playBlock(n){
   if(cur&&cur.b===n){stopPlay();return;}
   stopPlay();
+  if(RS&&RS.running){ RS.running=false; try{ if(RS.rec) RS.rec.abort(); }catch(e){} RS.rec=null; }
   var blk=null;
   for(var i=0;i<surah.blocks.length;i++){if(surah.blocks[i].n===n) blk=surah.blocks[i];}
   if(!blk) return;
