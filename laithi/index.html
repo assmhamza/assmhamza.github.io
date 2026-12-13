@@ -827,14 +827,12 @@ function fileExt(u){
   return m? m[1].toLowerCase() : 'mp3';
 }
 function fileName(r){
-  /* أسماء الملفات بالإنجليزي: كروم بيستبدل أي اسم فيه حروف عربية بـ«download» */
-  var parts=['al-Laithi'];
-  if(r.y) parts.push(String(r.y));
-  if(r.sl&&r.sl.length) parts.push(r.sl.slice(0,3).join('+'));
-  if(parts.length===1) parts.push('tilawa-'+r.id);
-  var base=parts.join(' - ').replace(/[\\/:*?"<>|\n\r\t]/g,'-').replace(/\s+/g,' ').trim();
-  if(base.length>100) base=base.slice(0,100).trim();
-  return base+'.'+fileExt(r.u);
+  /* اسم الملف = عنوان التلاوة نفسه، مع إزالة المحارف الممنوعة على ويندوز وأندرويد */
+  var raw=String((r&&r.t)||'').replace(/[\\/:*?"<>|\u0000-\u001f]/g,' ').replace(/\s+/g,' ').trim();
+  if(!raw) raw='الشيخ محمد الليثي - '+String((r&&r.id)||'tilawa');
+  if(raw.length>110) raw=raw.slice(0,110).replace(/\s+\S*$/,'').trim()||raw.slice(0,110);
+  var ext=fileExt(r&&r.u);
+  return raw+'.'+ext;
 }
 async function download(r,btn){
   if(!r||!r.u) return;
