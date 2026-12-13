@@ -819,6 +819,8 @@ function setPosState(){
   h('seekforward',function(d){ au.currentTime=Math.min(au.duration||1e9,au.currentTime+((d&&d.seekOffset)||10)); });
   h('seekto',function(d){ if(d&&d.seekTime!=null) au.currentTime=d.seekTime; });
 })();
+var favBtnEl=document.getElementById('favBtn');
+if(favBtnEl) favBtnEl.addEventListener('click',function(){ var r=state.list[state.cur]; if(r) toggleFav(r); });
 document.getElementById('prev').addEventListener('click',prev);
 document.getElementById('next').addEventListener('click',next);
 document.getElementById('pp').addEventListener('click',function(){
