@@ -3266,18 +3266,29 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-const BUILD='f119';
+/* رقم البناء ده بيتغيّر مع كل نشر، ولازم يبقى نفسه اللي في version.json */
+const BUILD='f120';
 let buildShown=false;
 function buildHideAll(){ try{ document.querySelectorAll('.newver').forEach(function(e){ e.remove(); }); }catch(e){} }
+async function latestBuild(){
+  /* بنجيب رقم آخر نسخة من version.json مع كسر الكاش، عشان نقارن باللي نزل فعلًا */
+  try{
+    const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});
+    if(!r.ok) return null;
+    const j=await r.json();
+    return (j&&j.v)?String(j.v):null;
+  }catch(e){ return null; }
+}
 async function checkBuild(){
   if(buildShown) return;
   try{
-    const r=await sb.from('settings').select('value').eq('key','build');
-    const id=r.data&&r.data[0]&&r.data[0].value&&r.data[0].value.id;
-    /* نسخة المنصة الحالية هي الأحدث: نشيل أي تنبيه قديم ونصفّر المحاولة */
-    if(!id||id===BUILD){ buildHideAll(); try{ localStorage.removeItem('build_tried'); }catch(e){} return; }
+    const id=await latestBuild();
+    /* مفيش نت أو الملف مش متاح: منعملش تنبيه غلط */
+    if(!id) return;
+    /* إحنا على آخر نسخة: نشيل أي تنبيه قديم ونصفّر المحاولة */
+    if(id===BUILD){ buildHideAll(); try{ localStorage.removeItem('build_tried'); }catch(e){} return; }
     let later=''; try{ later=sessionStorage.getItem('build_later')||''; }catch(e){}
-    if(later===id) return;                        /* الطالب قال «بعدين» في نفس الجلسة */
+    if(later===id) return;
     let tried=''; try{ tried=localStorage.getItem('build_tried')||''; }catch(e){}
     buildShown=true; buildHideAll();
     const d=document.createElement('div'); d.className='newver no-print';
