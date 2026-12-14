@@ -360,15 +360,16 @@ function viewStudentAuth(mode){
       <div class="field"><label>الاسم بالكامل</label><input id="f-name" placeholder="مثال: أحمد محمد علي" autocomplete="name"></div>
       <div class="field"><label>الشعبة / المجموعة</label><select id="f-group">${groupOpts}</select></div>
       <div class="field"><label>رقم الموبايل (اختياري)</label><input id="f-phone" inputmode="tel" autocomplete="tel" maxlength="15" placeholder="01xxxxxxxxx"></div>
-      <div class="field"><label>رقم سري (4 أرقام أو أكثر)</label><input id="f-pin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="تحفظه عندك وتدخل به من أي جهاز">
-      <div class="hint">الرقم السري ده اللي هتدخل بيه بعد كده، احفظه كويس.</div></div>
-      <div class="field"><label>تأكيد الرقم السري</label><input id="f-pin2" type="password" inputmode="numeric" autocomplete="new-password"></div>
+      <div class="field"><label>رقم سري (6 أرقام)</label><input id="f-pin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="6 أرقام تحفظها وتدخل بيها من أي جهاز">
+      <div class="hint">اختار 6 أرقام تفتكرها، واحفظها كويس. هتدخل بيها من أي جهاز.</div></div>
+      <div class="field"><label>تأكيد الرقم السري</label><input id="f-pin2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>
       <button class="btn" id="btn-reg" onclick="doRegister()">${ic('check',18)} إنشاء الحساب</button>
       `:`
       <div class="field"><label>الاسم بالكامل (زي ما سجلت بالظبط)</label><input id="f-name"></div>
       <div class="field"><label>الرقم السري</label><input id="f-pin" type="password" inputmode="numeric"></div>
       <button class="btn" id="btn-login" onclick="doStudentLogin()">${ic('user',18)} دخول</button>
       <p class="hint mt">نسيت الرقم السري؟ المدرس يقدر يعملك رقم جديد من لوحته.</p>
+      <p class="hint">بعد 5 محاولات غلط، الدخول بيتقفل شوية لحماية حسابك.</p>
       `}
       <p class="center mt"><button class="linkbtn" onclick="viewLanding()">رجوع</button></p>
     </div>
@@ -389,6 +390,7 @@ async function doRegister(){
   const ph=phone.replace(/[^0-9]/g,'');
   if(phone && !/^[0-9]{10,15}$/.test(ph)) return toast('رقم الموبايل لازم يكون أرقام بس (١١ رقم مثلًا) — أو سيبه فاضي',true);
   const pe=L.validatePin(pin); if(pe) return toast(pe,true);
+  if(!/^[0-9]{6}$/.test(pin)) return toast('الرقم السري لازم يكون 6 أرقام بالظبط',true);
   if(!pin2) return toast('اكتب تأكيد الرقم السري',true);
   if(pin!==pin2) return toast('الرقم السري وتأكيده مش متطابقين',true);
   const b=document.getElementById('btn-reg'); b.disabled=true; b.innerHTML='<span class="spin"></span>';
@@ -408,19 +410,45 @@ async function doRegister(){
   }catch(e){ toast(errMsg(e),true); }
   b.disabled=false; b.textContent='إنشاء الحساب';
 }
+let loginFails=0, loginWaitUntil=0, loginTimer=null;
+function loginCooldown(btn,secs){
+  if(!btn) return;
+  if(loginTimer){ clearInterval(loginTimer); loginTimer=null; }
+  let left=Math.max(1,Math.round(secs));
+  const paint=()=>{ btn.disabled=true; btn.textContent='استنى '+left+' ثانية'; };
+  paint();
+  loginTimer=setInterval(()=>{ left--; if(left<=0){ clearInterval(loginTimer); loginTimer=null; btn.disabled=false; btn.textContent='دخول'; return; } paint(); },1000);
+}
 async function doStudentLogin(){
   const name=v('f-name').trim(), pin=v('f-pin');
   if(!name||!pin) return toast('اكتب الاسم والرقم السري',true);
-  const b=document.getElementById('btn-login'); b.disabled=true; b.innerHTML='<span class="spin"></span>';
+  if(loginWaitUntil>Date.now()) return toast('استنى '+Math.ceil((loginWaitUntil-Date.now())/1000)+' ثانية وجرب تاني',true);
+  const b=document.getElementById('btn-login'); if(b){ b.disabled=true; b.innerHTML='<span class="spin"></span>'; }
+  let hold=false;
   try{
     await ensureAnon();
     const r = await api(sb.rpc('recover_student',{p_name:name,p_pin:pin}));
-    if(!r.ok) throw new Error('الاسم أو الرقم السري غير صحيح');
+    if(!r||!r.ok){
+      const code=(r&&r.error)||'';
+      if(code==='locked'){
+        const w=Math.max(1,Number(r.retry_after)||60);
+        loginWaitUntil=Date.now()+w*1000; hold=true;
+        loginCooldown(b,w);
+        toast('جرّبت تدخل غلط كتير. الحساب مقفول '+arN(Math.max(1,Math.ceil(w/60)),'دقيقة','دقيقتين','دقائق','دقيقة')+' لحمايته.',true);
+        return;
+      }
+      loginFails++;
+      if(loginFails>=5) toast('الاسم أو الرقم السري غير صحيح. بعد 5 محاولات غلط الدخول بيتقفل شوية.',true);
+      else toast('الاسم أو الرقم السري غير صحيح ('+loginFails+' من 5)',true);
+      return;
+    }
+    loginFails=0; loginWaitUntil=0;
     S.role='student'; S.profile=r.student;
+    try{ if(String(pin).length<6) localStorage.setItem('pin_short','1'); else localStorage.removeItem('pin_short'); }catch(e){}
     toast('أهلًا بيك يا '+r.student.name.split(' ')[0]+'!');
     viewStudent('home');
   }catch(e){ toast(errMsg(e),true); }
-  b.disabled=false; b.textContent='دخول';
+  finally{ if(!hold&&b){ b.disabled=false; b.textContent='دخول'; } }
 }
 
 /* ================= student shell ================= */
@@ -463,6 +491,7 @@ async function viewStudent(tab){
   const inLab=LAB.some(x=>x[0]===tab); if(inLab) S.labLast=tab;
   const navTab=inLab?'lab':tab;
   S.tab=tab;
+  if(tab!=='exams'&&mex&&mex.timer){ clearInterval(mex.timer); mex.timer=null; }
   const p=S.profile;
   let tabs=[['home','الرئيسية','home'],['kirio','منصة كيريو','code'],['att','حضوري','att'],['grades','درجاتي','chart'],['rank','الترتيب والشارات','medal'],['files','دروس المنهج','folder'],['exams','الاختبارات','book'],['oc','مسابقة مفتوحة','medal'],['mk','مراجعة الأخطاء','check'],['hw','الواجبات','clip'],['bank','بنك الأسئلة','book'],['fc','فلاش كاردز','spark'],['live','حصص أونلاين','play'],['lab','ورشة البرمجة','code'],['quiz','مسابقة مباشرة','star'],['daily','تحدي اليوم','spark'],['cert','شهاداتي','medal'],['idc','بطاقتي','user'],['ask','اسأل المدرس','chat'],['ann','الإعلانات','mega']];
   tabs=tabs.filter(t=>t[0]==='home'||(t[0]==='lab'?LAB.length>0:!HID.includes(t[0])&&!(t[0]==='bank'&&HID.includes('qb'))));
@@ -524,6 +553,7 @@ async function studentHome(body){
   (asm||[]).forEach(a=>{const s=byAsm[a.id]; if(s){tp+=Number(s.score); tm+=Number(a.max_score);}});
   const gp = tm? L.pct(tp,tm) : null;
   body.innerHTML=`
+  ${pinHintHTML()}
   <div class="statrow">
     <div><div class="big" style="color:${pctv==null?'var(--ink)':pctv>=85?'var(--ok)':pctv>=60?'var(--warn)':'var(--dan)'}">${pctv==null?'—':pctv+'%'}</div><div class="lbl">نسبة الحضور</div></div>
     <div><div class="big" style="color:${gp==null?'var(--ink)':gp>=85?'var(--ok)':gp>=50?'var(--warn)':'var(--dan)'}">${gp==null?'—':gp+'%'}</div><div class="lbl">متوسط الدرجات</div></div>
@@ -852,7 +882,7 @@ async function sExams(body){
     <div class="hint">${esc(e.description||'')}${e.duration_minutes?' · '+e.duration_minutes+' '+arN(e.duration_minutes,'دقيقة','دقيقتين','دقائق','دقيقة'):''}${e.due_at&&!a?' · '+(new Date(e.due_at)>new Date()?'آخر موعد للبدء: ':'انتهى الموعد: ')+esc(exDue(e.due_at)):''}</div></div>
     ${a?`<span class="badge ${pc>=85?'g':pc>=50?'y':'r'}">${a.score}/${a.total} · ${pc}%</span>${e.show_review?` <button class="btn sm out" onclick="sExamReview('${e.id}')">${ic('check',14)} راجع إجاباتك</button>`:''}`:(e.due_at&&new Date(e.due_at)<new Date()&&!exStartedLocal(e.id)?`<span class="badge r">انتهى الموعد</span>`:`<button class="btn sm" onclick="sExamTake('${e.id}')">${ic('book',14)} ابدأ الاختبار</button>`)}
   </div>`}).join(''):'<div class="empty"><span class="eic">'+ic('book',24)+'</span>مفيش اختبارات متاحة دلوقتي</div>'}
-  </div>`;
+  </div>${mExCard()}`;
 }
 function shufIdx(n){ const a=[...Array(n).keys()]; for(let i=n-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 let exStartedSet=new Set();
@@ -1371,8 +1401,9 @@ async function tDelStudent(id,name){
   catch(e){toast(errMsg(e),true);}
 }
 async function tResetPin(id,name){
-  const pin=prompt('رقم سري جديد للطالب "'+name+'" (4 أرقام على الأقل):');
+  const pin=prompt('رقم سري جديد للطالب "'+name+'" (6 أرقام):');
   if(pin==null) return;
+  if(!/^[0-9]{6}$/.test(String(pin).trim())) return toast('الرقم السري لازم يكون 6 أرقام بالظبط',true);
   const pe=L.validatePin(pin); if(pe) return toast(pe,true);
   try{
     const r=await api(sb.rpc('reset_student_pin',{p_student_id:id,p_new_pin:pin}));
@@ -4216,12 +4247,14 @@ async function sExtras(body){
     body.innerHTML=`<div class="card"><div class="sec-title"><span class="tic">${ic('star',17)}</span><h2 class="h3k">إضافات</h2></div><p class="mut">أدوات مساعدة تذاكر بيها أحسن.</p>
       <button class="btn sec" style="width:100%;margin-bottom:10px;text-align:right" onclick="sExtrasOpen('week')">${ic('spark',15)} هدفي الأسبوعي وسلسلة الأسابيع</button>
       <button class="btn sec" style="width:100%;margin-bottom:10px;text-align:right" onclick="sExtrasOpen('mist')">${ic('book',15)} دفتر أخطائي</button>
+      <button class="btn sec" style="width:100%;margin-bottom:10px;text-align:right" onclick="sExtrasOpen('pin')">${ic('lock',15)} حماية حسابي — غيّر الرقم السري</button>
       <button class="btn sec" style="width:100%;text-align:right" onclick="sExtrasOpen('skill')">${ic('chart',15)} خريطة مهاراتي</button></div>`;
     return;
   }
   const back=`<button class="btn sm sec mb" onclick="sExtrasOpen(null)">رجوع لـ إضافات</button>`;
   if(exSub==='week') return sWeekly(body,back);
   if(exSub==='mist') return sMist(body,back);
+  if(exSub==='pin') return sPinScreen();
   if(exSub==='skill') return sSkill(body,back);
 }
 async function sWeekly(body,back){
@@ -5405,3 +5438,196 @@ tHwOpen=async function(id){
   }catch(e){}
 };
 
+
+/* ================= امتحان تجريبي عشوائي (٢٥ سؤال من بنك الأسئلة) ================= */
+const MEX_N=25;              /* عدد الأسئلة في الامتحان التجريبي */
+const MEX_MIN=25;            /* مدة الامتحان بالدقايق */
+const MEX_BEST_KEY='mex_best_v1';
+let mex=null;                /* {qs,ans,endAt,timer,submitted,res} */
+
+function mExBest(){ try{ const v=JSON.parse(localStorage.getItem(MEX_BEST_KEY)||'null'); return (v&&typeof v.ok==='number')?v:null; }catch(e){ return null; } }
+function mExSaveBest(ok,n){ const b=mExBest(); if(b&&ok<=b.ok) return false; try{ localStorage.setItem(MEX_BEST_KEY,JSON.stringify({ok:ok,n:n,at:Date.now()})); }catch(e){} return true; }
+function mExLeftTxt(){ if(!mex) return '0:00'; const l=Math.max(0,mex.endAt-Date.now()); return Math.floor(l/60000)+':'+String(Math.floor(l%60000/1000)).padStart(2,'0'); }
+function mExWhere(q){ const u=q.unit_title||('الوحدة '+(q.unit||'')); const l=q.lesson_title||('الدرس '+(q.lesson||'')); return [u,l].filter(Boolean).join(' · '); }
+
+function mExCard(){
+  const b=mExBest(), running=!!(mex&&!mex.submitted);
+  return `<div class="card" style="border:1.5px solid #c7d2fe;background:linear-gradient(180deg,#f5f7ff,#ffffff)">
+    <div class="sec-title"><span class="tic">${ic('wand',17)}</span><h2 class="h3k">امتحان تجريبي عشوائي</h2></div>
+    <p class="mut" style="margin-bottom:8px">${MEX_N} سؤال عشوائي من بنك الأسئلة (الوحدات الأربعة) · ${MEX_MIN} دقيقة · التصحيح فورًا في الآخر.</p>
+    <div class="hint mb">للتدريب بس: مش بيتحسب في درجاتك ولا في تقدمك في بنك الأسئلة.${b?' · أحسن نتيجة ليك على الجهاز ده: <b>'+b.ok+' من '+b.n+'</b>':''}</div>
+    ${running?`<button class="btn" onclick="mExShow()">${ic('play',16)} كمّل امتحانك (باقي ${mExLeftTxt()})</button>`
+             :`<button class="btn" onclick="mExStart()">${ic('play',16)} ابدأ امتحان تجريبي</button>`}
+  </div>`;
+}
+async function mExStart(){
+  const body=document.getElementById('sbody'); if(!body) return;
+  body.innerHTML='<div class="card"><div class="empty">بجهّز '+MEX_N+' سؤال عشوائي...</div></div>';
+  try{
+    const rows=await api(sb.rpc('mock_bank',{p_n:MEX_N}));
+    const qs=(rows||[]).filter(q=>q&&q.id!=null);
+    if(qs.length<5) throw new Error('مفيش أسئلة كفاية في بنك الأسئلة دلوقتي، جرّب تاني بعدين');
+    if(mex&&mex.timer){ clearInterval(mex.timer); mex.timer=null; }
+    mex={qs:qs,ans:{},endAt:Date.now()+MEX_MIN*60000,timer:null,submitted:false,res:null};
+    mExShow();
+  }catch(e){ toast(errMsg(e),true); sExams(body); }
+}
+function mExShow(){
+  const body=document.getElementById('sbody'); if(!body||!mex) return;
+  if(mex.submitted) return mExResult(false);
+  const qs=mex.qs;
+  body.innerHTML=`<div id="mex-wrap">
+    <div class="timer" id="mex-timer"><span>...</span></div>
+    <div class="card">
+      <div class="sec-title"><span class="tic">${ic('wand',17)}</span><h2 class="h3k">امتحان تجريبي عشوائي</h2></div>
+      <div class="hint">${qs.length} سؤال · ${MEX_MIN} دقيقة · جاوب اللي تعرفه، ولو الوقت خلص بيتسلّم لوحده.</div>
+      <div id="mex-prog" class="hint" style="font-weight:800;margin-top:6px"></div>
+    </div>
+    <div id="mex-qlist">${qs.map((q,i)=>mExQHtml(q,i)).join('')}</div>
+    <div class="card"><button class="btn" onclick="mExSubmit(false)">${ic('check',18)} سلّم الامتحان</button>
+      <p class="hint center mt">بعد التسليم هتشوف نتيجتك والإجابة الصح لكل سؤال.</p></div>
+  </div>`;
+  mExProg(); mExTick();
+  if(mex.timer) clearInterval(mex.timer);
+  mex.timer=setInterval(mExTick,1000);
+  window.scrollTo(0,0);
+}
+function mExQHtml(q,i){
+  const opts=(q.qtype==='tf')?['صح','خطأ']:(Array.isArray(q.options)?q.options:[]);
+  const cur=mex.ans[q.id];
+  return `<div class="card" id="mexq-${q.id}" style="margin-bottom:10px;padding:14px">
+    <div class="row" style="gap:8px;margin-bottom:8px;align-items:center"><span class="badge b">سؤال ${i+1}</span><span class="hint">${esc(mExWhere(q))}</span></div>
+    <div class="rvq" style="font-weight:700;line-height:1.85;margin-bottom:10px">${rich(q.question)}</div>
+    ${opts.map((o,j)=>`<button class="btn ${cur===j?'':'sec'}" id="mexo-${q.id}-${j}" dir="auto" style="width:100%;margin-bottom:7px;text-align:right;justify-content:flex-start" onclick="mExPick(${q.id},${j})">${q.qtype==='tf'?'':((j+1)+'. ')}${rich(o)}</button>`).join('')}
+  </div>`;
+}
+function mExPick(id,j){
+  if(!mex||mex.submitted) return;
+  mex.ans[id]=j;
+  const card=document.getElementById('mexq-'+id); if(!card) return;
+  const bs=card.querySelectorAll('button[id^="mexo-"]');
+  for(let k=0;k<bs.length;k++) bs[k].classList.add('sec');
+  const b=document.getElementById('mexo-'+id+'-'+j); if(b) b.classList.remove('sec');
+  mExProg();
+}
+function mExProg(){
+  const el=document.getElementById('mex-prog'); if(!el||!mex) return;
+  el.innerHTML='اتجاوب '+Object.keys(mex.ans).length+' من '+mex.qs.length;
+}
+function mExTick(){
+  if(!mex) return;
+  const el=document.getElementById('mex-timer');
+  const left=Math.max(0,mex.endAt-Date.now());
+  if(el){
+    const m=Math.floor(left/60000), s=Math.floor(left%60000/1000);
+    el.innerHTML='<span>'+ic('clock',14)+' باقي '+m+':'+String(s).padStart(2,'0')+'</span>';
+    el.classList.toggle('late',left<=60000);
+  }
+  if(left<=0&&!mex.submitted&&document.getElementById('mex-wrap')) mExSubmit(true);
+}
+async function mExSubmit(auto){
+  if(!mex||mex.submitted) return;
+  mex.submitted=true;
+  if(mex.timer){ clearInterval(mex.timer); mex.timer=null; }
+  const body=document.getElementById('sbody'); if(!body) return;
+  body.innerHTML='<div class="card"><div class="empty">بصحّح إجاباتك...</div></div>';
+  const qs=mex.qs;
+  const res=await Promise.all(qs.map(q=>{
+    const a=mex.ans[q.id];
+    if(a===undefined||a===null) return Promise.resolve(null);
+    return api(sb.rpc('mock_check',{p_item:q.id,p_choice:a})).catch(()=>null);
+  }));
+  mex.res=res;
+  let ok=0; for(let i=0;i<res.length;i++){ if(res[i]&&res[i].right) ok++; }
+  mex.bestNew=mExSaveBest(ok,qs.length);
+  mExResult(!!auto);
+}
+function mExResult(auto){
+  const body=document.getElementById('sbody'); if(!body||!mex) return;
+  const qs=mex.qs, res=mex.res||[];
+  let ok=0; for(let i=0;i<res.length;i++){ if(res[i]&&res[i].right) ok++; }
+  const pc=qs.length?Math.round(ok*100/qs.length):0;
+  const col=pc>=85?'#15803d':pc>=50?'#b45309':'#b91c1c';
+  const one=(q,i)=>{
+    const r=res[i], mine=mex.ans[q.id], right=!!(r&&r.right);
+    const opts=(q.qtype==='tf')?['صح','خطأ']:(Array.isArray(q.options)?q.options:[]);
+    const correct=(r&&typeof r.correct==='number')?r.correct:null;
+    const rows=opts.map((o,j)=>{
+      const isC=(j===correct), isM=(j===mine);
+      const bg=isC?'#dcfce7':isM?'#fee2e2':'#f8fafc';
+      const bd=isC?'#16a34a':isM?'#dc2626':'#e2e8f0';
+      const tag=isC?'<b style="color:#166534">الإجابة الصح ✓</b>':(isM?'<b style="color:#991b1b">إجابتك ✗</b>':'');
+      return '<div dir="auto" style="margin:5px 0;padding:8px 11px;border-radius:10px;background:'+bg+';border:1px solid '+bd+';font-size:14px">'+(q.qtype==='tf'?'':((j+1)+'. '))+rich(o)+(tag?'<div style="font-size:12px;margin-top:3px">'+tag+'</div>':'')+'</div>';
+    }).join('');
+    return `<div class="card" style="margin:0 0 10px;padding:12px">
+      <div class="row" style="gap:6px;margin-bottom:6px;align-items:center"><span class="badge ${right?'g':(mine==null?'y':'r')}">سؤال ${i+1}</span>${right?'<span class="badge g">صح</span>':(mine==null?'<span class="badge y">ما جاوبتش</span>':'<span class="badge r">غلط</span>')}<span class="hint">${esc(mExWhere(q))}</span></div>
+      <div class="rvq" style="font-weight:700;line-height:1.8;margin-bottom:8px">${rich(q.question)}</div>${rows}</div>`;
+  };
+  const best=mExBest();
+  body.innerHTML=`<div id="mex-wrap">
+    <div class="card">
+      <div class="sec-title"><span class="tic">${ic('medal',17)}</span><h2 class="h3k">نتيجة الامتحان التجريبي</h2></div>
+      ${auto?'<div class="pendbar" style="background:#fffbeb;border-color:#fcd34d;color:#92400e">الوقت خلص، والامتحان اتسلّم لوحده.</div>':''}
+      <div style="display:flex;justify-content:center">${donutSVG(pc,col)}</div>
+      <p class="center" style="font-weight:800;font-size:20px;margin:6px 0">${ok} من ${qs.length}</p>
+      <p class="center mut">${pc>=85?'ممتاز! جاهز للاختبار.':pc>=50?'كويس، بس راجع اللي غلطت فيه تحت.':'راجع الأسئلة اللي تحت، وبعدين جرّب امتحان تاني.'}</p>
+      ${best?'<p class="center hint">أحسن نتيجة ليك على الجهاز ده: '+best.ok+' من '+best.n+'</p>':''}
+      <div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px">
+        <button class="btn" onclick="mExStart()">${ic('play',16)} امتحان تاني بأسئلة جديدة</button>
+        <button class="btn sec" onclick="viewStudent('exams')">${ic('back',15)} رجوع للاختبارات</button>
+      </div>
+    </div>
+    ${qs.map(one).join('')}
+  </div>`;
+  window.scrollTo(0,0);
+}
+
+/* ================= حماية الحساب: تغيير الرقم السري ================= */
+function pinHintHTML(){
+  let on=false; try{ on=localStorage.getItem('pin_short')==='1'; }catch(e){ on=false; }
+  if(!on) return '';
+  return `<div class="pendbar" style="background:#eff6ff;border-color:#bfdbfe;color:#1e3a8a">
+    <span style="flex:1;min-width:180px">${ic('lock',16)} رقمك السري 4 أرقام. خلّيه 6 أرقام لحماية أكبر لحسابك.</span>
+    <button class="btn sm" onclick="sPinScreen()">غيّره دلوقتي</button>
+    <button class="btn sm sec" onclick="pinHintOff(this)">بعدين</button></div>`;
+}
+function pinHintOff(btn){
+  try{ localStorage.removeItem('pin_short'); }catch(e){}
+  const bar=btn&&btn.closest?btn.closest('.pendbar'):null; if(bar) bar.remove();
+}
+function sPinScreen(){
+  const body=document.getElementById('sbody'); if(!body) return;
+  body.innerHTML=`<div class="card">
+    <div class="row mb"><button class="btn sm sec" onclick="viewStudent('home')">${ic('back',15)} رجوع</button></div>
+    <div class="sec-title"><span class="tic">${ic('key',17)}</span><h2 class="h3k">غيّر الرقم السري</h2></div>
+    <div class="hint mb">الرقم السري هو اللي بتدخل بيه على المنصة. اختار 6 أرقام تفتكرها، ومتقولهاش لحد.</div>
+    <div class="field"><label>الرقم السري الحالي</label><input id="pc-old" type="password" inputmode="numeric" maxlength="20" autocomplete="current-password"></div>
+    <div class="field"><label>الرقم السري الجديد (6 أرقام)</label><input id="pc-new" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="6 أرقام"></div>
+    <div class="field"><label>تأكيد الرقم الجديد</label><input id="pc-new2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>
+    <button class="btn" id="pc-go" onclick="doPinChange()">${ic('check',18)} حفظ الرقم الجديد</button>
+    <p class="hint mt">لو نسيت رقمك الحالي، كلّم المدرس وهو يعملك رقم جديد.</p>
+  </div>`;
+  window.scrollTo(0,0);
+}
+async function doPinChange(){
+  const oldp=v('pc-old').trim(), np=v('pc-new').trim(), np2=v('pc-new2').trim();
+  if(!oldp) return toast('اكتب رقمك السري الحالي',true);
+  if(!/^[0-9]{6}$/.test(np)) return toast('الرقم الجديد لازم يكون 6 أرقام بالظبط',true);
+  if(np!==np2) return toast('الرقم الجديد وتأكيده مش متطابقين',true);
+  if(np===oldp) return toast('الرقم الجديد لازم يختلف عن القديم',true);
+  const b=document.getElementById('pc-go'); if(b){ b.disabled=true; b.innerHTML='<span class="spin"></span>'; }
+  try{
+    const r=await api(sb.rpc('change_student_pin',{p_name:S.profile.name,p_old:oldp,p_new:np}));
+    if(!r||!r.ok){
+      const e=(r&&r.error)||'';
+      if(e==='locked') throw new Error('محاولات كتير غلط. استنى شوية وجرّب تاني');
+      if(e==='bad_new_pin') throw new Error('الرقم الجديد لازم يكون 6 أرقام');
+      if(e==='not_found'||e==='bad_old_pin') throw new Error('الرقم السري الحالي غلط');
+      throw new Error('الرقم السري الحالي غلط');
+    }
+    try{ localStorage.removeItem('pin_short'); }catch(e){}
+    toast('اتغيّر رقمك السري. احفظه كويس.');
+    viewStudent('home');
+  }catch(e){ toast(errMsg(e),true); }
+  if(b){ b.disabled=false; b.textContent='حفظ الرقم الجديد'; }
+}
