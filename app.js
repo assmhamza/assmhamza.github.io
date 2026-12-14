@@ -3268,18 +3268,45 @@ async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ 
 /* ===================== تنبيه نسخة جديدة ===================== */
 const BUILD='f119';
 let buildShown=false;
+function buildHideAll(){ try{ document.querySelectorAll('.newver').forEach(function(e){ e.remove(); }); }catch(e){} }
 async function checkBuild(){
   if(buildShown) return;
   try{
     const r=await sb.from('settings').select('value').eq('key','build');
     const id=r.data&&r.data[0]&&r.data[0].value&&r.data[0].value.id;
-    if(id&&id!==BUILD){
-      buildShown=true;
-      const d=document.createElement('div'); d.className='newver no-print';
-      d.innerHTML='<span>فيه نسخة جديدة من المنصة</span><button class="btn sm" onclick="location.href=location.pathname+\'?v=\'+Date.now()">تحديث الآن</button>';
-      document.body.appendChild(d);
+    /* نسخة المنصة الحالية هي الأحدث: نشيل أي تنبيه قديم ونصفّر المحاولة */
+    if(!id||id===BUILD){ buildHideAll(); try{ localStorage.removeItem('build_tried'); }catch(e){} return; }
+    let later=''; try{ later=sessionStorage.getItem('build_later')||''; }catch(e){}
+    if(later===id) return;                        /* الطالب قال «بعدين» في نفس الجلسة */
+    let tried=''; try{ tried=localStorage.getItem('build_tried')||''; }catch(e){}
+    buildShown=true; buildHideAll();
+    const d=document.createElement('div'); d.className='newver no-print';
+    const again=(tried===id);
+    d.innerHTML='<span>'+(again?'النسخة الجديدة لسه ما نزلتش. اقفل الصفحة وافتحها تاني.':'فيه نسخة جديدة من المنصة')+'</span>'
+      +'<button class="btn sm" onclick="buildUpdate(\''+esc(id)+'\')">'+(again?'جرّب تاني':'تحديث الآن')+'</button>'
+      +'<button class="btn sm sec" onclick="buildLater(\''+esc(id)+'\',this)">بعدين</button>';
+    document.body.appendChild(d);
+  }catch(e){}
+}
+async function buildUpdate(id){
+  try{ localStorage.setItem('build_tried', id); }catch(e){}
+  buildHideAll();
+  /* نشيل أي service worker قديم وأي كاش متخزن، عشان التحديث ينزل من الشبكة بجد */
+  try{
+    if('serviceWorker' in navigator){
+      const rs=await navigator.serviceWorker.getRegistrations();
+      await Promise.all(rs.map(function(r){ return r.unregister().catch(function(){}); }));
+    }
+    if(window.caches&&caches.keys){
+      const ks=await caches.keys();
+      await Promise.all(ks.map(function(k){ return caches.delete(k).catch(function(){}); }));
     }
   }catch(e){}
+  try{ location.replace(location.pathname+'?v='+Date.now()); }catch(e){ location.href=location.pathname+'?v='+Date.now(); }
+}
+function buildLater(id,btn){
+  try{ sessionStorage.setItem('build_later', id); }catch(e){}
+  const el=btn&&btn.closest?btn.closest('.newver'):null; if(el) el.remove();
 }
 setTimeout(checkBuild,4000); setInterval(checkBuild,300000);
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) checkBuild(); });
