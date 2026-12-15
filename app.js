@@ -2600,7 +2600,7 @@ async function sRank(body){
     <div style="display:flex;justify-content:center;margin-bottom:4px">${lvBadge(xpInfo(s.me.total).i,64)}</div><div style="font-weight:800">${xpInfo(s.me.total).name}</div>
     <div style="font-size:44px;font-weight:900;color:var(--pri)">${s.me.total}</div>
     <div class="mut">${s.rank?'ترتيبك '+s.rank.rank+' من '+s.rank.size+' في شعبتك':''}</div>
-    <div class="hint mt">الحضور 3 نقاط، التأخير نقطة، وكل تقييم أو اختبار أو واجب بيدّي لحد 20 نقطة على حسب درجتك. تسليم الواجب قبل ما يتصحح بنقطتين.</div></div>
+    <div class="hint mt">الحضور 3 نقاط، التأخير نقطة، وكل تقييم أو اختبار أو واجب بيدّي لحد 20 نقطة على حسب درجتك. تسليم الواجب قبل ما يتصحح بنقطتين. وأول إجابة صحيحة على سؤال من بنك الأسئلة بنقطتين، بحد أقصى 10 نقاط في اليوم.</div>${s.me.bank_pts?`<div class="hint">منها ${s.me.bank_pts} نقطة من بنك الأسئلة (${s.me.bank_n} سؤال).</div>`:''}</div>
   <div class="card"><div class="sec-title"><span class="tic">${ic('medal',17)}</span><h2 class="h3k">شاراتك (${earned} من ${BFAM.length*3})</h2></div>
     ${sGranted.length?`<div class="bf on" style="margin-bottom:10px"><div class="bf-h"><div><b>شارات من المعلم</b><div class="hint">المعلم هو اللي بيدّيها لك</div></div><span class="badge y">${sGranted.length}</span></div><div class="bf-row">${sGranted.map(i=>`<div class="bf-t">${tbEmblem(i,64)}<div class="hint" style="font-weight:700">${TBG[i].n}</div></div>`).join('')}</div></div>`:''}<div class="bflist">${BFAM.map(f=>bfCard(f,f.v(s,bx))).join('')}</div></div>
   ${s.board_on&&s.board?`<div class="card"><div class="sec-title"><span class="tic">${ic('chart',17)}</span><h2 class="h3k">لوحة الشرف</h2></div>
@@ -2962,7 +2962,7 @@ async function tRank(body){
   trData=d||[];
   tbMap={}; try{ ((await api(sb.from('teacher_badges').select('student_id,badge')))||[]).forEach(r=>{(tbMap[r.student_id]=tbMap[r.student_id]||[]).push(r.badge);}); }catch(e){}
   body.innerHTML=`<div class="card"><div class="sec-title"><span class="tic">${ic('medal',17)}</span><h2 class="h3k">الترتيب والشارات</h2></div>
-    <p class="mut">النقاط: الحضور 3، التأخير 1، وكل تقييم أو اختبار أو واجب لحد 20 نقطة على حسب الدرجة، وتسليم واجب لسه متصححش بنقطتين. الطلاب المفعّلين بس هما اللي بيدخلوا في الترتيب.</p>
+    <p class="mut">النقاط: الحضور 3، التأخير 1، وكل تقييم أو اختبار أو واجب لحد 20 نقطة على حسب الدرجة، وتسليم واجب لسه متصححش بنقطتين، وأول إجابة صحيحة في بنك الأسئلة بنقطتين بسقف 10 نقاط في اليوم. الطلاب المفعّلين بس هما اللي بيدخلوا في الترتيب.</p>
     <div class="chips mt" id="tr-chips"></div></div>
     <div class="card"><div class="sec-title"><span class="tic">${ic('medal',17)}</span><h2 class="h3k">ظبط الشارات</h2></div>
       <p class="mut">الأرقام دي هي اللي بتخلي الطالب ياخد الشارة. غيّر الرقم واحفظ، والطلاب هيشوفوا التغيير على طول.</p>
@@ -3267,7 +3267,7 @@ async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ 
 
 /* ===================== تنبيه نسخة جديدة ===================== */
 /* رقم البناء ده بيتغيّر مع كل نشر، ولازم يبقى نفسه اللي في version.json */
-const BUILD='f120';
+const BUILD='f121';
 let buildShown=false;
 function buildHideAll(){ try{ document.querySelectorAll('.newver').forEach(function(e){ e.remove(); }); }catch(e){} }
 async function latestBuild(){
@@ -4160,6 +4160,7 @@ async function bkPick(j){
     const ok=document.getElementById('bko-'+r.correct); if(ok){ ok.style.background='#dcfce7'; ok.style.borderColor='#16a34a'; }
     if(!r.right){ const w=document.getElementById('bko-'+j); if(w){ w.style.background='#fee2e2'; w.style.borderColor='#dc2626'; } }
     bkFeedback(r.right, r.right?'':'الإجابة الصح: <b>'+esc((q.options||[])[r.correct]||'')+'</b>');
+    if(r.pts>0) toast('+'+r.pts+' نقطة من بنك الأسئلة');
   }catch(e){ bk.lock=false; toast(errMsg(e),true); }
 }
 async function bkMatch(){
@@ -4268,7 +4269,7 @@ async function sQbPick(id,i){
   if(qbS.answered) return; qbS.answered=true;
   try{
     const r=await api(sb.rpc('qb_answer',{p_q:id,p_choice:i})); if(!r.ok) throw new Error('تعذر تسجيل الإجابة');
-    if(r.correct) qbS.ok++;
+    if(r.correct) qbS.ok++; if(r.pts>0) toast("+"+r.pts+" نقطة من بنك الأسئلة");
     document.querySelectorAll('[id^=qbo-]').forEach(b=>{ b.disabled=true; });
     const ok=document.getElementById('qbo-'+r.correct_index); if(ok){ ok.style.background='#dcfce7'; ok.style.borderColor='#16a34a'; }
     if(!r.correct){ const w=document.getElementById('qbo-'+i); if(w){ w.style.background='#fee2e2'; w.style.borderColor='#dc2626'; } }
