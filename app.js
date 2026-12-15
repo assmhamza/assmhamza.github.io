@@ -3613,7 +3613,7 @@ async function sHwQuiz(h,id){
     if(q.qtype==='fill'){
       return `<div class="card" style="margin:0 0 10px;padding:12px"><b>${i+1}. ${esc(q.question)}</b>
         <div class="field" style="margin-top:8px"><input id="fill-${q.id}" value="${done?esc(ans[q.id]||''):''}" ${done||closed?'readonly':''} placeholder="اكتب إجابتك"></div>
-        ${done?`<div class="badge ${mk[q.id]?'g':'r'}">${(mk[q.id]||{}).ok?'✓ إجابة صح':'✗ إجابة غلط'}</div>`:''}</div>`;
+        ${done?`<div class="badge ${(mk[q.id]||{}).ok?'g':'r'}">${(mk[q.id]||{}).ok?'✓ إجابة صح':'✗ إجابة غلط'}</div>`:''}</div>`;
     }
     if(q.qtype==='match'){
       const L=(q.options&&q.options.left)||[], R=(q.options&&q.options.right)||[];
@@ -3628,7 +3628,7 @@ async function sHwQuiz(h,id){
     }
     return `<div class="card" style="margin:0 0 10px;padding:12px"><b>${i+1}. ${esc(q.question)}</b>
       ${(q.options||[]).map((o,j)=>`<label class="row" style="gap:8px;margin:8px 0"><input type="radio" name="qz-${q.id}" value="${j}" style="width:auto" ${done||closed?'disabled':''} ${String(ans[q.id])===String(j)?'checked':''}> ${esc(o)}</label>`).join('')}
-      ${done?`<div class="badge ${mk[q.id]?'g':'r'}">${mk[q.id]?'✓ إجابة صح':'✗ إجابة غلط'}</div>`:''}</div>`;
+      ${done?`<div class="badge ${(mk[q.id]||{}).ok?'g':'r'}">${(mk[q.id]||{}).ok?'✓ إجابة صح':'✗ إجابة غلط'}</div>`:''}</div>`;
   };
   el.innerHTML=`<div class="card"><div class="sec-title"><span class="tic">${ic('clip',17)}</span><h2 class="h3k">${esc(h.title)}</h2></div>
     <p style="white-space:pre-wrap">${esc(h.description||'')}</p>
