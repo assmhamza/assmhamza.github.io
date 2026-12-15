@@ -908,6 +908,7 @@ async function sExamTake(id){
     <div class="card"><div class="sec-title"><span class="tic">${ic('book',17)}</span><h2 class="h3k">${esc(exam.title)}</h2></div>
     ${exam.description?`<p class="mut">${esc(exam.description)}</p>`:''}
     <div class="exleave-warn" style="display:flex;align-items:flex-start;gap:10px;background:#fffbeb;border:1px solid #fcd34d;border-radius:14px;padding:11px 14px;color:#92400e;font-weight:700;line-height:1.75;margin:12px 0">${ic('alert',18)}<span>متخرجش من صفحة الاختبار قبل ما تسلّم: كل مرة تخرج فيها بتتسجل، والمدرس بيشوف عدد المرات.</span></div>
+    <div class="hint" style="color:#1d4ed8;font-weight:700;margin:0 0 10px">${ic('check',15)} تقدر تغيّر اختيارك في أي سؤال براحتك قبل ما تسلّم، وتتنقّل بين الأسئلة بـ «التالي» و«السابق».</div>
     ${qs.map((q,i)=>exQHtml(q,i)).join('')}
     <div class="exmiss" id="ex-miss"></div>
     <button class="btn" onclick="examSubmit(false)">${ic('check',18)} تسليم الإجابات</button>
@@ -1034,11 +1035,21 @@ async function examSubmit(auto,force){
     if(r&&r.error) throw new Error(r.error);
     const pc=r.total>0?Math.round(r.score/r.total*100):0;
     const msg=pc>=85?'ممتاز! نتيجة تفخر بيها':pc>=50?'كويس! راجع أخطاءك وحاول تتحسن':'محتاج تراجع الدرس كويس، ومتقلقش';
+    let exPts=Math.round((r.total>0?r.score/r.total:0)*20), exGain=0;
+    try{
+      const ats=(await api(sb.from('exam_attempts').select('score,total').eq('exam_id',st.exam.id)))||[];
+      const rs=ats.map(a=>(a.total>0?a.score/a.total:0)).sort((a,b)=>b-a);
+      const bestP=Math.round((rs[0]||0)*20), secondP=Math.round((rs[1]||0)*20);
+      exPts=bestP;
+      if(rs.length>1 && Math.abs((rs[0]||0)-(r.total>0?r.score/r.total:0))<1e-9) exGain=Math.max(bestP-secondP,0);
+    }catch(e){}
     const body=document.getElementById('sbody');
     body.innerHTML=`<div class="card center" style="padding:36px">
       <div style="display:flex;justify-content:center">${donutSVG(pc, pc>=85?'#15803d':pc>=50?'#b45309':'#b91c1c')}</div>
       <h2 style="margin:10px 0 4px">${r.score}/${r.total}</h2>
       <p class="mut">${r.late?'اتأخرت في التسليم بعد انتهاء الوقت فاتسجّلت الدرجة صفر. ':''}${auto&&!r.late?'انتهى الوقت واتسلّمت إجاباتك تلقائيًا. ':''}${r.late?'':msg}</p>
+      <p style="font-weight:800;color:#1d4ed8;margin:8px 0 2px">نقاطك من الاختبار: ${exPts} من 20${exGain>0?' <span class="badge g">+'+exGain+' نقطة</span>':''}</p>
+      <p class="hint">بتتحسب أفضل محاولة ليك، وتقدر تعيد الاختبار لو حبيت من غير ما تنقص نقاطك.</p>
       <button class="btn mt" onclick="viewStudent('exams')">${ic('back',15)} رجوع للاختبارات</button>
     </div>`;
   }catch(e){toast(errMsg(e),true); viewStudent('exams');}
@@ -1071,7 +1082,11 @@ function exQHtml(q,i){
       <div class="row" style="flex-wrap:wrap"><button class="btn sm sec" id="cb-${q.id}" onclick="exCodeRun('${q.id}')">${ic('play',15)} جرّب الكود</button><span class="badge b" id="cs-${q.id}">لسه متجرّبش</span></div><div id="cr-${q.id}" class="mt"></div>`;
   else{ const opts=q.qtype==='tf'?['صح','خطأ']:(q.options||[]); const disp=q.qtype==='mcq'&&q._disp?q._disp:opts.map((_,k)=>k);
     b=disp.map(oi=>`<label class="opt" id="opt-${q.id}-${oi}" onclick="examPick('${q.id}',${oi})"><input type="radio" name="q-${q.id}"> ${rich(opts[oi])}</label>`).join(''); }
-  return `<div id="exq-${q.id}" style="margin-bottom:16px">${head}${b}</div>`;
+  const nav=(examState&&examState.qs&&examState.qs.length>1)?`<div class="row" style="gap:8px;justify-content:space-between;margin-top:10px">
+      ${i>0?`<button class="btn sm sec" onclick="exJump(examState.qs[${i-1}].id)">‹ السابق</button>`:'<span></span>'}
+      ${i<examState.qs.length-1?`<button class="btn sm sec" onclick="exJump(examState.qs[${i+1}].id)">التالي ›</button>`:'<span class="hint">آخر سؤال</span>'}
+    </div>`:'';
+  return `<div id="exq-${q.id}" style="margin-bottom:16px">${head}${b}${nav}</div>`;
 }
 function exOrdHtml(q){
   const o=examState.ord[q.id], items=q.options||[];
@@ -2600,7 +2615,7 @@ async function sRank(body){
     <div style="display:flex;justify-content:center;margin-bottom:4px">${lvBadge(xpInfo(s.me.total).i,64)}</div><div style="font-weight:800">${xpInfo(s.me.total).name}</div>
     <div style="font-size:44px;font-weight:900;color:var(--pri)">${s.me.total}</div>
     <div class="mut">${s.rank?'ترتيبك '+s.rank.rank+' من '+s.rank.size+' في شعبتك':''}</div>
-    <div class="hint mt">الحضور 3 نقاط، التأخير نقطة، وكل تقييم أو اختبار أو واجب بيدّي لحد 20 نقطة على حسب درجتك. تسليم الواجب قبل ما يتصحح بنقطتين. وأول إجابة صحيحة على سؤال من بنك الأسئلة بنقطتين، بحد أقصى 10 نقاط في اليوم.</div>${s.me.bank_pts?`<div class="hint">منها ${s.me.bank_pts} نقطة من بنك الأسئلة (${s.me.bank_n} سؤال).</div>`:''}</div>
+    <div class="hint mt">الحضور 3 نقاط، التأخير نقطة، وكل تقييم أو اختبار أو واجب بيدّي لحد 20 نقطة على حسب درجتك. تسليم الواجب قبل ما يتصحح بنقطتين.</div></div>
   <div class="card"><div class="sec-title"><span class="tic">${ic('medal',17)}</span><h2 class="h3k">شاراتك (${earned} من ${BFAM.length*3})</h2></div>
     ${sGranted.length?`<div class="bf on" style="margin-bottom:10px"><div class="bf-h"><div><b>شارات من المعلم</b><div class="hint">المعلم هو اللي بيدّيها لك</div></div><span class="badge y">${sGranted.length}</span></div><div class="bf-row">${sGranted.map(i=>`<div class="bf-t">${tbEmblem(i,64)}<div class="hint" style="font-weight:700">${TBG[i].n}</div></div>`).join('')}</div></div>`:''}<div class="bflist">${BFAM.map(f=>bfCard(f,f.v(s,bx))).join('')}</div></div>
   ${s.board_on&&s.board?`<div class="card"><div class="sec-title"><span class="tic">${ic('chart',17)}</span><h2 class="h3k">لوحة الشرف</h2></div>
@@ -2962,7 +2977,7 @@ async function tRank(body){
   trData=d||[];
   tbMap={}; try{ ((await api(sb.from('teacher_badges').select('student_id,badge')))||[]).forEach(r=>{(tbMap[r.student_id]=tbMap[r.student_id]||[]).push(r.badge);}); }catch(e){}
   body.innerHTML=`<div class="card"><div class="sec-title"><span class="tic">${ic('medal',17)}</span><h2 class="h3k">الترتيب والشارات</h2></div>
-    <p class="mut">النقاط: الحضور 3، التأخير 1، وكل تقييم أو اختبار أو واجب لحد 20 نقطة على حسب الدرجة، وتسليم واجب لسه متصححش بنقطتين، وأول إجابة صحيحة في بنك الأسئلة بنقطتين بسقف 10 نقاط في اليوم. الطلاب المفعّلين بس هما اللي بيدخلوا في الترتيب.</p>
+    <p class="mut">النقاط: الحضور 3، التأخير 1، وكل تقييم أو اختبار أو واجب لحد 20 نقطة على حسب الدرجة، وتسليم واجب لسه متصححش بنقطتين. الطلاب المفعّلين بس هما اللي بيدخلوا في الترتيب.</p>
     <div class="chips mt" id="tr-chips"></div></div>
     <div class="card"><div class="sec-title"><span class="tic">${ic('medal',17)}</span><h2 class="h3k">ظبط الشارات</h2></div>
       <p class="mut">الأرقام دي هي اللي بتخلي الطالب ياخد الشارة. غيّر الرقم واحفظ، والطلاب هيشوفوا التغيير على طول.</p>
@@ -3267,7 +3282,7 @@ async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ 
 
 /* ===================== تنبيه نسخة جديدة ===================== */
 /* رقم البناء ده بيتغيّر مع كل نشر، ولازم يبقى نفسه اللي في version.json */
-const BUILD='f121';
+const BUILD='f122';
 let buildShown=false;
 function buildHideAll(){ try{ document.querySelectorAll('.newver').forEach(function(e){ e.remove(); }); }catch(e){} }
 async function latestBuild(){
@@ -4133,15 +4148,17 @@ function bkShow(){
       <div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" onclick="bkRestart()">ابدأ الدرس من الأول</button>${bk.t?'':`<button class="btn sec" onclick="sBankReview(${bk.u},${bk.l})">${ic('check',15)} راجع إجاباتك</button>`}<button class="btn sec" onclick="bkBack()">رجوع للدروس</button></div></div></div>`;
     return;
   }
-  const q=qs[bk.i]; bk.lock=false; bk.cur=q;
+  const q=qs[bk.i]; bk.lock=false; bk.cur=q; bk.sel=null;
   let inner='';
   if(q.qtype==='match'){
     const L=q.options.L, R=q.options.R, AB='أبجد';
     inner=`<div class="hint" style="margin:10px 0 4px">الاختيارات:</div>${R.map((o,j)=>`<div style="margin:3px 0"><b>${AB[j]})</b> ${esc(o)}</div>`).join('')}
       <div style="margin-top:12px">${L.map((o,k)=>`<div class="row" style="gap:8px;margin:8px 0;align-items:center"><div class="grow" id="bkmr-${k}"><b>${k+1})</b> ${esc(o)}</div><select id="bkm-${k}" style="width:auto;min-width:78px"><option value="">اختار</option>${R.map((_,j)=>`<option value="${j}">${AB[j]}</option>`).join('')}</select></div>`).join('')}</div>
-      <button class="btn" id="bk-go" style="margin-top:8px" onclick="bkMatch()">${ic('check',15)} تحقق</button>`;
+      <button class="btn" id="bk-go" style="margin-top:8px" onclick="bkMatch()">التالي</button>`;
   } else {
-    inner=(q.options||[]).map((o,j)=>`<button class="btn sec" id="bko-${j}" style="width:100%;margin-bottom:8px;text-align:right" onclick="bkPick(${j})">${q.qtype==='tf'?'':((j+1)+'. ')}${esc(o)}</button>`).join('');
+    inner=(q.options||[]).map((o,j)=>`<button class="btn sec" id="bko-${j}" style="width:100%;margin-bottom:8px;text-align:right" onclick="bkSelect(${j})">${q.qtype==='tf'?'':((j+1)+'. ')}${esc(o)}</button>`).join('')
+      +`<button class="btn" id="bk-next" style="width:100%;margin-top:4px" onclick="bkNext()">التالي</button>
+      <div class="hint" style="margin-top:6px">اختار إجابتك، وتقدر تغيّرها براحتك قبل ما تدوس «التالي».</div>`;
   }
   body.innerHTML=`<div class="card">${bkHead(' · سؤال '+(bk.i+1)+' من '+qs.length)}
     <h2 class="h3k rvq" style="margin:14px 0 10px;line-height:1.7">${esc(q.question)}</h2>${inner}<div id="bk-fb" style="margin-top:8px"></div></div>`;
@@ -4151,16 +4168,27 @@ function bkFeedback(right,msg){
   fb.innerHTML=`<div class="pendbar" style="background:${right?'#dcfce7':'#fee2e2'};border-color:${right?'#16a34a':'#dc2626'};color:${right?'#166534':'#991b1b'}"><b>${right?'✓ إجابة صح':'✗ إجابة غلط'}</b>${msg?'<div style="margin-top:4px">'+msg+'</div>':''}</div>
     <button class="btn" style="margin-top:10px;width:100%" onclick="bk.i++;bkShow()">${last?'إنهاء الدرس':'السؤال التالي'}</button>`;
 }
+function bkSelect(j){
+  if(bk.lock) return; bk.sel=j; const q=bk.cur;
+  (q.options||[]).forEach((_,k)=>{ const b=document.getElementById('bko-'+k); if(b) b.className='btn'+(k===j?'':' sec'); });
+}
+async function bkNext(){
+  if(bk.lock) return; const q=bk.cur;
+  if(q.qtype==='match') return bkMatch();
+  if(bk.sel==null||bk.sel===undefined) return toast('اختار إجابة الأول',true);
+  const nb=document.getElementById('bk-next'); if(nb) nb.style.display='none';
+  await bkPick(bk.sel);
+}
 async function bkPick(j){
   if(bk.lock) return; bk.lock=true; const q=bk.cur;
+  const nb0=document.getElementById('bk-next'); if(nb0) nb0.style.display='none';
   try{
     const r=bk.t?{ok:true,right:j===q.correct,correct:q.correct}:await api(sb.rpc('check_bank',{p_item:q.id,p_choice:j})); if(!r||!r.ok) throw new Error('تعذر التحقق');
     bk.n++; if(r.right) bk.ok++; q.answered=true;
     document.querySelectorAll('[id^=bko-]').forEach(b=>{ b.disabled=true; });
     const ok=document.getElementById('bko-'+r.correct); if(ok){ ok.style.background='#dcfce7'; ok.style.borderColor='#16a34a'; }
     if(!r.right){ const w=document.getElementById('bko-'+j); if(w){ w.style.background='#fee2e2'; w.style.borderColor='#dc2626'; } }
-    bkFeedback(r.right, r.right?'':'الإجابة الصح: <b>'+esc((q.options||[])[r.correct]||'')+'</b>');
-    if(r.pts>0) toast('+'+r.pts+' نقطة من بنك الأسئلة');
+    bkFeedback(r.right, (r.right?'':'الإجابة الصح: <b>'+esc((q.options||[])[r.correct]||'')+'</b>')+(r.pts>0?'<div style="margin-top:4px">+'+r.pts+' نقطة من بنك الأسئلة</div>':''));
   }catch(e){ bk.lock=false; toast(errMsg(e),true); }
 }
 async function bkMatch(){
@@ -4261,15 +4289,27 @@ async function sQbStart(lesson,level){
 function sQbShow(){
   const el=document.getElementById('qb-run'); if(!el) return;
   if(qbS.i>=qbS.qs.length){ el.innerHTML=`<div class="card center"><h2 class="h3k">خلصت التدريب</h2><p>إجاباتك الصح: <b>${qbS.ok}/${qbS.qs.length}</b></p><button class="btn" onclick="${qbS.back?'sExtrasOpen(\'mist\')':'viewStudent(\'qb\')'}">${qbS.back?'رجوع لدفتر الأخطاء':'رجوع للبنك'}</button></div>`; return; }
-  const q=qbS.qs[qbS.i]; qbS.answered=false;
+  const q=qbS.qs[qbS.i]; qbS.answered=false; qbS.sel=null;
   el.innerHTML=`<div class="card"><div class="hint">سؤال ${qbS.i+1} من ${qbS.qs.length}</div><h2 class="h3k" style="margin:8px 0 12px">${esc(q.question)}</h2>
-    ${shufIdx(q.options.length).map((i,k)=>`<button class="btn sec" id="qbo-${i}" style="width:100%;margin-bottom:8px;text-align:right" onclick="sQbPick(${q.id},${i})">${'أبجدهو'[k]||k+1}. ${esc(q.options[i])}</button>`).join('')}<div id="qb-fb"></div></div>`;
+    ${shufIdx(q.options.length).map((i,k)=>`<button class="btn sec" id="qbo-${i}" style="width:100%;margin-bottom:8px;text-align:right" onclick="sQbSel(${i})">${'أبجدهو'[k]||k+1}. ${esc(q.options[i])}</button>`).join('')}
+    <button class="btn" id="qb-next" style="width:100%;margin-top:4px" onclick="sQbNext()">التالي</button><div id="qb-fb"></div></div>`;
+}
+function sQbSel(i){
+  if(qbS.answered) return; qbS.sel=i; const q=qbS.qs[qbS.i];
+  (q.options||[]).forEach((_,k)=>{ const b=document.getElementById('qbo-'+k); if(b) b.className='btn'+(k===i?'':' sec'); });
+}
+async function sQbNext(){
+  if(qbS.answered) return;
+  if(qbS.sel==null||qbS.sel===undefined) return toast('اختار إجابة الأول',true);
+  const nb=document.getElementById('qb-next'); if(nb) nb.style.display='none';
+  await sQbPick(qbS.qs[qbS.i].id, qbS.sel);
 }
 async function sQbPick(id,i){
   if(qbS.answered) return; qbS.answered=true;
+  const nb0=document.getElementById('qb-next'); if(nb0) nb0.style.display='none';
   try{
     const r=await api(sb.rpc('qb_answer',{p_q:id,p_choice:i})); if(!r.ok) throw new Error('تعذر تسجيل الإجابة');
-    if(r.correct) qbS.ok++; if(r.pts>0) toast("+"+r.pts+" نقطة من بنك الأسئلة");
+    if(r.correct) qbS.ok++;
     document.querySelectorAll('[id^=qbo-]').forEach(b=>{ b.disabled=true; });
     const ok=document.getElementById('qbo-'+r.correct_index); if(ok){ ok.style.background='#dcfce7'; ok.style.borderColor='#16a34a'; }
     if(!r.correct){ const w=document.getElementById('qbo-'+i); if(w){ w.style.background='#fee2e2'; w.style.borderColor='#dc2626'; } }
@@ -5520,6 +5560,7 @@ function mExShow(){
     <div class="card">
       <div class="sec-title"><span class="tic">${ic('wand',17)}</span><h2 class="h3k">امتحان تجريبي عشوائي</h2></div>
       <div class="hint">${qs.length} سؤال · ${MEX_MIN} دقيقة · جاوب اللي تعرفه، ولو الوقت خلص بيتسلّم لوحده.</div>
+      <div class="hint" style="color:#1d4ed8;font-weight:700;margin-top:4px">${ic('check',15)} تقدر تغيّر اختيارك في أي سؤال براحتك، وتتنقّل بـ «التالي» و«السابق». التصحيح بعد التسليم بس.</div>
       <div id="mex-prog" class="hint" style="font-weight:800;margin-top:6px"></div>
     </div>
     <div id="mex-qlist">${qs.map((q,i)=>mExQHtml(q,i)).join('')}</div>
@@ -5538,7 +5579,17 @@ function mExQHtml(q,i){
     <div class="row" style="gap:8px;margin-bottom:8px;align-items:center"><span class="badge b">سؤال ${i+1}</span><span class="hint">${esc(mExWhere(q))}</span></div>
     <div class="rvq" style="font-weight:700;line-height:1.85;margin-bottom:10px">${rich(q.question)}</div>
     ${opts.map((o,j)=>`<button class="btn ${cur===j?'':'sec'}" id="mexo-${q.id}-${j}" dir="auto" style="width:100%;margin-bottom:7px;text-align:right;justify-content:flex-start" onclick="mExPick(${q.id},${j})">${q.qtype==='tf'?'':((j+1)+'. ')}${rich(o)}</button>`).join('')}
+    <div class="row" style="gap:8px;justify-content:space-between;margin-top:8px">
+      ${i>0?`<button class="btn sm sec" onclick="mExJump(${mex.qs[i-1].id})">‹ السابق</button>`:'<span></span>'}
+      ${i<mex.qs.length-1?`<button class="btn sm sec" onclick="mExJump(${mex.qs[i+1].id})">التالي ›</button>`:'<span class="hint">آخر سؤال</span>'}
+    </div>
   </div>`;
+function mExJump(id){
+  const el=document.getElementById('mexq-'+id); if(!el) return;
+  try{ el.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){ el.scrollIntoView(); }
+  el.style.transition='box-shadow .25s'; el.style.boxShadow='0 0 0 3px #93c5fd';
+  setTimeout(function(){ el.style.boxShadow=''; },1500);
+}
 }
 function mExPick(id,j){
   if(!mex||mex.submitted) return;
@@ -5579,6 +5630,10 @@ async function mExSubmit(auto){
   mex.res=res;
   let ok=0; for(let i=0;i<res.length;i++){ if(res[i]&&res[i].right) ok++; }
   mex.bestNew=mExSaveBest(ok,qs.length);
+  try{
+    const sv=await api(sb.rpc('mock_submit',{p_ok:ok,p_n:qs.length}));
+    if(sv&&sv.ok) mex.srv=sv;
+  }catch(e){}
   mExResult(!!auto);
 }
 function mExResult(auto){
@@ -5611,6 +5666,7 @@ function mExResult(auto){
       <p class="center" style="font-weight:800;font-size:20px;margin:6px 0">${ok} من ${qs.length}</p>
       <p class="center mut">${pc>=85?'ممتاز! جاهز للاختبار.':pc>=50?'كويس، بس راجع اللي غلطت فيه تحت.':'راجع الأسئلة اللي تحت، وبعدين جرّب امتحان تاني.'}</p>
       ${best?'<p class="center hint">أحسن نتيجة ليك على الجهاز ده: '+best.ok+' من '+best.n+'</p>':''}
+      ${(mex.srv&&mex.srv.pts)?'<p class="center" style="font-weight:800;color:#1d4ed8;margin:4px 0">نقاطك من الامتحان التجريبي: '+mex.srv.pts+' نقطة'+(mex.srv.gain>0?' <span class="badge g">+'+mex.srv.gain+' نقطة</span>':'')+'</p>':''}
       <div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px">
         <button class="btn" onclick="mExStart()">${ic('play',16)} امتحان تاني بأسئلة جديدة</button>
         <button class="btn sec" onclick="viewStudent('exams')">${ic('back',15)} رجوع للاختبارات</button>
