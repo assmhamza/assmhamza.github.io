@@ -2497,7 +2497,7 @@ function fmtDT(d){ try{ return new Date(d).toLocaleString('ar-EG-u-nu-latn',{dat
 let hwStu={hws:[],subs:{}};
 async function sHw(body){
   const [hws,subs]=await Promise.all([ api(sb.from('hw').select('*').order('due_at',{ascending:true})), api(sb.from('hw_submissions').select('*')) ]);
-  hwStu.hws=hws||[]; hwStu.subs={}; (subs||[]).forEach(s=>hwStu.subs[s.hw_id]=s);
+  hwStu.hws=(hws||[]).filter(h=>h.published!==false); hwStu.subs={}; (subs||[]).forEach(s=>hwStu.subs[s.hw_id]=s);
   const now=Date.now();
   body.innerHTML=`<div class="card"><div class="sec-title"><span class="tic">${ic('clip',17)}</span><h2 class="h3k">الواجبات</h2></div>
   ${hwStu.hws.length?hwStu.hws.map(h=>{
@@ -2892,8 +2892,10 @@ async function tHw(body){
       <div class="field grow"><label>الدرجة الكاملة</label><input type="number" id="hw-max" value="10" min="1"></div></div>
     <button class="btn sm" onclick="tHwCreate()">${ic('check',16)} نشر الواجب</button></div>
   <div class="card"><div class="sec-title"><span class="tic">${ic('clip',17)}</span><h2 class="h3k">الواجبات</h2></div>
-  ${(hws&&hws.length)?hws.map(h=>`<div class="frow"><div class="avatar">${ic('clip',18)}</div><div class="grow"><b>${esc(h.title)}</b>${h.auto?' <span class="badge b">تصحيح تلقائي</span>':''}${h.kind==='quiz'?' <span class="badge b">أسئلة</span>':''}
+  ${(hws&&hws.length)?hws.map(h=>`<div class="frow"><div class="avatar">${ic('clip',18)}</div><div class="grow"><b>${esc(h.title)}</b>${h.auto?' <span class="badge b">تصحيح تلقائي</span>':''}${h.kind==='quiz'?' <span class="badge b">أسئلة</span>':''}${h.published===false?' <span class="badge y">مسودة (الطلاب مش شايفينها)</span>':''}
     <div class="hint">آخر موعد: ${esc(fmtDT(h.due_at))}${h.group_name?' · '+esc(h.group_name):' · كل الشعب'} · تسليمات: ${cnt[h.id]||0} · متصحح: ${gr[h.id]||0}</div></div>
+    ${h.kind==='quiz'?`<button class="btn sm sec" onclick="tHwQs(${h.id})">الأسئلة</button>`:''}
+    <button class="btn sm ${h.published===false?'':'sec'}" onclick="tHwPub(${h.id},${h.published===false?'true':'false'})">${h.published===false?'نشر':'إخفاء'}</button>
     <button class="btn sm" onclick="tHwOpen(${h.id})">التسليمات</button>
     <button class="btn sm dan" onclick="tHwDel(${h.id})">${ic('trash',14)}</button></div>`).join(''):'<div class="empty"><span class="eic">'+ic('clip',24)+'</span>مفيش واجبات لسه</div>'}
   </div>`;
@@ -2901,12 +2903,13 @@ async function tHw(body){
   const pad=n=>String(n).padStart(2,'0'); document.getElementById('hw-due').value=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
 }
 let qzQs=[];
-const QZ_NAMES={mcq:'اختيار من متعدد',tf:'صح وخطأ',order:'ترتيب',fill:'أكمل'};
+const QZ_NAMES={mcq:'اختيار من متعدد',tf:'صح وخطأ',order:'ترتيب',fill:'أكمل',match:'توصيل'};
 function qzAdd(t){
   const x={t:t,q:'',c:0,o:[]};
   if(t==='mcq') x.o=['','','',''];
   if(t==='order') x.o=['','',''];
   if(t==='fill') x.acc='';
+  if(t==='match'){ x.L=['','']; x.R=['','']; }
   qzQs.push(x); qzDraw();
 }
 function qzDel(i){ qzQs.splice(i,1); qzDraw(); }
@@ -2915,6 +2918,9 @@ function qzOpt(i,j,val){ qzQs[i].o[j]=val; }
 function qzItemAdd(i){ qzQs[i].o.push(''); qzDraw(); }
 function qzItemDel(i,j){ qzQs[i].o.splice(j,1); qzDraw(); }
 function qzItemMove(i,j,d){ const a=qzQs[i].o, k=j+d; if(k<0||k>=a.length) return; const t=a[j]; a[j]=a[k]; a[k]=t; qzDraw(); }
+function qzMatchSet(i,j,col,val){ const x=qzQs[i]; if(!x) return; if(col==='L'){ x.L[j]=val; } else { x.R[j]=val; } }
+function qzMatchAdd(i){ const x=qzQs[i]; if(!x) return; x.L.push(''); x.R.push(''); qzDraw(); }
+function qzMatchDel(i,j){ const x=qzQs[i]; if(!x||x.L.length<=2) return toast('التوصيل محتاج زوجين على الأقل',true); x.L.splice(j,1); x.R.splice(j,1); qzDraw(); }
 function qzDraw(){
   const el=document.getElementById('hw-quiz-wrap'); if(!el) return;
   el.innerHTML=`<div class="hint mb">الطالب بيجاوب والدرجة بتتحسب لوحدها: الدرجة الكاملة × (الإجابات الصح ÷ عدد الأسئلة). الطالب بيشوف صح وغلط لكل سؤال من غير ما يشوف الإجابة الصح. محاولة واحدة.</div>`+
@@ -2928,13 +2934,17 @@ function qzDraw(){
       body=`<div class="hint" style="margin:6px 0">اكتب العناصر بالترتيب الصح من الأول للآخر، والطالب هيشوفها مبعوّضة ويظبطها بالأسهم.</div>`+
         x.o.map((o,j)=>`<div class="row" style="gap:6px;margin:6px 0"><span class="badge b" style="min-width:22px;justify-content:center">${j+1}</span><input class="grow" maxlength="120" placeholder="العنصر ${j+1}" value="${esc(o)}" oninput="qzOpt(${i},${j},this.value)"><button class="btn sm sec" type="button" onclick="qzItemMove(${i},${j},-1)">▲</button><button class="btn sm sec" type="button" onclick="qzItemMove(${i},${j},1)">▼</button><button class="btn sm dan" type="button" onclick="qzItemDel(${i},${j})">${ic('trash',13)}</button></div>`).join('')+
         `<button class="btn sm sec" type="button" onclick="qzItemAdd(${i})">${ic('plus',13)} عنصر</button>`;
+    } else if(x.t==='match'){
+      body=`<div class="hint" style="margin:6px 0">اكتب كل زوج: العنصر في الأول، واللي يقابله في التاني. الطالب هيشوف العمود التاني مبعوّض ويوصّل بنفسه.</div>`+
+        x.L.map((l,j)=>`<div class="row" style="gap:6px;margin:6px 0"><input class="grow" maxlength="120" placeholder="العنصر ${j+1}" value="${esc(l||'')}" oninput="qzMatchSet(${i},${j},'L',this.value)"><input class="grow" maxlength="120" placeholder="المقابل ${j+1}" value="${esc((x.R||[])[j]||'')}" oninput="qzMatchSet(${i},${j},'R',this.value)"><button class="btn sm dan" type="button" onclick="qzMatchDel(${i},${j})">${ic('trash',13)}</button></div>`).join('')+
+        `<button class="btn sm sec" type="button" onclick="qzMatchAdd(${i})">${ic('plus',13)} زوج</button>`;
     } else {
       body=`<div class="hint" style="margin:6px 0">الإجابات المقبولة: كل صيغة في سطر. التصحيح بيتجاهل الهمزات والتاء المربوطة والشدة والتطويل والمسافات الزيادة والأرقام العربي/الإنجليزي.</div><textarea rows="3" maxlength="400" placeholder="المتغير&#10;variable" oninput="qzSet(${i},'acc',this.value)">${esc(x.acc||'')}</textarea>`;
     }
     return `<div class="card" style="margin:0 0 10px;padding:12px"><div class="row mb"><b class="grow">سؤال ${i+1} · ${QZ_NAMES[x.t]||''}</b><button class="btn sm dan" type="button" onclick="qzDel(${i})">${ic('trash',14)}</button></div>
       <div class="field"><textarea rows="2" maxlength="1000" placeholder="نص السؤال" oninput="qzSet(${i},'q',this.value)">${esc(x.q)}</textarea></div>${body}</div>`;
   }).join('')+
-  `<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm sec" type="button" onclick="qzAdd('mcq')">${ic('plus',14)} اختيار من متعدد</button><button class="btn sm sec" type="button" onclick="qzAdd('tf')">${ic('plus',14)} صح وخطأ</button><button class="btn sm sec" type="button" onclick="qzAdd('order')">${ic('plus',14)} ترتيب</button><button class="btn sm sec" type="button" onclick="qzAdd('fill')">${ic('plus',14)} أكمل</button></div>`;
+  `<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm sec" type="button" onclick="qzAdd('mcq')">${ic('plus',14)} اختيار من متعدد</button><button class="btn sm sec" type="button" onclick="qzAdd('tf')">${ic('plus',14)} صح وخطأ</button><button class="btn sm sec" type="button" onclick="qzAdd('order')">${ic('plus',14)} ترتيب</button><button class="btn sm sec" type="button" onclick="qzAdd('fill')">${ic('plus',14)} أكمل</button><button class="btn sm sec" type="button" onclick="qzAdd('match')">${ic('plus',14)} توصيل</button></div>`;
 }
 function qzCollect(){
   if(!qzQs.length) throw new Error('أضف سؤال واحد على الأقل');
@@ -2943,6 +2953,12 @@ function qzCollect(){
     if(x.t==='tf') return {qtype:'tf',question:q,options:[],correct:x.c===1?1:0};
     if(x.t==='mcq'){ const o=x.o.map(a=>(a||'').trim()); if(o.some(a=>!a)) throw new Error('سؤال '+(i+1)+': املأ الأربع اختيارات'); return {qtype:'mcq',question:q,options:o,correct:x.c}; }
     if(x.t==='order'){ const o=x.o.map(a=>(a||'').trim()).filter(Boolean); if(o.length<2) throw new Error('سؤال '+(i+1)+': الترتيب محتاج عنصرين على الأقل'); return {qtype:'order',question:q,options:o,correct:0,correct_text:null}; }
+    if(x.t==='match'){ const L=(x.L||[]).map(a=>String(a||'').trim()), R=(x.R||[]).map(a=>String(a||'').trim());
+      if(L.length<2) throw new Error('سؤال '+(i+1)+': التوصيل محتاج زوجين على الأقل');
+      if(L.some(a=>!a)||R.some(a=>!a)) throw new Error('سؤال '+(i+1)+': املأ كل أزواج التوصيل');
+      const nz=a=>a.replace(/\s+/g,' ');
+      if(new Set(R.map(nz)).size!==R.length) throw new Error('سؤال '+(i+1)+': فيه عنصرين متطابقين في العمود التاني');
+      return {qtype:'match',question:q,options:{left:L,right:R},correct:0,correct_text:L.map((_,k)=>k).join(',')}; }
     const acc=String(x.acc||'').split('\n').map(a=>a.trim()).filter(Boolean);
     if(!acc.length) throw new Error('سؤال '+(i+1)+': اكتب إجابة مقبولة واحدة على الأقل');
     return {qtype:'fill',question:q,options:[],correct:0,correct_text:acc.join('|')};
@@ -2963,6 +2979,27 @@ async function tHwCreate(){
     if(auto){ const id=r[0].id; try{ await api(sb.from('hw_tests').insert(tests.map(x=>({...x,hw_id:id})))); }catch(e2){ await sb.from('hw').delete().eq('id',id); throw e2; } }
     tPushSend('hw','واجب جديد: '+t,'افتح المنصة وسلّم قبل الموعد',v('hw-g')); toast('اتنشر الواجب'); viewTeacher('hw'); }catch(e){ toast(errMsg(e),true); }
 }
+async function tHwQs(id){
+  const body=document.getElementById('tbody');
+  const [hr,qs]=await Promise.all([ api(sb.from('hw').select('*').eq('id',id)), api(sb.from('hw_questions').select('*').eq('hw_id',id).order('ord')) ]);
+  const h=hr&&hr[0]; if(!h) return;
+  const list=qs||[];
+  body.innerHTML=`<div class="card"><div class="row mb"><button class="btn sm sec" onclick="tHwOpen(${id})">${ic('back',15)} رجوع للتسليمات</button><button class="btn sm" onclick="viewTeacher('hw')">كل الواجبات</button></div>
+    <div class="sec-title"><span class="tic">${ic('clip',17)}</span><h2 class="h3k">${esc(h.title)}</h2></div>
+    <div class="hint mb">${h.published===false?'مسودة — الطلاب مش شايفينها':'منشور للطلاب'} · الدرجة الكاملة ${h.max_score} · ${list.length} سؤال</div>
+    ${list.length?list.map((q,i)=>{
+      let b='';
+      if(q.qtype==='tf'){ b=`<div class="badge g">الإجابة الصح: ${q.correct?'خطأ':'صح'}</div>`; }
+      else if(q.qtype==='mcq'){ b=(q.options||[]).map((o,j)=>`<div class="frow" style="padding:6px;${j===q.correct?'background:#f0fdf4':''}"><div class="avatar">${'أبجدهو'[j]||j+1}</div><div class="grow">${esc(o)}${j===q.correct?' ✔':''}</div></div>`).join(''); }
+      else if(q.qtype==='order'){ b=`<div class="hint">الترتيب الصح:</div>`+(q.options||[]).map((o,j)=>`<div class="frow" style="padding:6px"><div class="avatar">${j+1}</div><div class="grow">${esc(o)}</div></div>`).join(''); }
+      else if(q.qtype==='match'){ const L=(q.options&&q.options.left)||[], R=(q.options&&q.options.right)||[];
+        b=L.map((l,j)=>`<div class="frow" style="padding:6px"><div class="grow">${esc(l)}</div><div class="grow mut">${esc(R[j]||'')}</div></div>`).join(''); }
+      else { b=`<div class="hint">الإجابات المقبولة: ${esc(String(q.correct_text||'').split('|').join(' / '))}</div>`; }
+      return `<div class="card" style="margin:0 0 10px;padding:12px"><div class="row mb"><b class="grow">سؤال ${i+1} · ${QZ_NAMES[q.qtype]||q.qtype}</b></div>
+        <div style="white-space:pre-wrap;margin-bottom:8px">${esc(q.question)}</div>${b}</div>`;
+    }).join(''):'<div class="empty">مفيش أسئلة في الواجب ده</div>'}</div>`;
+}
+async function tHwPub(id,pub){ if(pub&&!confirm('تنشر الواجب للطلاب دلوقتي؟')) return; try{ await api(sb.from('hw').update({published:pub}).eq('id',id)); toast(pub?'اتنشر الواجب للطلاب':'الواجب اتخفى عن الطلاب'); viewTeacher('hw'); }catch(e){toast(errMsg(e),true);} }
 async function tHwDel(id){ if(!confirm('حذف الواجب وكل تسليماته؟')) return; try{ await api(sb.from('hw').delete().eq('id',id)); toast('اتحذف'); viewTeacher('hw'); }catch(e){toast(errMsg(e),true);} }
 async function tHwOpen(id){
   const body=document.getElementById('tbody');
@@ -3309,7 +3346,7 @@ async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ 
 
 /* ===================== تنبيه نسخة جديدة ===================== */
 /* رقم البناء ده بيتغيّر مع كل نشر، ولازم يبقى نفسه اللي في version.json */
-const BUILD='f126';
+const BUILD='f127';
 let buildShown=false;
 function buildHideAll(){ try{ document.querySelectorAll('.newver').forEach(function(e){ e.remove(); }); }catch(e){} }
 async function latestBuild(){
@@ -3544,7 +3581,8 @@ sHwSubmit=async function(id){
   try{ let bad=0; for(const f of pd){ const x=await api(sb.rpc('add_hw_file',{p_hw:id,p_name:f.name,p_data:f.data})); if(!x.ok) bad++; }
     hwPdfs=[]; if(bad) toast('بعض ملفات PDF متحفظتش',true); }catch(e){ toast(errMsg(e),true); }
 };
-let hwQList=[], hwOrd={};
+let hwQList=[], hwOrd={}, hwMatch={};
+function hwMatchSet(qid,li,val){ const a=hwMatch[qid]||(hwMatch[qid]=[]); a[li]=val; }
 function hwOrdHtml(q,arr,dis){
   return arr.map((oi,k)=>`<div class="frow" style="padding:8px"><div class="avatar">${k+1}</div><div class="grow">${esc((q.options||[])[oi]||'')}</div>${dis?'':`<button class="btn sm sec" ${k===0?'disabled':''} onclick="hwOrdMove(${q.id},${k},-1)">▲</button><button class="btn sm sec" ${k===arr.length-1?'disabled':''} onclick="hwOrdMove(${q.id},${k},1)">▼</button>`}</div>`).join('');
 }
@@ -3560,7 +3598,7 @@ async function sHwQuiz(h,id){
   if(!r){ el.innerHTML='<div class="card"><div class="empty">الواجب مش متاح</div></div>'; return; }
   const done=r.done, closed=r.closed, qs=r.questions||[], ans=r.answers||{}, mk={}; (r.marks||[]).forEach(m=>mk[m.id]=m.ok);
   const right=(r.marks||[]).filter(m=>m.ok).length;
-  hwQList=qs; hwOrd={};
+  hwQList=qs; hwOrd={}; hwMatch={};
   const qHtml=(q,i)=>{
     if(q.qtype==='order'){
       let arr=null;
@@ -3576,6 +3614,17 @@ async function sHwQuiz(h,id){
       return `<div class="card" style="margin:0 0 10px;padding:12px"><b>${i+1}. ${esc(q.question)}</b>
         <div class="field" style="margin-top:8px"><input id="fill-${q.id}" value="${done?esc(ans[q.id]||''):''}" ${done||closed?'readonly':''} placeholder="اكتب إجابتك"></div>
         ${done?`<div class="badge ${mk[q.id]?'g':'r'}">${mk[q.id]?'✓ إجابة صح':'✗ إجابة غلط'}</div>`:''}</div>`;
+    }
+    if(q.qtype==='match'){
+      const L=(q.options&&q.options.left)||[], R=(q.options&&q.options.right)||[];
+      const my=done&&ans[q.id]?String(ans[q.id]).split(','):[];
+      let disp=[...Array(R.length).keys()];
+      if(!done){ for(let k=disp.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const t=disp[k]; disp[k]=disp[j]; disp[j]=t; } }
+      hwMatch[q.id]=L.map((_,li)=>my[li]==null?'':String(my[li]));
+      return `<div class="card" style="margin:0 0 10px;padding:12px"><b>${i+1}. ${esc(q.question)}</b>
+        <div class="hint" style="margin:6px 0">وصّل كل عنصر باللي يقابله.</div>
+        ${L.map((l,li)=>`<div class="row" style="gap:8px;margin:8px 0;align-items:center"><div class="grow"><b>${esc(l)}</b></div><select id="mt-${q.id}-${li}" ${done||closed?'disabled':''} onchange="hwMatchSet(${q.id},${li},this.value)" style="flex:1"><option value="">اختار...</option>${disp.map(ri=>`<option value="${ri}" ${String(my[li])===String(ri)?'selected':''}>${esc(R[ri])}</option>`).join('')}</select></div>`).join('')}
+        ${done?`<div class="badge ${mk[q.id]?'g':'r'}">${mk[q.id]?'✓ توصيل صح':'✗ توصيل غلط'}</div>`:''}</div>`;
     }
     return `<div class="card" style="margin:0 0 10px;padding:12px"><b>${i+1}. ${esc(q.question)}</b>
       ${(q.options||[]).map((o,j)=>`<label class="row" style="gap:8px;margin:8px 0"><input type="radio" name="qz-${q.id}" value="${j}" style="width:auto" ${done||closed?'disabled':''} ${String(ans[q.id])===String(j)?'checked':''}> ${esc(o)}</label>`).join('')}
@@ -3597,6 +3646,7 @@ async function sHwQuizSend(id,ids){
     const q=hwQList.find(x=>x.id===qid)||{};
     if(q.qtype==='order'){ const arr=hwOrd[qid]||[]; if(!arr.length) return toast('رتّب العناصر الأول',true); a[qid]=arr.join(','); }
     else if(q.qtype==='fill'){ const el=document.getElementById('fill-'+qid); const v=el?String(el.value||'').trim():''; if(!v) return toast('اكتب إجابة كل سؤال الأول',true); a[qid]=v; }
+    else if(q.qtype==='match'){ const L=(q.options&&q.options.left)||[]; const arr=hwMatch[qid]||[]; if(arr.length<L.length||arr.some(x=>x==null||String(x)==='')) return toast('وصّل كل العناصر الأول',true); a[qid]=arr.map(x=>Number(x)).join(','); }
     else { const c=document.querySelector('input[name="qz-'+qid+'"]:checked'); if(!c) return toast('جاوب على كل الأسئلة الأول',true); a[qid]=Number(c.value); }
   }
   if(!confirm('تسليم الإجابات؟ مش هتقدر تعدّلها بعد كده.')) return;
