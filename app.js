@@ -1049,7 +1049,6 @@ async function examSubmit(auto,force){
       <h2 style="margin:10px 0 4px">${r.score}/${r.total}</h2>
       <p class="mut">${r.late?'اتأخرت في التسليم بعد انتهاء الوقت فاتسجّلت الدرجة صفر. ':''}${auto&&!r.late?'انتهى الوقت واتسلّمت إجاباتك تلقائيًا. ':''}${r.late?'':msg}</p>
       <p style="font-weight:800;color:#1d4ed8;margin:8px 0 2px">نقاطك من الاختبار: ${exPts} من 20${exGain>0?' <span class="badge g">+'+exGain+' نقطة</span>':''}</p>
-      <p class="hint">بتتحسب أفضل محاولة ليك، وتقدر تعيد الاختبار لو حبيت من غير ما تنقص نقاطك.</p>
       <button class="btn mt" onclick="viewStudent('exams')">${ic('back',15)} رجوع للاختبارات</button>
     </div>`;
   }catch(e){toast(errMsg(e),true); viewStudent('exams');}
@@ -3282,7 +3281,7 @@ async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ 
 
 /* ===================== تنبيه نسخة جديدة ===================== */
 /* رقم البناء ده بيتغيّر مع كل نشر، ولازم يبقى نفسه اللي في version.json */
-const BUILD='f122';
+const BUILD='f123';
 let buildShown=false;
 function buildHideAll(){ try{ document.querySelectorAll('.newver').forEach(function(e){ e.remove(); }); }catch(e){} }
 async function latestBuild(){
