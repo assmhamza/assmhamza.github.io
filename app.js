@@ -2923,7 +2923,7 @@ function qzMatchAdd(i){ const x=qzQs[i]; if(!x) return; x.L.push(''); x.R.push('
 function qzMatchDel(i,j){ const x=qzQs[i]; if(!x||x.L.length<=2) return toast('التوصيل محتاج زوجين على الأقل',true); x.L.splice(j,1); x.R.splice(j,1); qzDraw(); }
 function qzDraw(){
   const el=document.getElementById('hw-quiz-wrap'); if(!el) return;
-  el.innerHTML=`<div class="hint mb">الطالب بيجاوب والدرجة بتتحسب لوحدها: الدرجة الكاملة × (الإجابات الصح ÷ عدد الأسئلة). الطالب بيشوف صح وغلط لكل سؤال من غير ما يشوف الإجابة الصح. محاولة واحدة.</div>`+
+  el.innerHTML=`<div class="hint mb">الطالب بيجاوب والدرجة بتتحسب لوحدها: الدرجة الكاملة × (الإجابات الصح ÷ عدد الأسئلة). في سؤال التوصيل كل زوج صح بياخد جزء من درجة السؤال (درجة السؤال ÷ عدد الأزواج)، يعني 4 أزواج في سؤال بدرجتين = نص درجة لكل زوج صح. الطالب بيشوف صح وغلط لكل سؤال من غير ما يشوف الإجابة الصح. محاولة واحدة.</div>`+
   qzQs.map((x,i)=>{
     let body='';
     if(x.t==='tf'){
@@ -3346,7 +3346,7 @@ async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ 
 
 /* ===================== تنبيه نسخة جديدة ===================== */
 /* رقم البناء ده بيتغيّر مع كل نشر، ولازم يبقى نفسه اللي في version.json */
-const BUILD='f127';
+const BUILD='f128';
 let buildShown=false;
 function buildHideAll(){ try{ document.querySelectorAll('.newver').forEach(function(e){ e.remove(); }); }catch(e){} }
 async function latestBuild(){
@@ -3596,7 +3596,7 @@ async function sHwQuiz(h,id){
   const el=document.getElementById('hw-detail');
   const r=await api(sb.rpc('get_hw_quiz',{p_hw:id}));
   if(!r){ el.innerHTML='<div class="card"><div class="empty">الواجب مش متاح</div></div>'; return; }
-  const done=r.done, closed=r.closed, qs=r.questions||[], ans=r.answers||{}, mk={}; (r.marks||[]).forEach(m=>mk[m.id]=m.ok);
+  const done=r.done, closed=r.closed, qs=r.questions||[], ans=r.answers||{}, mk={}; (r.marks||[]).forEach(m=>mk[m.id]=m);
   const right=(r.marks||[]).filter(m=>m.ok).length;
   hwQList=qs; hwOrd={}; hwMatch={};
   const qHtml=(q,i)=>{
@@ -3608,12 +3608,12 @@ async function sHwQuiz(h,id){
       return `<div class="card" style="margin:0 0 10px;padding:12px"><b>${i+1}. ${esc(q.question)}</b>
         <div class="hint" style="margin:6px 0">رتّب العناصر بالأسهم من الأول للآخر.</div>
         <div id="ord-${q.id}">${hwOrdHtml(q,arr,done||closed)}</div>
-        ${done?`<div class="badge ${mk[q.id]?'g':'r'}">${mk[q.id]?'✓ ترتيب صح':'✗ ترتيب غلط'}</div>`:''}</div>`;
+        ${done?`<div class="badge ${(mk[q.id]||{}).ok?'g':'r'}">${(mk[q.id]||{}).ok?'✓ ترتيب صح':'✗ ترتيب غلط'}</div>`:''}</div>`;
     }
     if(q.qtype==='fill'){
       return `<div class="card" style="margin:0 0 10px;padding:12px"><b>${i+1}. ${esc(q.question)}</b>
         <div class="field" style="margin-top:8px"><input id="fill-${q.id}" value="${done?esc(ans[q.id]||''):''}" ${done||closed?'readonly':''} placeholder="اكتب إجابتك"></div>
-        ${done?`<div class="badge ${mk[q.id]?'g':'r'}">${mk[q.id]?'✓ إجابة صح':'✗ إجابة غلط'}</div>`:''}</div>`;
+        ${done?`<div class="badge ${mk[q.id]?'g':'r'}">${(mk[q.id]||{}).ok?'✓ إجابة صح':'✗ إجابة غلط'}</div>`:''}</div>`;
     }
     if(q.qtype==='match'){
       const L=(q.options&&q.options.left)||[], R=(q.options&&q.options.right)||[];
@@ -3624,7 +3624,7 @@ async function sHwQuiz(h,id){
       return `<div class="card" style="margin:0 0 10px;padding:12px"><b>${i+1}. ${esc(q.question)}</b>
         <div class="hint" style="margin:6px 0">وصّل كل عنصر باللي يقابله.</div>
         ${L.map((l,li)=>`<div class="row" style="gap:8px;margin:8px 0;align-items:center"><div class="grow"><b>${esc(l)}</b></div><select id="mt-${q.id}-${li}" ${done||closed?'disabled':''} onchange="hwMatchSet(${q.id},${li},this.value)" style="flex:1"><option value="">اختار...</option>${disp.map(ri=>`<option value="${ri}" ${String(my[li])===String(ri)?'selected':''}>${esc(R[ri])}</option>`).join('')}</select></div>`).join('')}
-        ${done?`<div class="badge ${mk[q.id]?'g':'r'}">${mk[q.id]?'✓ توصيل صح':'✗ توصيل غلط'}</div>`:''}</div>`;
+        ${done?(()=>{const m=mk[q.id]||{};const nn=Number(m.n||L.length)||L.length;const pr=Number(m.pairs||0);const per=Number(h.max_score||0)/Math.max(qs.length,1);const pts=Math.round(per*pr/Math.max(nn,1)*100)/100;return `<div class="badge ${m.ok?'g':(pr>0?'y':'r')}">${m.ok?('✓ توصيل صح · '+pts+' درجة'):(pr>0?('توصيل: '+pr+' من '+nn+' أزواج صح · '+pts+' درجة'):'✗ توصيل غلط · 0 درجة')}</div>`;})():''}</div>`;
     }
     return `<div class="card" style="margin:0 0 10px;padding:12px"><b>${i+1}. ${esc(q.question)}</b>
       ${(q.options||[]).map((o,j)=>`<label class="row" style="gap:8px;margin:8px 0"><input type="radio" name="qz-${q.id}" value="${j}" style="width:auto" ${done||closed?'disabled':''} ${String(ans[q.id])===String(j)?'checked':''}> ${esc(o)}</label>`).join('')}
@@ -3633,7 +3633,7 @@ async function sHwQuiz(h,id){
   el.innerHTML=`<div class="card"><div class="sec-title"><span class="tic">${ic('clip',17)}</span><h2 class="h3k">${esc(h.title)}</h2></div>
     <p style="white-space:pre-wrap">${esc(h.description||'')}</p>
     <div class="hint mb">آخر موعد: ${esc(fmtDT(h.due_at))}${closed?' (انتهى)':''} · محاولة واحدة</div>
-    ${done?`<div class="pendbar" style="background:#f0fdf4;border-color:#86efac;color:#166534">درجتك: ${r.score}/${h.max_score} · إجابات صح: ${right} من ${qs.length}</div>`:''}
+    ${done?`<div class="pendbar" style="background:#f0fdf4;border-color:#86efac;color:#166534">درجتك: ${r.score}/${h.max_score} · أسئلة صح بالكامل: ${right} من ${qs.length}</div>`:''}
     ${qs.map(qHtml).join('')}
     ${(!done&&!closed)?`<button class="btn" id="hw-send" onclick="sHwQuizSend(${id},[${qs.map(q=>q.id)}])">${ic('check',16)} تسليم الإجابات</button><div class="hint mt">لازم تجاوب على كل الأسئلة. مش هتقدر تعدّل بعد التسليم.</div>`:''}
     ${(!done&&closed)?'<div class="hint">الموعد انتهى.</div>':''}
