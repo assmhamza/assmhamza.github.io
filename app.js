@@ -3076,9 +3076,11 @@ function trRender(){
     return `<div class="frow" style="flex-wrap:wrap">${avHTML({id:x.id,name:String(x.rank||'—')})}<span class="badge ${x.rank===1?'y':'g'}" style="min-width:26px;justify-content:center">${x.rank||'—'}</span>
       <div class="grow"><b>${esc(x.name)}</b><div class="hint">${esc(x.group_name||'بدون شعبة')}${x.active===false?' · في انتظار التفعيل':''} · حضور ${x.me.att_present} · واجبات ${x.me.hw_n}</div>
       <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:6px">${bs.length?bs.map(n=>`<span class="badge y">${ic('medal',12)} ${esc(n)}</span>`).join(''):'<span class="hint">لسه من غير شارات</span>'}</div></div>
-      <span class="badge b" style="gap:5px">${lvBadge(lv.i,18)}<span>${esc(lv.name)}</span></span>
-      <span class="badge ${x.rank===1?'y':'g'}">${x.me.total} نقطة</span>
-      <button class="btn sm out" onclick="tReport('${x.id}')">${ic('print',14)} تقرير</button>
+      <span style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-start;flex:none">
+        <span class="badge b" style="gap:5px;white-space:nowrap">${lvBadge(lv.i,18)}<span>${esc(lv.name)}</span></span>
+        <span class="badge ${x.rank===1?'y':'g'}" style="white-space:nowrap">${x.me.total} نقطة</span>
+        <button class="btn sm out" onclick="tReport('${x.id}')" style="white-space:nowrap">${ic('print',14)} تقرير</button>
+      </span>
       <div style="flex-basis:100%;border-top:1px dashed var(--line);margin-top:8px;padding-top:8px"><div class="hint" style="margin-bottom:6px">شارات المعلم (أنت بس اللي بتتحكم فيها)</div><div class="chips">${Object.keys(TBG).map(Number).map(i=>`<button class="bchip ${(tbMap[x.id]||[]).includes(i)?'on':''}" onclick="tbToggle('${x.id}',${i})">${tbEmblem(i,26)}<span class="bn">${esc(TBG[i].n)}</span></button>`).join('')}</div></div></div>`;}).join(''):'<div class="empty">مفيش طلاب</div>';
 }
 /* ===================== إعداد لوحة الشرف (المدرس) ===================== */
@@ -3283,7 +3285,7 @@ async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ 
 
 /* ===================== تنبيه نسخة جديدة ===================== */
 /* رقم البناء ده بيتغيّر مع كل نشر، ولازم يبقى نفسه اللي في version.json */
-const BUILD='f124';
+const BUILD='f125';
 let buildShown=false;
 function buildHideAll(){ try{ document.querySelectorAll('.newver').forEach(function(e){ e.remove(); }); }catch(e){} }
 async function latestBuild(){
