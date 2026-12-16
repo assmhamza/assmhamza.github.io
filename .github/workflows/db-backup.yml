@@ -1,0 +1,21 @@
+name: db-backup
+on:
+  schedule:
+    - cron: '30 1 * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    steps:
+      - name: dump database to private storage
+        env:
+          SITE_TOKEN: ${{ secrets.SITE_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SITE_TOKEN:-}" ]; then echo "::error::SITE_TOKEN secret is missing"; exit 1; fi
+          out=$(curl -sS -X POST 'https://ekdpbndhxcdfbiloowpq.supabase.co/functions/v1/push' \
+            -H 'content-type: application/json' -H "x-site-token: ${SITE_TOKEN}" \
+            -d '{"kind":"backup"}')
+          echo "$out"
+          case "$out" in *'"ok":true'*) echo "backup ok";; *) echo "::error::backup failed"; exit 1;; esac
