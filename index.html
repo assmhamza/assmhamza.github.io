@@ -3,7 +3,7 @@
 <head>
 <script>/* شيل أي service worker قديم وامسح كاش الأصول — عشان التحديث يوصل من الشبكة على طول */
 (function(){try{
-  if("serviceWorker" in navigator){ navigator.serviceWorker.getRegistrations().then(function(rs){ rs.forEach(function(r){ try{ r.unregister(); }catch(e){} }); }).catch(function(){}); }
+  /* الإشعارات محتاجة service worker مسجل - مبنلغيش تسجيله هنا (الـsw مابيعملش كاش) */
   if(window.caches && caches.keys){ caches.keys().then(function(ks){ ks.forEach(function(k){ try{ caches.delete(k); }catch(e){} }); }).catch(function(){}); }
 }catch(e){}})();
 </script>
@@ -156,7 +156,7 @@
            validateName, validatePin, validateScore, fmtBytes, statusAr };
 });
 </script>
-<script src="app.js?v=20261216i"></script>
+<script src="app.js?v=20261216j"></script>
 <script>boot();
 /* ===== presence (f50): students ping, teacher reads ===== */
 let _presFirst=true, _presOn=true;

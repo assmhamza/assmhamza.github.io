@@ -505,7 +505,7 @@ async function viewStudent(tab){
   </div></div>`;
   const body=document.getElementById('sbody');
   try{
-    if(tab==='home'){ await studentHome(body); pwaInject(body); sotwInject(body); }
+    if(tab==='home'){ await studentHome(body); pwaInject(body); sotwInject(body); sPushCard(body); }
     else if(tab==='att') await studentAtt(body);
     else if(tab==='grades') await studentGrades(body);
     else if(tab==='exams') await sExams(body);
@@ -3346,7 +3346,7 @@ async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ 
 
 /* ===================== تنبيه نسخة جديدة ===================== */
 /* رقم البناء ده بيتغيّر مع كل نشر، ولازم يبقى نفسه اللي في version.json */
-const BUILD='f128';
+const BUILD='f129';
 let buildShown=false;
 function buildHideAll(){ try{ document.querySelectorAll('.newver').forEach(function(e){ e.remove(); }); }catch(e){} }
 async function latestBuild(){
@@ -5024,7 +5024,8 @@ async function tPushSend(kind,title,body,group){
     const j=await r.json().catch(()=>null);
     if(j&&j.ok) toast('اتبعت إشعار لـ '+j.sent+' طالب'); }catch(e){}
 }
-function pushSupported(){ return false; }
+function pushSupported(){ return ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window); }
+async function ensureSW(){ try{ const rs=await navigator.serviceWorker.getRegistrations(); let reg=rs.find(function(r){return r.scope===location.origin+'/';})||rs[0]; if(!reg){ reg=await navigator.serviceWorker.register('/sw.js',{scope:'/'}); } await navigator.serviceWorker.ready; return reg; }catch(e){ throw new Error('تعذر تفعيل الإشعارات على المتصفح ده'); } }
 function pushIsIos(){ return /iphone|ipad|ipod/i.test(navigator.userAgent); }
 function pushStandalone(){ return window.matchMedia('(display-mode: standalone)').matches||navigator.standalone; }
 async function sPushCard(body){
@@ -5033,7 +5034,7 @@ async function sPushCard(body){
     if(pushIsIos()&&!pushStandalone()) h=`<p class="mut">عشان توصلك إشعارات على الآيفون: افتح المنصة في سفاري، دوس على زر المشاركة، واختار "إضافة إلى الشاشة الرئيسية"، وافتحها من الأيقونة وبعدين فعّل الإشعارات.</p>`;
     else if(!pushSupported()) return;
     else{
-      const reg=await navigator.serviceWorker.ready, sub=await reg.pushManager.getSubscription(), perm=Notification.permission;
+      const reg=await ensureSW(), sub=await reg.pushManager.getSubscription(), perm=Notification.permission;
       if(perm==='denied') h=`<p class="mut">الإشعارات متقفلة من إعدادات المتصفح. افتحها من إعدادات الموقع لو عايزها.</p>`;
       else if(sub&&perm==='granted') h=`<div class="row" style="flex-wrap:wrap;gap:10px"><span class="badge g">الإشعارات شغالة</span><button class="btn sm sec" onclick="sPushOff()">وقّفها</button></div>`;
       else h=`<p class="mut">هيجيلك إشعار لما المدرس ينزّل واجب جديد أو يفتح مسابقة مباشرة.</p><button class="btn sm" onclick="sPushOn()">${ic('spark',15)} فعّل الإشعارات</button>`;
@@ -5044,14 +5045,14 @@ async function sPushCard(body){
 async function sPushOn(){
   try{
     const perm=await Notification.requestPermission(); if(perm!=='granted') return toast('لازم توافق على الإشعارات من المتصفح',true);
-    const reg=await navigator.serviceWorker.ready;
+    const reg=await ensureSW();
     const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUB)});
     const j=sub.toJSON(); const r=await api(sb.rpc('push_save',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth}));
     if(!r||!r.ok) throw new Error('تعذر تفعيل الإشعارات'); toast('اتفعّلت الإشعارات'); viewStudent('home');
   }catch(e){ toast(errMsg(e),true); }
 }
 async function sPushOff(){
-  try{ const reg=await navigator.serviceWorker.ready, sub=await reg.pushManager.getSubscription(); if(sub){ try{ await api(sb.rpc('push_remove',{p_endpoint:sub.endpoint})); }catch(e){} await sub.unsubscribe(); } toast('اتوقفت الإشعارات'); viewStudent('home'); }catch(e){ toast(errMsg(e),true); }
+  try{ const reg=await ensureSW(), sub=await reg.pushManager.getSubscription(); if(sub){ try{ await api(sb.rpc('push_remove',{p_endpoint:sub.endpoint})); }catch(e){} await sub.unsubscribe(); } toast('اتوقفت الإشعارات'); viewStudent('home'); }catch(e){ toast(errMsg(e),true); }
 }
 
 
