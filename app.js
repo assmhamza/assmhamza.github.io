@@ -3046,8 +3046,7 @@ async function tRank(body){
       <div class="mt" style="border-top:1px solid var(--line);padding-top:10px"><b>شارات المعلم</b><div class="hint" style="margin-bottom:6px">اللي بتديها بنفسك. زوّد اللي انت عايزه.</div><div id="bd-man"></div>
         <button class="btn sm out mt" onclick="bdAddBadge()">${ic('plus',15)} أضف شارة</button></div>
       <button class="btn sm mt" onclick="tSaveBadges()">${ic('check',16)} حفظ الشارات</button>
-      <div class="mt" style="border-top:1px solid var(--line);padding-top:10px"><b>نجوم الأسبوع</b><div class="hint" style="margin-bottom:6px">بيتحددوا لوحدهم من الترتيب العام: النقاط، وعند التساوي عدد الشارات. اللي انت مثبّته بإيدك بيفضل زي ما هو. الزرار ده بيثبّت التوزيع التلقائي الحالي عشان يفضل ثابت.</div>
-        <button class="btn sm" onclick="tSotwPin()">${ic('medal',16)} وزّع نجوم الأسبوع تلقائيًا</button></div></div>
+</div>
     <div class="card"><div id="tr-list"></div></div>`;
   trRender(); bdCfgRender();
 }
@@ -3348,7 +3347,7 @@ async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ 
 
 /* ===================== تنبيه نسخة جديدة ===================== */
 /* رقم البناء ده بيتغيّر مع كل نشر، ولازم يبقى نفسه اللي في version.json */
-const BUILD='f130';
+const BUILD='f131';
 let buildShown=false;
 function buildHideAll(){ try{ document.querySelectorAll('.newver').forEach(function(e){ e.remove(); }); }catch(e){} }
 async function latestBuild(){
@@ -4672,8 +4671,12 @@ async function tSotw(body,back){
      return `<div style="margin-bottom:16px;padding:12px;border:1px solid #e5e7eb;border-radius:12px"><div class="row" style="justify-content:space-between;gap:8px"><b>${esc(g)}</b><span class="badge ${any?'g':'b'}">${any?'اختيار المدرس':'تلقائي'}</span></div>${slotBlock(g,gi,1)}${slotBlock(g,gi,2)}${slotBlock(g,gi,3)}${slotBlock(g,gi,4)}${any?`<div style="margin-top:10px"><button class="btn sm sec" onclick="tSotwUnpick(${gi},0)">مسح الكل والرجوع للتلقائي</button></div>`:''}</div>`; }).join('')||'<div class="empty">مفيش طلاب.</div>');
   window._sotwGrps=grps;
   body.innerHTML=`<div class="card">${back}<div class="sec-title"><span class="tic">${ic('medal',17)}</span><h2 class="h3k">نجم الأسبوع</h2></div>
-   <p class="mut" style="margin-bottom:12px">بيظهر في الصفحة الرئيسية للطلاب: ٤ أماكن في كل مسار. الأماكن اللي تختارها بإيدك بتفضل زي ما هي، والأماكن الفاضية بتتملى لوحدها من الترتيب العام في قسم «الترتيب والشارات»: الأعلى في النقاط، ولو اتساوى اتنين بيتقدم اللي شياراته أكتر، ولو لسه متساويين بالأبجدي. التوزيع التلقائي بيتحدّث لوحده كل ما نقاط الطالب تتغير من غير ما تعمل حاجة. الزرار «وزّع نجوم الأسبوع تلقائيًا» في قسم الشارات بيثبّت التوزيع التلقائي الحالي عشان يفضل ثابت.</p>
+   <p class="mut" style="margin-bottom:12px">بيظهر في الصفحة الرئيسية للطلاب: ٤ أماكن في كل مسار. الأماكن اللي تختارها بإيدك بتفضل زي ما هي، والأماكن الفاضية بتتملى لوحدها من الترتيب العام في قسم «الترتيب والشارات»: الأعلى في النقاط، ولو اتساوى اتنين بيتقدم اللي شاراته أكتر، ولو لسه متساويين بالأبجدي. التوزيع التلقائي بيتحدّث لوحده كل ما نقاط الطالب تتغير من غير ما تعمل حاجة. وزرار «وزّع نجوم الأسبوع تلقائيًا» تحت بيثبّت التوزيع التلقائي الحالي عشان يفضل ثابت.</p>
    <label class="row" style="gap:8px;margin-bottom:12px"><input type="checkbox" style="width:auto" ${d&&d.on?'checked':''} onchange="tSotwSet(this.checked)"> إظهار نجم الأسبوع للطلاب</label>
+   <div class="row" style="gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px;padding:12px;border:1.5px dashed #f59e0b;border-radius:14px;background:#fffbeb">
+     <button class="btn sm" onclick="tSotwPin()">${ic('medal',16)} وزّع نجوم الأسبوع تلقائيًا</button>
+     <span class="hint" style="flex:1;min-width:200px">بيوزّع الأماكن الفاضية من الترتيب العام في «الترتيب والشارات»: الأعلى في النقاط، وعند التساوي عدد الشارات. اختياراتك اللي كتبتها بإيدك مبتتغيّرش.</span>
+   </div>
    ${d&&d.on?(sotwHTML(d,true)||'<div class="hint">مفيش فايزين ظاهرين دلوقتي.</div>'):'<div class="hint">مقفول دلوقتي ومش ظاهر للطلاب.</div>'}${manualHtml}</div>`;
 }
 async function tSotwPick(gi,k){
