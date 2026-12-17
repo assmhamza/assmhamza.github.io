@@ -3045,7 +3045,9 @@ async function tRank(body){
       <div id="bd-cfg"></div>
       <div class="mt" style="border-top:1px solid var(--line);padding-top:10px"><b>شارات المعلم</b><div class="hint" style="margin-bottom:6px">اللي بتديها بنفسك. زوّد اللي انت عايزه.</div><div id="bd-man"></div>
         <button class="btn sm out mt" onclick="bdAddBadge()">${ic('plus',15)} أضف شارة</button></div>
-      <button class="btn sm mt" onclick="tSaveBadges()">${ic('check',16)} حفظ الشارات</button></div>
+      <button class="btn sm mt" onclick="tSaveBadges()">${ic('check',16)} حفظ الشارات</button>
+      <div class="mt" style="border-top:1px solid var(--line);padding-top:10px"><b>نجوم الأسبوع</b><div class="hint" style="margin-bottom:6px">بيتحددوا لوحدهم من الترتيب العام: النقاط، وعند التساوي عدد الشارات. اللي انت مثبّته بإيدك بيفضل زي ما هو. الزرار ده بيثبّت التوزيع التلقائي الحالي عشان يفضل ثابت.</div>
+        <button class="btn sm" onclick="tSotwPin()">${ic('medal',16)} وزّع نجوم الأسبوع تلقائيًا</button></div></div>
     <div class="card"><div id="tr-list"></div></div>`;
   trRender(); bdCfgRender();
 }
@@ -3346,7 +3348,7 @@ async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ 
 
 /* ===================== تنبيه نسخة جديدة ===================== */
 /* رقم البناء ده بيتغيّر مع كل نشر، ولازم يبقى نفسه اللي في version.json */
-const BUILD='f129';
+const BUILD='f130';
 let buildShown=false;
 function buildHideAll(){ try{ document.querySelectorAll('.newver').forEach(function(e){ e.remove(); }); }catch(e){} }
 async function latestBuild(){
@@ -4643,15 +4645,13 @@ const TROPHY_SVG='<svg width="36" height="36" viewBox="0 0 24 24" fill="none" st
 function sotwHTML(d,forTeacher){
   if(!d||!d.on) return '';
   const w=(d.winners||[]).slice().sort(function(a,b){ return ((b&&b.manual)?1:0)-((a&&a.manual)?1:0) || (((b&&b.points)||0)-((a&&a.points)||0)); }).slice(0,4);
-  if(!w.length) return forTeacher?`<div class="hint">مفيش فايزين للأسبوع اللي فات. الفوز محتاج يومين نشاط على الأقل.</div>`:'';
-  const ws=new Date(d.week_start+'T00:00:00'), we=new Date(ws.getTime()+6*864e5);
-  const fmt=x=>x.toLocaleDateString('ar-EG',{day:'numeric',month:'long'});
+  if(!w.length) return forTeacher?`<div class="hint">مفيش طلبة في الترتيب لسه. أول ما الطلبة تجمع نقاط هتظهر الأسماء هنا.</div>`:'';
   const anyAuto=w.some(x=>!x.manual);
   const sp=`<span class="sp" style="top:14px;right:90px"></span><span class="sp" style="top:42px;left:26px;animation-delay:.8s"></span><span class="sp" style="bottom:18px;right:34px;animation-delay:1.5s"></span>`;
   return '<div class="sotw-grid g'+Math.min(w.length,4)+'">'+w.map((x,idx)=>`<div class="sotw">${sp}
-    <div class="row" style="gap:12px;align-items:center"><span class="tr">${TROPHY_SVG}</span><div style="min-width:0"><div style="font-weight:900;font-size:20px">نجم الأسبوع</div><div style="font-size:12px;opacity:.8">${x.manual?'اختيار المدرس':`من ${fmt(ws)} لحد ${fmt(we)}`}</div></div></div>
-    <div class="win ${x.mine?'me':''}"><span style="font-size:22px">${x.mine?'🏆':'⭐'}</span><div class="grow" style="min-width:150px;overflow-wrap:anywhere;word-break:break-word"><b style="line-height:1.5">${esc(x.name)}</b><div style="font-size:12px;opacity:.85">${esc(x.group)}${x.manual?'':` · ${x.points} نقطة · ${x.days} أيام نشاط`}</div>${x.manual&&x.note?`<div style="font-size:13px;margin-top:3px">${esc(x.note)}</div>`:''}</div>${x.mine?'<span class="badge g">ده انت! مبروك</span>':''}</div>
-    ${forTeacher||!anyAuto||idx!==w.length-1?'':'<div style="font-size:11px;opacity:.75;margin-top:8px">النقط من الأيام النشطة والاختبارات والواجبات وتحدي اليوم، مع بونص لتحقيق هدفك الأسبوعي.</div>'}</div>`).join('')+'</div>';
+    <div class="row" style="gap:12px;align-items:center"><span class="tr">${TROPHY_SVG}</span><div style="min-width:0"><div style="font-weight:900;font-size:20px">نجم الأسبوع</div><div style="font-size:12px;opacity:.8">${x.manual?'اختيار المدرس':`تلقائي · الترتيب #${x.rank}`}</div></div></div>
+    <div class="win ${x.mine?'me':''}"><span style="font-size:22px">${x.mine?'🏆':'⭐'}</span><div class="grow" style="min-width:150px;overflow-wrap:anywhere;word-break:break-word"><b style="line-height:1.5">${esc(x.name)}</b><div style="font-size:12px;opacity:.85">${esc(x.group)}${x.manual?'':` · ${x.points} نقطة${x.badges?` · ${x.badges===1?'شارة':x.badges===2?'شارتين':x.badges+' شارات'}`:''}`}</div>${x.manual&&x.note?`<div style="font-size:13px;margin-top:3px">${esc(x.note)}</div>`:''}</div>${x.mine?'<span class="badge g">ده انت! مبروك</span>':''}</div>
+    ${forTeacher||!anyAuto||idx!==w.length-1?'':'<div style="font-size:11px;opacity:.75;margin-top:8px">الأماكن الفاضية بتتملى لوحدها من الترتيب العام: النقاط، وعند التساوي عدد الشارات.</div>'}</div>`).join('')+'</div>';
 }
 async function sotwInject(body){
   try{ const d=await api(sb.rpc('sotw_get')); const h=sotwHTML(d,false); if(!h||!body||!body.isConnected) return; body.insertAdjacentHTML('afterbegin',h); }catch(e){}
@@ -4667,12 +4667,12 @@ async function tSotw(body,back){
       <div class="field"><label>كلمة منك (اختياري)</label><input id="sm-n-${gi}-${k}" maxlength="80" value="${esc(m&&m.note||'')}" placeholder="مثال: شاطر ومواظب"></div>
       <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" onclick="tSotwPick(${gi},${k})">حفظ</button>${m?`<button class="btn sm sec" onclick="tSotwUnpick(${gi},${k})">مسح</button>`:''}</div></div>`; };
   const manualHtml=`<hr style="border:0;border-top:1px solid #e5e7eb;margin:16px 0"><h3 class="h4k" style="margin:0 0 6px">اختيار المدرس</h2>
-   <p class="hint mb">تقدر تختار لحد ٤ طلاب في كل مسار، وكل واحد بكلمته وبيظهر في كارت دهبي لوحده. اختيارك هو اللي بيظهر للطلاب في المسار ده بدل الحساب التلقائي (لو اخترت واحد بس بيظهر واحد)، وفضل ظاهر لحد ما تغيّره أو تمسحه. لو مسحت الاتنين بيرجع الحساب التلقائي. المسارات التانية فضلت تلقائي.</p>`+
+   <p class="hint mb">تختار الطالب في أي خانة فبتتثبّت في مكانها وتفضل زي ما هي مهما حصل. الخانات اللي تسيبها فاضية بتتملى لوحدها من الترتيب العام، و«مسح» بترجّع الخانة للتلقائي تاني. الكلمة اللي بتكتبها بتظهر تحت اسم الطالب في الكارت.</p>`+
    (grps.map((g,gi)=>{ const any=mm[g+'|1']||mm[g+'|2']||mm[g+'|3']||mm[g+'|4'];
      return `<div style="margin-bottom:16px;padding:12px;border:1px solid #e5e7eb;border-radius:12px"><div class="row" style="justify-content:space-between;gap:8px"><b>${esc(g)}</b><span class="badge ${any?'g':'b'}">${any?'اختيار المدرس':'تلقائي'}</span></div>${slotBlock(g,gi,1)}${slotBlock(g,gi,2)}${slotBlock(g,gi,3)}${slotBlock(g,gi,4)}${any?`<div style="margin-top:10px"><button class="btn sm sec" onclick="tSotwUnpick(${gi},0)">مسح الكل والرجوع للتلقائي</button></div>`:''}</div>`; }).join('')||'<div class="empty">مفيش طلاب.</div>');
   window._sotwGrps=grps;
   body.innerHTML=`<div class="card">${back}<div class="sec-title"><span class="tic">${ic('medal',17)}</span><h2 class="h3k">نجم الأسبوع</h2></div>
-   <p class="mut" style="margin-bottom:12px">بيظهر في الصفحة الرئيسية للطلاب: فايز في كل مسار عن الأسبوع اللي فات (أو اختيارك لحد ٤ طلاب في المسار) (من السبت للجمعة). النقط: 10 لكل يوم نشاط + درجات الاختبارات والواجبات + تحدي اليوم + 10 بونص لتحقيق الهدف الأسبوعي. لازم يومين نشاط على الأقل. لو اتساوى اتنين في النقط بيتقدم اللي نشاطه أيام أكتر، ولو لسه متساويين بيظهروا الاتنين مع بعض. الاسم بيظهر الاسم الأول وأول حرف من الاسم الأخير.</p>
+   <p class="mut" style="margin-bottom:12px">بيظهر في الصفحة الرئيسية للطلاب: ٤ أماكن في كل مسار. الأماكن اللي تختارها بإيدك بتفضل زي ما هي، والأماكن الفاضية بتتملى لوحدها من الترتيب العام في قسم «الترتيب والشارات»: الأعلى في النقاط، ولو اتساوى اتنين بيتقدم اللي شياراته أكتر، ولو لسه متساويين بالأبجدي. التوزيع التلقائي بيتحدّث لوحده كل ما نقاط الطالب تتغير من غير ما تعمل حاجة. الزرار «وزّع نجوم الأسبوع تلقائيًا» في قسم الشارات بيثبّت التوزيع التلقائي الحالي عشان يفضل ثابت.</p>
    <label class="row" style="gap:8px;margin-bottom:12px"><input type="checkbox" style="width:auto" ${d&&d.on?'checked':''} onchange="tSotwSet(this.checked)"> إظهار نجم الأسبوع للطلاب</label>
    ${d&&d.on?(sotwHTML(d,true)||'<div class="hint">مفيش فايزين ظاهرين دلوقتي.</div>'):'<div class="hint">مقفول دلوقتي ومش ظاهر للطلاب.</div>'}${manualHtml}</div>`;
 }
@@ -4689,6 +4689,10 @@ async function tSotwUnpick(gi,k){
   try{ const a={p_group:window._sotwGrps[gi]}; if(k) a.p_slot=k; const r=await api(sb.rpc('sotw_unpick',a)); if(!r||!r.ok) throw new Error('تعذر المسح'); toast('تم المسح'); tExtrasOpen('sotw'); }catch(e){ toast(errMsg(e),true); }
 }
 async function tSotwSet(on){ try{ const r=await api(sb.rpc('sotw_set',{p_on:on})); if(!r||!r.ok) throw new Error('تعذر الحفظ'); toast(on?'نجم الأسبوع شغال':'نجم الأسبوع اتقفل'); tExtrasOpen('sotw'); }catch(e){ toast(errMsg(e),true); } }
+async function tSotwPin(){
+  if(!confirm('هيثبّت أسماء نجوم الأسبوع التلقائية الحالية في الأماكن الفاضية، وتفضل ثابتة لحد ما تغيّرها. تكمل؟')) return;
+  try{ const r=await api(sb.rpc('sotw_pin')); if(!r||!r.ok) throw new Error('تعذر الحفظ'); toast(r.pinned?('اتثبّت '+r.pinned+' اسم'):'مفيش أماكن فاضية'); viewTeacher('rank'); }catch(e){ toast(errMsg(e),true); }
+}
 
 
 /* ===================== محتاجين متابعة ===================== */
