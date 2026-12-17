@@ -52,6 +52,7 @@ html::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#c9a227,#4338ca 
 html::-webkit-scrollbar-thumb:hover{background:#4338ca}
 html[data-theme]::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--acc),var(--acc2));border-radius:99px;border:0}
 .appframe{position:fixed;inset:0;z-index:55;pointer-events:none;border:6px solid transparent;border-image:linear-gradient(160deg,#c9a227,#4338ca 38%,#0d9488 72%,#c9a227) 1}
+.appframe{position:fixed!important;left:0!important;top:0!important;right:0!important;bottom:0!important;width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;margin:0!important;transform:none!important;inset:0!important;pointer-events:none}
 .appframe .afc{position:absolute;width:64px;height:64px;color:#b98a1e;opacity:.85}
 .appframe .afc.tr{top:0;right:0}
 .appframe .afc.tl{top:0;left:0;transform:scaleX(-1)}
