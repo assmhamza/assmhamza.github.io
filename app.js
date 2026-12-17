@@ -3347,17 +3347,19 @@ async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ 
 
 /* ===================== تنبيه نسخة جديدة ===================== */
 /* رقم البناء ده بيتغيّر مع كل نشر، ولازم يبقى نفسه اللي في version.json */
-const BUILD='f131';
+const BUILD='f132';
 let buildShown=false;
 function buildHideAll(){ try{ document.querySelectorAll('.newver').forEach(function(e){ e.remove(); }); }catch(e){} }
 async function latestBuild(){
-  /* بنجيب رقم آخر نسخة من version.json مع كسر الكاش، عشان نقارن باللي نزل فعلًا */
-  try{
-    const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});
-    if(!r.ok) return null;
-    const j=await r.json();
-    return (j&&j.v)?String(j.v):null;
-  }catch(e){ return null; }
+  /* بنجيب رقم آخر نسخة من version.json مع كسر الكاش، وبنجرب تاني لو الشبكة فصلت */
+  for(let i=0;i<3;i++){
+    try{
+      const r=await fetch('version.json?t='+Date.now()+'-'+i,{cache:'no-store',headers:{'cache-control':'no-cache'}});
+      if(r.ok){ const j=await r.json(); if(j&&j.v) return String(j.v); }
+    }catch(e){}
+    if(i<2) await new Promise(function(res){ setTimeout(res,1500); });
+  }
+  return null;
 }
 async function checkBuild(){
   if(buildShown) return;
@@ -3366,7 +3368,7 @@ async function checkBuild(){
     /* مفيش نت أو الملف مش متاح: منعملش تنبيه غلط */
     if(!id) return;
     /* إحنا على آخر نسخة: نشيل أي تنبيه قديم ونصفّر المحاولة */
-    if(id===BUILD){ buildHideAll(); try{ localStorage.removeItem('build_tried'); }catch(e){} return; }
+    if(id===BUILD){ buildHideAll(); buildShown=false; try{ localStorage.removeItem('build_tried'); }catch(e){} return; }
     let later=''; try{ later=sessionStorage.getItem('build_later')||''; }catch(e){}
     if(later===id) return;
     let tried=''; try{ tried=localStorage.getItem('build_tried')||''; }catch(e){}
@@ -3397,10 +3399,13 @@ async function buildUpdate(id){
 }
 function buildLater(id,btn){
   try{ sessionStorage.setItem('build_later', id); }catch(e){}
+  buildShown=false;
   const el=btn&&btn.closest?btn.closest('.newver'):null; if(el) el.remove();
 }
-setTimeout(checkBuild,4000); setInterval(checkBuild,300000);
+setTimeout(checkBuild,1500); setTimeout(checkBuild,20000); setInterval(checkBuild,180000);
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) checkBuild(); });
+window.addEventListener('focus',()=>checkBuild());
+window.addEventListener('pageshow',function(e){ if(e&&e.persisted) checkBuild(); });
 
 function download(name,content,mime){
   const blob=new Blob([content],{type:mime||'application/octet-stream'});
@@ -4646,8 +4651,9 @@ function sotwHTML(d,forTeacher){
   const w=(d.winners||[]).slice().sort(function(a,b){ return ((b&&b.manual)?1:0)-((a&&a.manual)?1:0) || (((b&&b.points)||0)-((a&&a.points)||0)); }).slice(0,4);
   if(!w.length) return forTeacher?`<div class="hint">مفيش طلبة في الترتيب لسه. أول ما الطلبة تجمع نقاط هتظهر الأسماء هنا.</div>`:'';
   const anyAuto=w.some(x=>!x.manual);
+  const noteLine=d.note?`<div style="text-align:center;font-weight:800;font-size:13px;color:#92400e;background:#fffbeb;border:1px solid #fcd34d;border-radius:12px;padding:8px 12px;margin-bottom:10px">${esc(d.note)}</div>`:'';
   const sp=`<span class="sp" style="top:14px;right:90px"></span><span class="sp" style="top:42px;left:26px;animation-delay:.8s"></span><span class="sp" style="bottom:18px;right:34px;animation-delay:1.5s"></span>`;
-  return '<div class="sotw-grid g'+Math.min(w.length,4)+'">'+w.map((x,idx)=>`<div class="sotw">${sp}
+  return noteLine+'<div class="sotw-grid g'+Math.min(w.length,4)+'">'+w.map((x,idx)=>`<div class="sotw">${sp}
     <div class="row" style="gap:12px;align-items:center"><span class="tr">${TROPHY_SVG}</span><div style="min-width:0"><div style="font-weight:900;font-size:20px">نجم الأسبوع</div><div style="font-size:12px;opacity:.8">${x.manual?'اختيار المدرس':`تلقائي · الترتيب #${x.rank}`}</div></div></div>
     <div class="win ${x.mine?'me':''}"><span style="font-size:22px">${x.mine?'🏆':'⭐'}</span><div class="grow" style="min-width:150px;overflow-wrap:anywhere;word-break:break-word"><b style="line-height:1.5">${esc(x.name)}</b><div style="font-size:12px;opacity:.85">${esc(x.group)}${x.manual?'':` · ${x.points} نقطة${x.badges?` · ${x.badges===1?'شارة':x.badges===2?'شارتين':x.badges+' شارات'}`:''}`}</div>${x.manual&&x.note?`<div style="font-size:13px;margin-top:3px">${esc(x.note)}</div>`:''}</div>${x.mine?'<span class="badge g">ده انت! مبروك</span>':''}</div>
     ${forTeacher||!anyAuto||idx!==w.length-1?'':'<div style="font-size:11px;opacity:.75;margin-top:8px">الأماكن الفاضية بتتملى لوحدها من الترتيب العام: النقاط، وعند التساوي عدد الشارات.</div>'}</div>`).join('')+'</div>';
@@ -4671,13 +4677,17 @@ async function tSotw(body,back){
      return `<div style="margin-bottom:16px;padding:12px;border:1px solid #e5e7eb;border-radius:12px"><div class="row" style="justify-content:space-between;gap:8px"><b>${esc(g)}</b><span class="badge ${any?'g':'b'}">${any?'اختيار المدرس':'تلقائي'}</span></div>${slotBlock(g,gi,1)}${slotBlock(g,gi,2)}${slotBlock(g,gi,3)}${slotBlock(g,gi,4)}${any?`<div style="margin-top:10px"><button class="btn sm sec" onclick="tSotwUnpick(${gi},0)">مسح الكل والرجوع للتلقائي</button></div>`:''}</div>`; }).join('')||'<div class="empty">مفيش طلاب.</div>');
   window._sotwGrps=grps;
   body.innerHTML=`<div class="card">${back}<div class="sec-title"><span class="tic">${ic('medal',17)}</span><h2 class="h3k">نجم الأسبوع</h2></div>
-   <p class="mut" style="margin-bottom:12px">بيظهر في الصفحة الرئيسية للطلاب: ٤ أماكن في كل مسار. الأماكن اللي تختارها بإيدك بتفضل زي ما هي، والأماكن الفاضية بتتملى لوحدها من الترتيب العام في قسم «الترتيب والشارات»: الأعلى في النقاط، ولو اتساوى اتنين بيتقدم اللي شاراته أكتر، ولو لسه متساويين بالأبجدي. التوزيع التلقائي بيتحدّث لوحده كل ما نقاط الطالب تتغير من غير ما تعمل حاجة. وزرار «وزّع نجوم الأسبوع تلقائيًا» تحت بيثبّت التوزيع التلقائي الحالي عشان يفضل ثابت.</p>
+   <p class="mut" style="margin-bottom:12px">بيظهر في الصفحة الرئيسية للطلاب: ٤ أماكن في كل مسار. الأماكن اللي تختارها بإيدك بتفضل زي ما هي، والأماكن الفاضية بتتملى لوحدها من الترتيب العام في قسم «الترتيب والشارات»: الأعلى في النقاط، ولو اتساوى اتنين بيتقدم اللي شاراته أكتر، ولو لسه متساويين بالأبجدي. لما مفتاح «وزّع نجوم الأسبوع تلقائيًا» يكون مفعّل، التوزيع بيتحدّث لوحده كل ما نقاط الطالب تتغيّر من غير ما تعمل حاجة، ولما تقفله تختار إنت بنفسك.</p>
    <label class="row" style="gap:8px;margin-bottom:12px"><input type="checkbox" style="width:auto" ${d&&d.on?'checked':''} onchange="tSotwSet(this.checked)"> إظهار نجم الأسبوع للطلاب</label>
-   <div class="row" style="gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px;padding:12px;border:1.5px dashed #f59e0b;border-radius:14px;background:#fffbeb">
-     <button class="btn sm" onclick="tSotwPin()">${ic('medal',16)} وزّع نجوم الأسبوع تلقائيًا</button>
-     <span class="hint" style="flex:1;min-width:200px">بيوزّع الأماكن الفاضية من الترتيب العام في «الترتيب والشارات»: الأعلى في النقاط، وعند التساوي عدد الشارات. اختياراتك اللي كتبتها بإيدك مبتتغيّرش.</span>
+   <div style="margin-bottom:12px;padding:12px;border:1.5px dashed #f59e0b;border-radius:14px;background:#fffbeb">
+     <label class="row" style="gap:8px;align-items:center;margin:0"><input type="checkbox" style="width:auto" ${d&&d.auto?'checked':''} onchange="tSotwAuto(this.checked)"> <b>وزّع نجوم الأسبوع تلقائيًا</b></label>
+     <div class="hint" style="margin-top:6px">لما يكون مفعّل: الأربعة بيتحددوا لوحدهم من الترتيب العام في «الترتيب والشارات» — الأعلى في النقاط، وعند التساوي عدد الشارات — وبيتغيّروا أول ما الترتيب يتغيّر. اقفله عشان تختار بنفسك وتستبدل طالب بطالب.</div>
    </div>
-   ${d&&d.on?(sotwHTML(d,true)||'<div class="hint">مفيش فايزين ظاهرين دلوقتي.</div>'):'<div class="hint">مقفول دلوقتي ومش ظاهر للطلاب.</div>'}${manualHtml}</div>`;
+   ${d&&d.on?(sotwHTML(d,true)||'<div class="hint">مفيش حد في الترتيب لسه.</div>'):'<div class="hint">مقفول دلوقتي ومش ظاهر للطلاب.</div>'}
+   <div class="mt" style="border-top:1px solid var(--line);padding-top:10px"><b>ملحوظة فوق القسم</b><div class="hint" style="margin-bottom:6px">بتظهر للطلبة فوق كروت نجوم الأسبوع. سيبها فاضية لو مش عايزها.</div>
+     <div class="field"><input id="sotw-note" maxlength="120" value="${esc((d&&d.note)||'')}" placeholder="نجوم الأسبوع بقت بترتيب النقاط تلقائي"></div>
+     <button class="btn sm" onclick="tSotwNoteSave()">${ic('check',16)} حفظ الملحوظة</button></div>
+   ${d&&d.auto?'<div class="hint" style="margin-top:10px">التوزيع التلقائي شغال دلوقتي، فالاختيار بالإيد مقفول. اقفل المفتاح فوق عشان تختار بنفسك.</div>':manualHtml}</div>`;
 }
 async function tSotwPick(gi,k){
   try{ const g=window._sotwGrps[gi], sid=document.getElementById('sm-s-'+gi+'-'+k).value, note=document.getElementById('sm-n-'+gi+'-'+k).value;
@@ -4692,9 +4702,13 @@ async function tSotwUnpick(gi,k){
   try{ const a={p_group:window._sotwGrps[gi]}; if(k) a.p_slot=k; const r=await api(sb.rpc('sotw_unpick',a)); if(!r||!r.ok) throw new Error('تعذر المسح'); toast('تم المسح'); tExtrasOpen('sotw'); }catch(e){ toast(errMsg(e),true); }
 }
 async function tSotwSet(on){ try{ const r=await api(sb.rpc('sotw_set',{p_on:on})); if(!r||!r.ok) throw new Error('تعذر الحفظ'); toast(on?'نجم الأسبوع شغال':'نجم الأسبوع اتقفل'); tExtrasOpen('sotw'); }catch(e){ toast(errMsg(e),true); } }
-async function tSotwPin(){
-  if(!confirm('هيثبّت أسماء نجوم الأسبوع التلقائية الحالية في الأماكن الفاضية، وتفضل ثابتة لحد ما تغيّرها. تكمل؟')) return;
-  try{ const r=await api(sb.rpc('sotw_pin')); if(!r||!r.ok) throw new Error('تعذر الحفظ'); toast(r.pinned?('اتثبّت '+r.pinned+' اسم'):'مفيش أماكن فاضية'); viewTeacher('rank'); }catch(e){ toast(errMsg(e),true); }
+async function tSotwAuto(on){
+  try{ const r=await api(sb.rpc('sotw_auto_set',{p_on:!!on})); if(!r||!r.ok) throw new Error('تعذر الحفظ'); toast(on?'التوزيع التلقائي شغال':'بقى الاختيار بإيدك'); tExtrasOpen('sotw'); }catch(e){ toast(errMsg(e),true); }
+}
+async function tSotwNoteSave(){
+  try{ const el=document.getElementById('sotw-note'), t=el?String(el.value||'').trim():'';
+    const r=await api(sb.rpc('sotw_note_set',{p_text:t})); if(!r||!r.ok) throw new Error('تعذر الحفظ');
+    toast('اتحفظت'); tExtrasOpen('sotw'); }catch(e){ toast(errMsg(e),true); }
 }
 
 
