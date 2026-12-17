@@ -2534,6 +2534,24 @@ function studentHwReload(){ viewStudent('hw'); }
 
 /* ===================== الترتيب والشارات ===================== */
 const BT=[['برونزية','#e0a066','#9a5a1c'],['فضية','#dbe3ee','#6b7a90'],['ذهبية','#fde047','#c2790a']];
+/*BEMBLEM-START*/
+const BMT=[["#f3b273","#b45309","#fdf1e5","#92400e",0.20,"#92400e"],["#ffffff","#a8b3c2","#f7f9fc","#4b5563",0.28,"#94a3b8"],["#fde047","#eab308","#fffdf0","#a16207",0.50,"#b45309"]];
+const SH={"cal": ["M11 26a6 6 0 0 1 6-6h4v-6h6v6h10v-6h6v6h4a6 6 0 0 1 6 6v22a6 6 0 0 1-6 6H17a6 6 0 0 1-6-6z", [], "M20 26h24v20H20zM20 31.5h24M25.5 35.5h3.4v3.4h-3.4zM30.8 35.5h3.4v3.4h-3.4zM36.1 35.5h3.4v3.4h-3.4zM25.5 41.4h3.4v3.4h-3.4zM30.8 41.4h3.4v3.4h-3.4zM36.1 41.4h3.4v3.4h-3.4z"], "star5": ["M32.0,2.0L39.3,19.9L58.6,21.3L43.9,33.9L48.5,52.7L32.0,42.5L15.5,52.7L20.1,33.9L5.4,21.3L24.7,19.9z", [], "M32.0,17.0L35.4,25.3L44.4,26.0L37.5,31.8L39.6,40.5L32.0,35.8L24.4,40.5L26.5,31.8L19.6,26.0L28.6,25.3z"], "trophy1": ["M19 11h26v13a13 13 0 0 1-26 0z", [["M19 15H11v4a9 9 0 0 0 9 9", 4], ["M45 15h8v4a9 9 0 0 1-9 9", 4], ["M32 37v9", 4], ["M22 50h20", 4]], "M30 17.5h3.2v13M27.4 30.5h8.4"], "flame": ["M32 5c7 11 17 16 17 28a17 17 0 0 1-34 0c0-9 5-13 9-17 1 6 3 8 6 10-1-8 0-15 2-21z", [], "M32 24c3 5 8 7 8 13a8 8 0 0 1-16 0c0-4 2-6 4-8 0 3 1 4 3 5-1-4-1-7 1-10z"], "hexq": ["M60.0,31.0L46.0,55.2L18.0,55.2L4.0,31.0L18.0,6.8L46.0,6.8z", [], "M26.5 25.5a6 6 0 1 1 8.2 5.6c-1.7.9-2.5 2.2-2.5 4.2M32 43.5h.01"], "clip": ["M16 12h32a6 6 0 0 1 6 6v34a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6V18a6 6 0 0 1 6-6z", [["M25 7h14a3 3 0 0 1 3 3v5H22v-5a3 3 0 0 1 3-3z", 0]], "M23 31l6 6 12-12M23 44h18"], "sheets": ["M10 16a6 6 0 0 1 6-6h30a6 6 0 0 1 6 6v34a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6z", [["M22 6h26a6 6 0 0 1 6 6v30", 3]], "M23.5 40.5l1.8-7.2 11-11 5.4 5.4-11 11-7.2 1.8zM27.5 31.5l5 5"], "rosette": ["M32.0 10.0 A4.7 4.7 0 0 1 41.1 12.1 A4.7 4.7 0 0 1 48.4 17.9 A4.7 4.7 0 0 1 52.5 26.3 A4.7 4.7 0 0 1 52.5 35.7 A4.7 4.7 0 0 1 48.4 44.1 A4.7 4.7 0 0 1 41.1 49.9 A4.7 4.7 0 0 1 32.0 52.0 A4.7 4.7 0 0 1 22.9 49.9 A4.7 4.7 0 0 1 15.6 44.1 A4.7 4.7 0 0 1 11.5 35.7 A4.7 4.7 0 0 1 11.5 26.3 A4.7 4.7 0 0 1 15.6 17.9 A4.7 4.7 0 0 1 22.9 12.1 A4.7 4.7 0 0 1 32.0 10.0z", [["M26 48l6 12 6-12", 0]], "M21 33h22l-2.5-12-5.5 5.5-3-8-3 8-5.5-5.5z"], "octa": ["M56.9,40.3L42.3,54.9L21.7,54.9L7.1,40.3L7.1,19.7L21.7,5.1L42.3,5.1L56.9,19.7z", [["M22 46l5 10 5-8 5 8 5-10", 0]], "M32 40V22M32 22l-6 6M32 22l6 6"], "clock": ["M32 12a22 22 0 1 0 0 44 22 22 0 0 0 0-44z", [["M28 6h8v7h-8z", 0], ["M14 14l5 5", 3], ["M50 14l-5 5", 3]], "M32 22v10l7 5"], "crown": ["M13 44h38l3-25-11 9-9-15-9 15-11-9z", [], "M32 32l3.4 6.8 7.6 1.1-5.5 5.3 1.3 7.5-6.8-3.6-6.8 3.6 1.3-7.5-5.5-5.3 7.6-1.1z"], "moon": ["M40 8a25 25 0 1 0 0 46 20 20 0 0 1 0-46z", [], "M36 24l2.6 5.2 5.8.8-4.2 4.1 1 5.7-5.2-2.7-5.2 2.7 1-5.7-4.2-4.1 5.8-.8z"], "shieldcup": ["M32 6l22 8v16c0 14-9.5 23-22 28C19.5 53 10 44 10 30V14z", [], "M25 24h14v7a7 7 0 0 1-14 0zM25 26h-4v3a5 5 0 0 0 5 5M39 26h4v3a5 5 0 0 1-5 5M32 38v5M26 45h12"], "diamond": ["M59.0,31.0L32.0,58.0L5.0,31.0L32.0,4.0z", [], "M24 24l8 7 8-7M24 33l8 7 8-7"], "tiara": ["M16 44h32a4 4 0 0 0 4-4l-4-16-8 7-8-11-8 11-8-7-4 16a4 4 0 0 0 4 4z", [], "M26 36h.01M32 36h.01M38 36h.01"], "sqmark": ["M14 16h36a6 6 0 0 1 6 6v20a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6V22a6 6 0 0 1 6-6z", [], "M26.5 27.5a5.5 5.5 0 1 1 7.6 5.1c-1.6.8-2.3 2-2.3 3.9M32 42.5h.01"]};
+const BGF={"att": "cal", "star": "star5", "cup": "trophy1", "fire": "flame", "qst": "hexq", "exm": "clip", "hw": "sheets"};
+const BCF={"star": "rosette", "trend": "octa", "hw": "clock", "fire": "crown", "trophy": "moon", "cup": "shieldcup", "medal": "diamond", "crown": "tiara", "qst": "sqmark"};
+function embSvg(k,m,uid){ const s=SH[k]||SH.cal; let x='';
+  (s[1]||[]).forEach(function(e){ x += (e[1]===0)
+    ? '<path d="'+e[0]+'" fill="'+m[5]+'" stroke="'+m[5]+'" stroke-width="1.8" stroke-linejoin="round"/>'
+    : '<path d="'+e[0]+'" fill="none" stroke="'+m[5]+'" stroke-width="'+e[1]+'" stroke-linecap="round" stroke-linejoin="round"/>'; });
+  return '<defs><linearGradient id="r'+uid+'" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="'+m[0]+'"/><stop offset="1" stop-color="'+m[1]+'"/></linearGradient><clipPath id="c'+uid+'"><path d="'+s[0]+'"/></clipPath></defs>'
+   + '<path d="'+s[0]+'" fill="url(#r'+uid+')"/>'
+   + '<g clip-path="url(#c'+uid+')"><circle cx="24" cy="22" r="17" fill="#ffffff" fill-opacity="'+m[4]+'"/>'
+   + (m[4]>=0.45?'<path d="M12 42 L46 12" stroke="#ffffff" stroke-opacity=".34" stroke-width="7" stroke-linecap="round"/>':'')+'</g>'
+   + '<path d="'+s[0]+'" fill="none" stroke="'+m[5]+'" stroke-width="2.4" stroke-linejoin="round"/>'
+   + '<g transform="translate(32 32) scale(0.87) translate(-32 -32)"><path d="'+s[0]+'" fill="none" stroke="#ffffff" stroke-opacity=".55" stroke-width="1.8" stroke-linejoin="round"/></g>'
+   + x
+   + '<g fill="none" stroke="'+m[3]+'" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="'+s[2]+'"/></g>'; }
+/*BEMBLEM-END*/
 const BG={
  att:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16M8.5 15l2.5 2.5 4.5-5"/>',
  star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
@@ -2591,13 +2609,14 @@ async function loadBadges(){
   try{ const r=await api(sb.from('settings').select('value').eq('key','badges')); applyBadgeCfg(r&&r[0]?r[0].value:null); }
   catch(e){ applyBadgeCfg(null); }
 }
-function tbEmblem(i,sz){ const b=TBG[i], id='tbg'+i; sz=sz||56; const pts=[...Array(16)].map((_,k)=>{const a=k*Math.PI/8,r=k%2?26:30;return (32+r*Math.sin(a)).toFixed(1)+','+(32-r*Math.cos(a)).toFixed(1);}).join(' ');
-  return `<svg width="${sz}" height="${sz}" viewBox="0 0 64 64" role="img" aria-label="${b.n}" style="flex:none"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${b.c[0]}"/><stop offset="1" stop-color="${b.c[1]}"/></linearGradient></defs><polygon points="${pts}" fill="url(#${id})" stroke="${b.c[1]}" stroke-width="2" stroke-linejoin="round"/><circle cx="32" cy="32" r="19" fill="${b.c[1]}" opacity=".92"/><circle cx="32" cy="32" r="19" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.2"/><g transform="translate(18.5 18.5) scale(1.16)" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${b.g}</g></svg>`; }
+function tbEmblem(i,sz){ const b=TBG[i]; sz=sz||56; const k=BCF[b&&b.em]||'rosette';
+  return `<svg width="${sz}" height="${sz}" viewBox="0 0 64 64" role="img" aria-label="${b?b.n:''}" style="flex:none">${embSvg(k,BMT[2],'t'+i)}</svg>`; }
 let sGranted=[];
 function bfTierF(f,v){return bfTier(f,v);}
 function bfTier(f,v){ let i=-1; f.t.forEach((x,j)=>{ if(v>=x) i=j; }); return i; }
-function bfEmblem(g,ti,on,sz){ const c=BT[ti]; sz=sz||56; const id='bg'+g+ti+(on?'a':'b');
-  return `<svg width="${sz}" height="${sz}" viewBox="0 0 64 64" role="img" aria-label="${c[0]}" style="flex:none;${on?'':'filter:grayscale(1);opacity:.38'}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></linearGradient></defs><circle cx="32" cy="32" r="29" fill="url(#${id})" stroke="${c[2]}" stroke-width="2.5"/><circle cx="32" cy="32" r="23" fill="${c[2]}" opacity=".9"/><circle cx="32" cy="32" r="23" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.2"/><g transform="translate(17 15) scale(1.25)" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${BG[g]}</g>${[0,1,2].map(j=>j<=ti?`<path d="M${32+(j-ti/2)*9} 49.5l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z" fill="#fff"/>`:'').join('')}</svg>`; }
+function bfEmblem(g,ti,on,sz){ const k=BGF[g]||'cal'; const m=BMT[Math.max(0,Math.min(2,ti|0))]; sz=sz||56;
+  const uid='bg'+g+ti+(on?'a':'b');
+  return `<svg width="${sz}" height="${sz}" viewBox="0 0 64 64" role="img" aria-label="${BT[Math.max(0,Math.min(2,ti|0))][0]}" style="flex:none;${on?'':'filter:grayscale(1);opacity:.38'}">${embSvg(k,m,uid)}</svg>`; }
 function bfCard(f,v){ const ti=bfTier(f,v), nx=ti<2?f.t[ti+1]:null;
   const pct=nx?Math.min(100,Math.round((v-(ti>=0?f.t[ti]:0))/(nx-(ti>=0?f.t[ti]:0))*100)):100;
   return `<div class="bf ${ti>=0?'on':''}"><div class="bf-h"><div><b>${f.n}</b><div class="hint">${f.d}</div></div><span class="badge ${ti>=0?'y':'g'}">${ti>=0?'شارة '+BT[ti][0]:'لسه'}</span></div>
@@ -3347,7 +3366,7 @@ async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ 
 
 /* ===================== تنبيه نسخة جديدة ===================== */
 /* رقم البناء ده بيتغيّر مع كل نشر، ولازم يبقى نفسه اللي في version.json */
-const BUILD='f132';
+const BUILD='f133';
 let buildShown=false;
 function buildHideAll(){ try{ document.querySelectorAll('.newver').forEach(function(e){ e.remove(); }); }catch(e){} }
 async function latestBuild(){
@@ -5588,8 +5607,11 @@ const LV_GLYPH=[
  '<path d="M11.4 4.2C9.6 2.6 6.6 3 5.8 5.2 3.8 5.6 3 8 4.2 9.4 2.8 10.8 3.2 13 4.8 13.8c-.3 2.2 1.2 4 3.2 4 .5 1.7 2.2 2.6 3.4 2.2z"/><path d="M12.6 4.2c1.8-1.6 4.8-1.2 5.6 1 2 .4 2.8 2.8 1.6 4.2 1.4 1.4 1 3.6-.6 4.4.3 2.2-1.2 4-3.2 4-.5 1.7-2.2 2.6-3.4 2.2z"/>',
  '<path d="M2.8 7.5l4.7 4.3L12 4.5l4.5 7.3 4.7-4.3-2 11.5H4.8z"/><circle cx="12" cy="3.8" r="1.4"/><circle cx="2.6" cy="6.5" r="1.3"/><circle cx="21.4" cy="6.5" r="1.3"/><rect x="5" y="20" width="14" height="2" rx="1"/>'
 ];
-function lvBadge(i,sz){ i=Math.max(0,Math.min(6,i|0)); sz=sz||44; const c=LV_COL[i];
-  return `<svg class="lvb" width="${sz}" height="${Math.round(sz*1.125)}" viewBox="0 0 64 72" role="img" aria-label="${XP_LV[i][1]}" style="flex:none"><defs><linearGradient id="lvg${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient></defs><path d="M32 3L58 12v24c0 17-12 28-26 33C18 64 6 53 6 36V12z" fill="url(#lvg${i})" stroke="${c[1]}" stroke-width="3" stroke-linejoin="round"/><path d="M32 8L53 15v21c0 14-9.5 23.5-21 28.5z" fill="#fff" opacity=".14"/><g transform="translate(18.4 18) scale(1.2)" fill="#fff"${i===5?' ':''}>${LV_GLYPH[i]}</g></svg>`; }
+const LVM=[["#cbd5e1", "#475569", "#dbe3ec", "#1e293b", 0.26, "#334155"], ["#e3a06a", "#8a4b1f", "#fdf3ea", "#7c3a06", 0.26, "#8a4b1f"], ["#f1f5f9", "#94a3b8", "#fbfdff", "#475569", 0.34, "#7b8794"], ["#fde047", "#ca8a04", "#fffbeb", "#92400e", 0.5, "#b45309"], ["#6ee7b7", "#047857", "#ecfdf5", "#065f46", 0.42, "#047857"], ["#93c5fd", "#1d4ed8", "#eff6ff", "#1e3a8a", 0.42, "#1d4ed8"], ["#fbbf24", "#1c1917", "#1c1917", "#fde68a", 0.3, "#b45309"]];
+const LPEN='M18 8h28a5 5 0 0 1 5 5v42l-19-10.5L13 55V13a5 5 0 0 1 5-5z';
+const LGLY=["M32 44V28M32 32c-7 0-10-4-10-10 7 0 10 4 10 10zM32 32c7 0 10-4 10-10-7 0-10 4-10 10z", "M18 24c5-2 10-1.5 14 1.5v18c-4-3-9-3.5-14-1.5zM46 24c-5-2-10-1.5-14 1.5v18c4-3 9-3.5 14-1.5z", "M20 26h24a4 4 0 0 1 4 4v13a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V30a4 4 0 0 1 4-4zM32 26v-6M27 34h.01M37 34h.01M26 41h12", "M18 24h28a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V28a4 4 0 0 1 4-4zM25 33l4 3-4 3M33 39h7", "M35 18L22 38h9l-2 12 13-20h-9z", "M32 16a11.5 11.5 0 0 1 7.5 20.3c-1.6 1.3-2.2 2.6-2.2 4.7H26.7c0-2.1-.6-3.4-2.2-4.7A11.5 11.5 0 0 1 32 16zM27.5 45.5h9M29 50h6", "M21 40h22l-2-13-5.5 5.5L32 25l-3.5 7.5L23 27z"];
+function lvBadge(i,sz){ i=Math.max(0,Math.min(6,i|0)); sz=sz||44; const m=LVM[i];
+  return `<svg class="lvb" width="${sz}" height="${sz}" viewBox="0 0 64 64" role="img" aria-label="${XP_LV[i][1]}" style="flex:none"><defs><linearGradient id="lvg${i}" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="${m[0]}"/><stop offset="1" stop-color="${m[1]}"/></linearGradient><clipPath id="lvc${i}"><path d="${LPEN}"/></clipPath></defs><path d="${LPEN}" fill="url(#lvg${i})"/><g clip-path="url(#lvc${i})"><circle cx="24" cy="20" r="16" fill="#ffffff" fill-opacity="${m[4]}"/>${i>=3?'<path d="M20 40 L40 12" stroke="#ffffff" stroke-opacity=".38" stroke-width="6" stroke-linecap="round"/>':''}</g><path d="${LPEN}" fill="none" stroke="${m[5]}" stroke-width="2.6" stroke-linejoin="round"/><g transform="translate(32 32) scale(.88) translate(-32 -32)"><path d="${LPEN}" fill="none" stroke="#ffffff" stroke-opacity=".45" stroke-width="1.7" stroke-linejoin="round"/></g>${i===6?'<path d="M21 8l4.5-6.5 6.5 4.5 6.5-4.5L43 8z" fill="#fbbf24" stroke="#b45309" stroke-width="1.7" stroke-linejoin="round"/>':''}<g transform="translate(32 30) scale(.8) translate(-32 -32)" fill="none" stroke="${m[3]}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="${LGLY[i]}"/></g></svg>`; }
 function xpInfo(t){ t=Math.max(0,Number(t)||0); let i=0; XP_LV.forEach((l,k)=>{ if(t>=l[0]) i=k; }); const nx=XP_LV[i+1]; return {i,t,name:XP_LV[i][1],lo:XP_LV[i][0],next:nx?nx[0]:null,nname:nx?nx[1]:null,pct:nx?Math.min(100,Math.round((t-XP_LV[i][0])/(nx[0]-XP_LV[i][0])*100)):100}; }
 const _studentHomeB44=studentHome;
 studentHome=async function(body){
