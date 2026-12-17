@@ -156,7 +156,7 @@
            validateName, validatePin, validateScore, fmtBytes, statusAr };
 });
 </script>
-<script src="app.js?v=20261218d"></script>
+<script src="app.js?v=20261218e"></script>
 <script>boot();
 /* ===== presence (f50): students ping, teacher reads ===== */
 let _presFirst=true, _presOn=true;
@@ -316,37 +316,7 @@ async function tBak(body,back){
    <div id="bak-st" class="mut" style="font-size:.9em;margin:6px 0 10px"></div>
    <p class="mut" style="font-size:.8em">مش داخل في الملف: أكواد الدخول (PIN) والصور الشخصية وصور الواجبات وبيانات الإشعارات. الملف بيتجمع من حسابك مباشرة، ومفيش حد غيرك يقدر ينزّله.</p></div>`;
 }
-/* ---------- الإطار الملوّن: يفضل على حواف الشاشة أثناء التمرير والتكبير ---------- */
-function fitAppFrame(){
-  const f=document.querySelector('.appframe'); if(!f) return;
-  const clear=function(){ f.style.left=f.style.top=f.style.width=f.style.height=f.style.right=f.style.bottom=''; };
-  const vv=window.visualViewport;
-  if(!vv||Math.abs((vv.scale||1)-1)>0.01){ clear(); return; }
-  f.style.left=''; f.style.right=''; f.style.width='';
-  f.style.bottom='auto';
-  f.style.top=Math.max(0,vv.offsetTop)+'px';
-  f.style.height=vv.height+'px';
-}
-/* البرواز بيفضل على حدود الجزء الظاهر من الشاشة. التكبير والسحب بيتحركوا فورًا،
-   لكن تغيّر ارتفاع المتصفح (شريط العنوان) بيتظبط بعد ما يهدى 200ms عشان ميتحركش كادر بكادر */
-let __ffT=0;
-function fitAppFrameSoon(){
-  clearTimeout(__ffT);
-  __ffT=setTimeout(function(){ __ffT=0; requestAnimationFrame(fitAppFrame); },200);
-}
-(function(){
-  const vv=window.visualViewport; if(!vv) return;
-  let q=false;
-  const kick=function(){ if(q) return; q=true; requestAnimationFrame(function(){ q=false; fitAppFrame(); }); };
-  vv.addEventListener('scroll',kick,{passive:true});
-  vv.addEventListener('resize',function(){
-    const real=Math.abs((vv.scale||1)-1)>0.001||Math.abs(vv.offsetLeft)>0.5||Math.abs(vv.offsetTop)>0.5||Math.abs(vv.width-window.innerWidth)>1;
-    if(real) kick(); else fitAppFrameSoon();
-  },{passive:true});
-  window.addEventListener('resize',fitAppFrameSoon,{passive:true});
-  window.addEventListener('orientationchange',function(){ setTimeout(fitAppFrame,180); });
-  fitAppFrame();
-})();
+
 </script>
 <script>/* nav-history f105: زر الرجوع بتاع المتصفح وزر «رجوع» اللي جوه الشاشة بيرجعوا للشاشة اللي قبلها */
 (function(){

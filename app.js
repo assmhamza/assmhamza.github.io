@@ -3367,33 +3367,8 @@ async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ 
 
 /* ===================== تنبيه نسخة جديدة ===================== */
 /* رقم البناء ده بيتغيّر مع كل نشر، ولازم يبقى نفسه اللي في version.json */
-const BUILD='f136';
-/* frame-f136: الإطار الزخرفي يفضل على عرض الصفحة كله، مهما كان الجزء الظاهر من الشاشة.
-   الكود ده كان جوه index.html، والصفحة دي المتصفح بيحفظها ١٠ دقايق، فأي تعديل فيها ممكن
-   يوصل متأخر أو ما يوصلش. هنا في app.js اللي بيتحمّل بنسخة جديدة كل بناء. */
-(function(){
-  var fix=function(){
-    var f=document.querySelector('.appframe'); if(!f) return;
-    var clear=function(){ f.style.left=f.style.top=f.style.width=f.style.height=f.style.right=f.style.bottom=''; };
-    var vv=window.visualViewport;
-    if(!vv||Math.abs((vv.scale||1)-1)>0.01){ clear(); return; }
-    f.style.left=''; f.style.right=''; f.style.width='';
-    f.style.bottom='auto';
-    f.style.top=Math.max(0,vv.offsetTop)+'px';
-    f.style.height=vv.height+'px';
-  };
-  window.fitAppFrame=fix;
-  try{
-    if(window.visualViewport){
-      window.visualViewport.addEventListener('scroll',fix,{passive:true});
-      window.visualViewport.addEventListener('resize',fix,{passive:true});
-    }
-  }catch(e){}
-  window.addEventListener('resize',fix,{passive:true});
-  window.addEventListener('scroll',fix,{passive:true});
-  window.addEventListener('orientationchange',function(){ setTimeout(fix,180); });
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',fix); else fix();
-})();
+const BUILD='f137';
+
 
 let buildShown=false;
 function buildHideAll(){ try{ document.querySelectorAll('.newver').forEach(function(e){ e.remove(); }); }catch(e){} }
