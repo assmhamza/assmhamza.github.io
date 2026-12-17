@@ -3367,7 +3367,7 @@ async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ 
 
 /* ===================== تنبيه نسخة جديدة ===================== */
 /* رقم البناء ده بيتغيّر مع كل نشر، ولازم يبقى نفسه اللي في version.json */
-const BUILD='f134';
+const BUILD='f135';
 let buildShown=false;
 function buildHideAll(){ try{ document.querySelectorAll('.newver').forEach(function(e){ e.remove(); }); }catch(e){} }
 async function latestBuild(){

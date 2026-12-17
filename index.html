@@ -156,7 +156,7 @@
            validateName, validatePin, validateScore, fmtBytes, statusAr };
 });
 </script>
-<script src="app.js?v=20261218b"></script>
+<script src="app.js?v=20261218c"></script>
 <script>boot();
 /* ===== presence (f50): students ping, teacher reads ===== */
 let _presFirst=true, _presOn=true;
@@ -319,13 +319,13 @@ async function tBak(body,back){
 /* ---------- الإطار الملوّن: يفضل على حواف الشاشة أثناء التمرير والتكبير ---------- */
 function fitAppFrame(){
   const f=document.querySelector('.appframe'); if(!f) return;
-  const vv=window.visualViewport; if(!vv) return;
-  const w=vv.width, h=vv.height;
-  const x=vv.offsetLeft, y=vv.offsetTop;
-  const normal=Math.abs(w-window.innerWidth)<1&&Math.abs(h-window.innerHeight)<1&&Math.abs(x)<1&&Math.abs(y)<1;
-  if(normal){ f.style.left=f.style.top=f.style.width=f.style.height=f.style.right=f.style.bottom=''; return; }
-  f.style.right='auto'; f.style.bottom='auto';
-  f.style.left=x+'px'; f.style.top=y+'px'; f.style.width=w+'px'; f.style.height=h+'px';
+  const clear=function(){ f.style.left=f.style.top=f.style.width=f.style.height=f.style.right=f.style.bottom=''; };
+  const vv=window.visualViewport;
+  if(!vv||Math.abs((vv.scale||1)-1)>0.01){ clear(); return; }
+  f.style.left=''; f.style.right=''; f.style.width='';
+  f.style.bottom='auto';
+  f.style.top=Math.max(0,vv.offsetTop)+'px';
+  f.style.height=vv.height+'px';
 }
 /* البرواز بيفضل على حدود الجزء الظاهر من الشاشة. التكبير والسحب بيتحركوا فورًا،
    لكن تغيّر ارتفاع المتصفح (شريط العنوان) بيتظبط بعد ما يهدى 200ms عشان ميتحركش كادر بكادر */
