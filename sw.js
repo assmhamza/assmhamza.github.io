@@ -36,3 +36,7 @@ self.addEventListener('notificationclick', function (e) {
     if (self.clients.openWindow) return self.clients.openWindow(url);
   }));
 });
+
+/* f149: مستمع fetch فاضي (من غير respondWith) عشان المتصفح يعتبر المنصة قابلة
+   للتثبيت. مش بيعترض أي طلب ومش بيعمل كاش: الصفحة دايمًا بتيجي من الشبكة. */
+self.addEventListener('fetch', function (e) { /* network only — no caching, no interception */ });
