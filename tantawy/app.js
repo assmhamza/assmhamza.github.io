@@ -34,7 +34,7 @@ function boot(){
    DATA=res[0];META=res[1]||{};
    DATA.forEach(function(r){BYID[r.i]=r;});
    SURAS=SURA_NAMES.map(function(n,i){return {n:i+1,name:n,rows:DATA.filter(function(r){return r.s&&r.s.indexOf(i+1)>-1;})};});
-   seedNodes();bootNodes();buildChips();bindPanel();route();bindPlayer();showResume();warmResume();
+   seedNodes();bootNodes();buildChips();bindNav();bindPanel();route();bindPlayer();showResume();warmResume();
  }).catch(function(){
    document.getElementById('view').innerHTML='<div class="empty">تعذّر تحميل البيانات. راجع الاتصال بالإنترنت وحاول تاني.</div>';
  });
@@ -43,12 +43,13 @@ function boot(){
 /* ---------- الشريط ---------- */
 function buildChips(){
  var c=[['home','الرئيسية'],['all','كل التلاوات'],['mushaf','المصحف المرتل'],['juz','المصحف بالأجزاء'],['moj','الحفلات المجودة'],['khash','تسجيلات وحفلات'],['suras','فهرس السور'],['places','الأماكن'],['years','السنوات']];
- document.getElementById('chips').innerHTML=c.map(function(x){return '<button class="chip" data-v="'+x[0]+'">'+esc(x[1])+'</button>';}).join('');
- document.getElementById('chips').addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;go(b.dataset.v);});
+ var el=document.getElementById('snlist');
+ el.innerHTML=c.map(function(x){return '<button class="snitem" data-v="'+x[0]+'"><span class="dot"></span><span>'+esc(x[1])+'</span></button>';}).join('');
+ el.addEventListener('click',function(e){var b=e.target.closest('.snitem');if(!b)return;go(b.dataset.v);closeNav();});
 }
 function markChips(){
  var v=state.view;
- [].forEach.call(document.querySelectorAll('.chip'),function(b){
+ [].forEach.call(document.querySelectorAll('.snitem'),function(b){
   b.classList.toggle('on', b.dataset.v===v || (v==='sura'&&b.dataset.v==='suras') || (v==='place'&&b.dataset.v==='places') || (v==='year'&&b.dataset.v==='years') || (v==='search'&&b.dataset.v==='all'));
  });
 }
@@ -233,7 +234,7 @@ function markPanel(){
 }
 function openPanel(){
  panelShown=1;
- if(window.innerWidth<=900){panel.classList.add('open');document.getElementById('overlay').classList.add('on');}
+ if(window.innerWidth<=900){closeNav();panel.classList.add('open');document.getElementById('overlay').classList.add('on');}
  else{panel.hidden=false;document.getElementById('panelToggle').textContent='إخفاء القائمة';}
 }
 function closePanel(){
@@ -245,14 +246,35 @@ function togglePanel(){
  if(window.innerWidth<=900){ panel.classList.contains('open')?closePanel():openPanel(); }
  else { panel.hidden?openPanel():closePanel(); }
 }
+function openNav(){
+ var nav=document.getElementById('snav'),ov=document.getElementById('overlay'),btn=document.getElementById('navToggle');
+ if(window.innerWidth>900)return;
+ closePanel();
+ nav.classList.add('open');ov.classList.add('on');
+ if(btn)btn.setAttribute('aria-expanded','true');
+}
+function closeNav(){
+ var nav=document.getElementById('snav'),ov=document.getElementById('overlay'),btn=document.getElementById('navToggle');
+ if(!nav)return;
+ nav.classList.remove('open');
+ var panelEl=document.getElementById('panel');
+ if(!(panelEl&&panelEl.classList.contains('open')))ov.classList.remove('on');
+ if(btn)btn.setAttribute('aria-expanded','false');
+}
+function bindNav(){
+ var t=document.getElementById('navToggle'),c=document.getElementById('snavClose');
+ if(t)t.onclick=function(){var n=document.getElementById('snav');if(n.classList.contains('open'))closeNav();else openNav();};
+ if(c)c.onclick=closeNav;
+}
 function bindPanel(){
  document.getElementById('panelToggle').onclick=togglePanel;
  document.getElementById('panelClose').onclick=closePanel;
- document.getElementById('overlay').onclick=closePanel;
+ document.getElementById('overlay').onclick=function(){closePanel();closeNav();};
  document.getElementById('listBtn').onclick=togglePanel;
  if(window.innerWidth>900){panel.hidden=false;panelShown=1;}
  else{panel.hidden=false;panelShown=0;}
  window.addEventListener('resize',function(){
+  if(window.innerWidth>900)closeNav();
   if(window.innerWidth>900){panel.classList.remove('open');document.getElementById('overlay').classList.remove('on');panel.hidden=!panelShown?true:false;if(!panelShown)panel.hidden=true;}
  });
 }
