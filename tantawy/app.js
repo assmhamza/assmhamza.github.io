@@ -13,6 +13,7 @@ var DATA=[],META={},BYID={},SURAS=[],state={view:'home',arg:null,q:''},queue=[],
 var SURA_NAMES=["الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس","هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه","الأنبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم","لقمان","السجدة","الأحزاب","سبأ","فاطر","يس","الصافات","ص","الزمر","غافر","فصلت","الشورى","الزخرف","الدخان","الجاثية","الأحقاف","محمد","الفتح","الحجرات","ق","الذاريات","الطور","النجم","القمر","الرحمن","الواقعة","الحديد","المجادلة","الحشر","الممتحنة","الصف","الجمعة","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقة","المعارج","نوح","الجن","المزمل","المدثر","القيامة","الإنسان","المرسلات","النبأ","النازعات","عبس","التكوير","الانفطار","المطففين","الانشقاق","البروج","الطارق","الأعلى","الغاشية","الفجر","البلد","الشمس","الليل","الضحى","الشرح","التين","العلق","القدر","البينة","الزلزلة","العاديات","القارعة","التكاثر","العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر","المسد","الإخلاص","الفلق","الناس"];
 
 var au=document.getElementById('au'),player=document.getElementById('player'),panel=document.getElementById('panel');
+bindInstall();registerSW();
 var POS_KEY='tantawy.pos',LAST_KEY='tantawy.last',panelShown=0;
 
 /* ---------- النبذة ---------- */
@@ -254,6 +255,45 @@ function bindPanel(){
  window.addEventListener('resize',function(){
   if(window.innerWidth>900){panel.classList.remove('open');document.getElementById('overlay').classList.remove('on');panel.hidden=!panelShown?true:false;if(!panelShown)panel.hidden=true;}
  });
+}
+
+/* ---------- تثبيت التطبيق ---------- */
+var deferredInstall=null;
+function isStandalone(){
+ try{return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;}catch(e){return false;}
+}
+function isIOS(){
+ var ua=navigator.userAgent||'';
+ return /iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+}
+function bindInstall(){
+ var card=document.getElementById('installCard'),btn=document.getElementById('installBtn'),note=document.getElementById('installNote');
+ if(!card||!btn)return;
+ if(isStandalone()){card.hidden=true;return;}
+ if(isIOS()){
+  btn.hidden=true;
+  note.innerHTML='من سفاري: اضغط زرار المشاركة <b style="color:var(--em)">⬆︎</b> ثم «إضافة إلى الشاشة الرئيسية» ثم «إضافة».';
+  card.hidden=false;
+  return;
+ }
+ window.addEventListener('beforeinstallprompt',function(e){
+  e.preventDefault();deferredInstall=e;
+  btn.hidden=false;card.hidden=false;
+ });
+ window.addEventListener('appinstalled',function(){deferredInstall=null;card.hidden=true;});
+ btn.onclick=function(){
+  if(!deferredInstall){card.hidden=true;return;}
+  deferredInstall.prompt();
+  deferredInstall.userChoice.then(function(c){
+   if(c&&c.outcome==='accepted')card.hidden=true;
+   deferredInstall=null;
+  }).catch(function(){deferredInstall=null;});
+ };
+}
+function registerSW(){
+ if(!('serviceWorker' in navigator))return;
+ if(location.protocol==='file:')return;
+ try{navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){});}catch(e){}
 }
 
 /* ---------- المشغل ---------- */
