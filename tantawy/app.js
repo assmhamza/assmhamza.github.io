@@ -33,7 +33,7 @@ function boot(){
    DATA=res[0];META=res[1]||{};
    DATA.forEach(function(r){BYID[r.i]=r;});
    SURAS=SURA_NAMES.map(function(n,i){return {n:i+1,name:n,rows:DATA.filter(function(r){return r.s&&r.s.indexOf(i+1)>-1;})};});
-   buildChips();bindPanel();route();bindPlayer();showResume();
+   seedNodes();bootNodes();buildChips();bindPanel();route();bindPlayer();showResume();warmResume();
  }).catch(function(){
    document.getElementById('view').innerHTML='<div class="empty">تعذّر تحميل البيانات. راجع الاتصال بالإنترنت وحاول تاني.</div>';
  });
@@ -41,7 +41,7 @@ function boot(){
 
 /* ---------- الشريط ---------- */
 function buildChips(){
- var c=[['home','الرئيسية'],['all','كل التلاوات'],['mushaf','المصحف المرتل'],['moj','الحفلات المجودة'],['khash','تسجيلات وحفلات'],['suras','فهرس السور'],['places','الأماكن'],['years','السنوات']];
+ var c=[['home','الرئيسية'],['all','كل التلاوات'],['mushaf','المصحف المرتل'],['khash','تسجيلات وحفلات'],['suras','فهرس السور'],['places','الأماكن'],['years','السنوات']];
  document.getElementById('chips').innerHTML=c.map(function(x){return '<button class="chip" data-v="'+x[0]+'">'+esc(x[1])+'</button>';}).join('');
  document.getElementById('chips').addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;go(b.dataset.v);});
 }
@@ -96,7 +96,6 @@ function render(){
  if(v==='home'){
   h='<div class="cards">'+
    card('mushaf','المصحف المرتل','١١٤ سورة كاملة',META.mushaf)+
-   card('moj','الحفلات المجودة','تسجيلات خارجية وحفلات',META.moj)+
    card('khash','تسجيلات وحفلات','تلاوات من مساجد ومناسبات',META.khash)+
    card('suras','فهرس السور','كل تلاوات كل سورة',114)+
    card('places','الأماكن','المساجد والقرى والبلاد',META.places)+
@@ -109,7 +108,6 @@ function render(){
  }
  else if(v==='all')h=listBlock('كل التلاوات',DATA,80);
  else if(v==='mushaf')h=listBlock('المصحف المرتل',DATA.filter(function(r){return r.sec==='mushaf';}),120);
- else if(v==='moj')h=listBlock('الحفلات المجودة والتسجيلات الخارجية',DATA.filter(function(r){return r.sec==='moj';}),60);
  else if(v==='khash')h=listBlock('تسجيلات وحفلات',DATA.filter(function(r){return r.sec==='khash';}),80);
  else if(v==='suras')h=surasView();
  else if(v==='sura'){
@@ -158,14 +156,14 @@ function after(){
  el.querySelectorAll('[data-sura]').forEach(function(b){b.onclick=function(){go('sura',b.dataset.sura);};});
  el.querySelectorAll('[data-place]').forEach(function(b){b.onclick=function(){go('place',b.dataset.place);};});
  el.querySelectorAll('[data-year]').forEach(function(b){b.onclick=function(){go('year',b.dataset.year);};});
- el.querySelectorAll('.row').forEach(function(b){b.onclick=function(){onRow(b.dataset.id);};});
+ el.querySelectorAll('.row').forEach(function(b){bindRow(b,onRow);});
  el.querySelectorAll('.more').forEach(function(b){
   b.onclick=function(){
    var rowsEl=b.previousElementSibling,all=currentRows(),start=rowsEl.children.length;
    var frag=document.createElement('div');
    frag.innerHTML=all.slice(start,start+150).map(function(r){return rowHTML(r);}).join('');
    [].slice.call(frag.children).forEach(function(n){rowsEl.appendChild(n);});
-   rowsEl.querySelectorAll('.row').forEach(function(x){x.onclick=function(){onRow(x.dataset.id);};});
+   rowsEl.querySelectorAll('.row').forEach(function(x){bindRow(x,onRow);});
    if(start+150>=all.length)b.remove();else b.textContent='عرض الباقي ('+ar(all.length-start-150)+')';
   };
  });
@@ -175,7 +173,6 @@ function currentRows(){
  if(q){var t=q.toLowerCase();return DATA.filter(function(r){return hay(r).indexOf(t)>-1;});}
  if(v==='all'||v==='home')return DATA;
  if(v==='mushaf')return DATA.filter(function(r){return r.sec==='mushaf';});
- if(v==='moj')return DATA.filter(function(r){return r.sec==='moj';});
  if(v==='khash')return DATA.filter(function(r){return r.sec==='khash';});
  if(v==='sura')return SURAS[+arg-1]?SURAS[+arg-1].rows:[];
  if(v==='place')return DATA.filter(function(r){return r.p===arg;});
@@ -187,7 +184,6 @@ function currentTitle(){
  if(state.q)return 'نتائج البحث';
  if(v==='home'||v==='all')return 'كل التلاوات';
  if(v==='mushaf')return 'المصحف المرتل';
- if(v==='moj')return 'الحفلات المجودة';
  if(v==='khash')return 'تسجيلات وحفلات';
  if(v==='sura')return 'سورة '+(SURAS[+arg-1]?SURAS[+arg-1].name:'');
  if(v==='place')return arg;
@@ -207,7 +203,7 @@ function updatePanel(){
 }
 function bindPanelRows(){
  var list=document.getElementById('plist');
- list.querySelectorAll('.pitem').forEach(function(b){b.onclick=function(){play(b.dataset.id);};});
+ list.querySelectorAll('.pitem').forEach(function(b){bindRow(b,play);});
  var more=list.querySelector('.pmore');
  if(more)more.onclick=function(){
    var rows=currentRows(),start=list.querySelectorAll('.pitem').length;
@@ -259,6 +255,28 @@ function onRow(id){
  if(cur&&cur.i===id&&au.paused){au.play();return;}
  play(id);
 }
+/* تشغيل سريع: نبدأ تحميل المقطع من أول لمسة على الصف قبل ما تكتمل الضغطة */
+var warmId=null,warmTimer=null;
+function bindRow(b,fn){
+ var id=b.dataset.id;
+ b.onpointerdown=function(){warm(id);};
+ b.onclick=function(){fn(id);};
+}
+function warm(id){
+ if(!id)return;
+ if(cur&&cur.i===id&&!au.paused)return;
+ clearTimeout(warmTimer);
+ warmTimer=setTimeout(function(){warmNow(id);},80);
+}
+function warmNow(id){
+ var r=BYID[id];if(!r)return;
+ if(!au.paused)return; /* متسيبش التشغيل الشغال ينقطع */
+ if(warmId===id)return;
+ if(cur&&cur.i===id&&au.readyState>0)return;
+ var src=resolveUrl(r.u),full=absUrl(src);
+ if(au.src===full&&au.readyState>0)return;
+ warmId=id;au.preload='auto';au.src=src;au.load();
+}
 function play(id){
  var r=BYID[id];if(!r)return;
  cur=r;tries=0;queue=currentRows();qi=queue.findIndex(function(x){return x.i===id;});
@@ -274,20 +292,85 @@ function play(id){
  load(r.u,0);
  try{localStorage.setItem(LAST_KEY,JSON.stringify({i:r.i}));}catch(e){}
 }
+function absUrl(u){try{return new URL(u,document.baseURI).href;}catch(e){return u;}}
+/* ---------- تسريع البدء ----------
+   أرشيف الإنترنت بيحوّل رابط التحميل لسيرفر تخزين (node) وده بيضيّع وقت في أول تشغيل.
+   بنتعلم السيرفر مرة واحدة لكل مجموعة، ونستخدمه بعد كده على طول، وبنسخّن الاتصال بيه. */
+var NODE_KEY='tantawy.nodes',NODES={};
+try{NODES=JSON.parse(localStorage.getItem(NODE_KEY)||'{}')||{};}catch(e){NODES={};}
+function preconnect(href){
+ var a=document.createElement('link');a.rel='preconnect';a.href=href;document.head.appendChild(a);
+ var b=document.createElement('link');b.rel='preconnect';b.href=href;b.crossOrigin='anonymous';document.head.appendChild(b);
+}
+function itemOf(u){
+ var m=/^https:\/\/archive\.org\/download\/([^\/]+)\/(.+)$/.exec(String(u||''));return m?{id:m[1],file:m[2]}:null;
+}
+function resolveUrl(u){
+ var p=itemOf(u);
+ if(p&&NODES[p.id])return NODES[p.id]+'/'+p.file;
+ return u;
+}
+function canonicalUrl(u){
+ var m=/^https:\/\/[^\/]+\/(?:\d+\/)?items\/([^\/]+)\/(.+)$/.exec(String(u||''));
+ return m?'https://archive.org/download/'+m[1]+'/'+m[2]:null;
+}
+function saveNodes(){try{localStorage.setItem(NODE_KEY,JSON.stringify(NODES));}catch(e){}}
+function learnNode(url){
+ if(!window.fetch)return;
+ var p=itemOf(url);if(!p||NODES[p.id])return;
+ try{
+  fetch(url,{headers:{Range:'bytes=0-1'}}).then(function(r){
+   var m=/^https:\/\/([^\/]+)\/(\d+\/items\/[^\/]+)\//.exec(r.url||'');
+   if(m){NODES[p.id]='https://'+m[1]+'/'+m[2];saveNodes();preconnect('https://'+m[1]);}
+  }).catch(function(){});
+ }catch(e){}
+}
+function warmResume(){
+ /* لو المستخدم راجع يكمّل تلاوة قديمة: نجهّز أول بايتاتها بدري */
+ try{
+  var c=navigator.connection;
+  if(c&&(c.saveData||/2g/.test(c.effectiveType||'')))return;
+  var p=JSON.parse(localStorage.getItem(POS_KEY)||'null');
+  if(!p||!p.i||!BYID[p.i])return;
+  au.preload='metadata';
+  au.src=resolveUrl(BYID[p.i].u);
+  au.load();
+ }catch(e){}
+}
+function seedNodes(){
+ /* سيرفرات التخزين السريعة المرفقة مع البيانات (لو مش متعلم قبل كده) */
+ if(!META||!META.nodes)return;
+ for(var k in META.nodes){
+  if(!META.nodes[k])continue;
+  if(!(k in NODES))NODES[k]=META.nodes[k];
+ }
+}
+function bootNodes(){
+ for(var k in NODES){if(NODES[k]){try{preconnect(new URL(NODES[k]).origin);}catch(e){}}}
+}
 function load(url,at){
  clearTimeout(stallTimer);
- setStatus('جارٍ التحميل…');
- au.src=url;au.load();
+ var src=resolveUrl(url),full=absUrl(src),same=(au.src===full)&&!au.ended;
+ if(same){warmId=null;au.preload='auto';}
+ else{setStatus('جارٍ التحميل…');au.preload='auto';au.src=src;au.load();}
  stallTimer=setTimeout(function(){if(au.readyState<2)fallback();},22000);
  var seek=function(){if(at>3){try{au.currentTime=at;}catch(e){}}};
- au.addEventListener('loadedmetadata',seek,{once:true});
+ if(same&&au.readyState>=1)seek();
+ else au.addEventListener('loadedmetadata',seek,{once:true});
  au.play().then(function(){setStatus('');}).catch(function(){setStatus('');});
 }
 function fallback(){
  var r=cur;if(!r)return;
  tries++;
- var m=String(r.u).match(/^https:\/\/archive\.org\/download\/([^\/]+)\/(.+)$/);
- if(tries===1&&m){setStatus('بيجرّب طريقة تانية للتحميل…');load('https://archive.org/serve/'+m[1]+'/'+m[2],au.currentTime||0);}
+ var at=au.currentTime||0;
+ var canon=canonicalUrl(au.src||'')||String(r.u);
+ var m=canon.match(/^https:\/\/archive\.org\/download\/([^\/]+)\/(.+)$/);
+ if(tries===1&&m){
+  var p=itemOf(r.u);
+  if(p&&NODES[p.id]){delete NODES[p.id];saveNodes();} /* السيرفر المحفوظ مش شغال: ارجع للرابط الأصلي */
+  setStatus('بيجرّب طريقة تانية للتحميل…');load('https://archive.org/download/'+m[1]+'/'+m[2],at);
+ }
+ else if(tries===2&&m){setStatus('بيجرّب طريقة تانية للتحميل…');load('https://archive.org/serve/'+m[1]+'/'+m[2],at);}
  else{setStatus('التسجيل بطيء أو مش متاح دلوقتي. جرّب تلاوة تانية أو أعد المحاولة بعد شوية.');}
 }
 function setStatus(t){var s=document.getElementById('status');s.textContent=t;s.classList.toggle('on',!!t);}
@@ -330,7 +413,7 @@ function bindPlayer(){
   savePos();
  });
  au.addEventListener('waiting',function(){setStatus('جارٍ التحميل…');});
- au.addEventListener('playing',function(){setStatus('');});
+ au.addEventListener('playing',function(){setStatus('');if(cur)learnNode(cur.u);});
  au.addEventListener('error',function(){fallback();});
  au.addEventListener('ended',function(){next();});
  sk.addEventListener('input',function(){dragging=true;document.getElementById('cur').textContent=fmt(+sk.value);sk.style.setProperty('--p',(sk.value/(+sk.max||1)*100).toFixed(2)+'%');});
@@ -370,7 +453,8 @@ function showResume(){
  document.getElementById('resumeBtn').onclick=function(){
   play(r.i);
   var seekToPos=p.pos;
-  au.addEventListener('loadedmetadata',function(){try{au.currentTime=seekToPos;}catch(e){}},{once:true});
+  var doSeek=function(){try{au.currentTime=seekToPos;}catch(e){}};
+  if(au.readyState>=1)doSeek();else au.addEventListener('loadedmetadata',doSeek,{once:true});
   box.remove();
  };
 }
