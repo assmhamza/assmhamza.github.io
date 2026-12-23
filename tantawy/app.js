@@ -12,8 +12,8 @@ function fmtLong(s){s=Math.round(s||0);var h=Math.floor(s/3600),m=Math.round((s%
 var DATA=[],META={},BYID={},SURAS=[],state={view:'home',arg:null,q:''},queue=[],qi=-1;
 var SURA_NAMES=["الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس","هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه","الأنبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم","لقمان","السجدة","الأحزاب","سبأ","فاطر","يس","الصافات","ص","الزمر","غافر","فصلت","الشورى","الزخرف","الدخان","الجاثية","الأحقاف","محمد","الفتح","الحجرات","ق","الذاريات","الطور","النجم","القمر","الرحمن","الواقعة","الحديد","المجادلة","الحشر","الممتحنة","الصف","الجمعة","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقة","المعارج","نوح","الجن","المزمل","المدثر","القيامة","الإنسان","المرسلات","النبأ","النازعات","عبس","التكوير","الانفطار","المطففين","الانشقاق","البروج","الطارق","الأعلى","الغاشية","الفجر","البلد","الشمس","الليل","الضحى","الشرح","التين","العلق","القدر","البينة","الزلزلة","العاديات","القارعة","التكاثر","العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر","المسد","الإخلاص","الفلق","الناس"];
 
-var au=document.getElementById('au'),player=document.getElementById('player');
-var POS_KEY='tantawy.pos',LAST_KEY='tantawy.last';
+var au=document.getElementById('au'),player=document.getElementById('player'),panel=document.getElementById('panel');
+var POS_KEY='tantawy.pos',LAST_KEY='tantawy.last',panelShown=0;
 
 /* ---------- النبذة ---------- */
 (function(){
@@ -27,14 +27,14 @@ var POS_KEY='tantawy.pos',LAST_KEY='tantawy.last';
 /* ---------- تحميل البيانات ---------- */
 function boot(){
  Promise.all([
-   fetch('data.json?v=1').then(function(r){if(!r.ok)throw new Error('data');return r.json();}),
-   fetch('meta.json?v=1').then(function(r){return r.ok?r.json():{};}).catch(function(){return {};})
+   fetch('data.json?v=2').then(function(r){if(!r.ok)throw new Error('data');return r.json();}),
+   fetch('meta.json?v=2').then(function(r){return r.ok?r.json():{};}).catch(function(){return {};})
  ]).then(function(res){
    DATA=res[0];META=res[1]||{};
    DATA.forEach(function(r){BYID[r.i]=r;});
    SURAS=SURA_NAMES.map(function(n,i){return {n:i+1,name:n,rows:DATA.filter(function(r){return r.s&&r.s.indexOf(i+1)>-1;})};});
-   buildChips();route();bindPlayer();showResume();
- }).catch(function(e){
+   buildChips();bindPanel();route();bindPlayer();showResume();
+ }).catch(function(){
    document.getElementById('view').innerHTML='<div class="empty">تعذّر تحميل البيانات. راجع الاتصال بالإنترنت وحاول تاني.</div>';
  });
 }
@@ -42,12 +42,8 @@ function boot(){
 /* ---------- الشريط ---------- */
 function buildChips(){
  var c=[['home','الرئيسية'],['all','كل التلاوات'],['mushaf','المصحف المرتل'],['moj','الحفلات المجودة'],['khash','تسجيلات وحفلات'],['suras','فهرس السور'],['places','الأماكن'],['years','السنوات']];
- document.getElementById('chips').innerHTML=c.map(function(x){
-  return '<button class="chip" data-v="'+x[0]+'">'+esc(x[1])+'</button>';
- }).join('');
- document.getElementById('chips').addEventListener('click',function(e){
-  var b=e.target.closest('.chip');if(!b)return;go(b.dataset.v);
- });
+ document.getElementById('chips').innerHTML=c.map(function(x){return '<button class="chip" data-v="'+x[0]+'">'+esc(x[1])+'</button>';}).join('');
+ document.getElementById('chips').addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;go(b.dataset.v);});
 }
 function markChips(){
  var v=state.view;
@@ -65,7 +61,7 @@ function route(){
  markChips();render();
 }
 
-/* ---------- مساعدات ---------- */
+/* ---------- صفوف ---------- */
 function rowHTML(r,onId){
  var m=[];
  if(r.p)m.push('<span>'+esc(r.p)+'</span>');
@@ -74,22 +70,29 @@ function rowHTML(r,onId){
  var meta=m.length?m.join('<i>·</i>'):'';
  return '<button class="row'+(onId===r.i?' on':'')+'" data-id="'+r.i+'">'+
   '<span class="play">'+(onId===r.i?'❚❚':'▶')+'</span>'+
-  '<span class="txt"><span class="ttl">'+esc(ad(String(r.t).replace(/\s*[-–]+\s*$/,'')))+'</span><span class="meta">'+meta+'</span></span>'+
+  '<span class="txt"><span class="ttl">'+esc(ad(String(r.t).replace(/\s*[-–]+\s*$/,'')))+'</span>'+(meta?'<span class="meta">'+meta+'</span>':'')+'</span>'+
   '<span class="dur">'+fmt(r.d)+'</span></button>';
 }
-function listBlock(title,sub,rows,limit){
- if(!rows.length)return '';
+function pitemHTML(r,onId){
+ var m=[r.p,r.y?ar(r.y)+'م':''].filter(Boolean).join(' · ');
+ return '<button class="pitem'+(onId===r.i?' on':'')+'" data-id="'+r.i+'">'+
+  '<span class="dot">'+(onId===r.i?'❚❚':'▶')+'</span>'+
+  '<span class="t">'+esc(ad(String(r.t).replace(/\s*[-–]+\s*$/,'')))+(m?'<span class="m">'+esc(m)+'</span>':'')+'</span>'+
+  '<span class="d">'+fmt(r.d)+'</span></button>';
+}
+function listBlock(title,rows,limit){
+ if(!rows.length)return '<div class="empty">مفيش تلاوات هنا.</div>';
  var shown=rows.slice(0,limit||80);
  var h='<div class="ghead"><h2>'+esc(title)+'</h2><span class="cnt">'+ar(rows.length)+' تلاوة</span><span class="rule"></span></div>';
- h+='<div class="rows" data-rows="'+esc(title)+'">'+shown.map(function(r){return rowHTML(r);}).join('')+'</div>';
- if(rows.length>shown.length)h+='<button class="more" data-more="'+esc(title)+'">عرض الباقي ('+ar(rows.length-shown.length)+')</button>';
+ h+='<div class="rows">'+shown.map(function(r){return rowHTML(r);}).join('')+'</div>';
+ if(rows.length>shown.length)h+='<button class="more">عرض الباقي ('+ar(rows.length-shown.length)+')</button>';
  return h;
 }
 
 /* ---------- العرض ---------- */
 function render(){
  var v=state.view,arg=state.arg,q=state.q,el=document.getElementById('view'),h='';
- if(q){h=searchView(q);el.innerHTML=h;after();return;}
+ if(q){h=searchView(q);el.innerHTML=h;after();updatePanel();return;}
  if(v==='home'){
   h='<div class="cards">'+
    card('mushaf','المصحف المرتل','١١٤ سورة كاملة',META.mushaf)+
@@ -104,10 +107,10 @@ function render(){
   h+='<div class="ghead"><h2>من التسجيلات والحفلات</h2><span class="cnt">'+ar(DATA.length)+' تلاوة · '+fmtLong((META.hours||0)*3600)+'</span><span class="rule"></span></div>';
   h+='<div class="rows">'+DATA.filter(function(r){return r.sec==='khash';}).slice(0,8).map(function(r){return rowHTML(r);}).join('')+'</div>';
  }
- else if(v==='all')h=listBlock('كل التلاوات','',DATA,80);
- else if(v==='mushaf')h=listBlock('المصحف المرتل','',DATA.filter(function(r){return r.sec==='mushaf';}),120);
- else if(v==='moj')h=listBlock('الحفلات المجودة والتسجيلات الخارجية','',DATA.filter(function(r){return r.sec==='moj';}),60);
- else if(v==='khash')h=listBlock('تسجيلات وحفلات','',DATA.filter(function(r){return r.sec==='khash';}),80);
+ else if(v==='all')h=listBlock('كل التلاوات',DATA,80);
+ else if(v==='mushaf')h=listBlock('المصحف المرتل',DATA.filter(function(r){return r.sec==='mushaf';}),120);
+ else if(v==='moj')h=listBlock('الحفلات المجودة والتسجيلات الخارجية',DATA.filter(function(r){return r.sec==='moj';}),60);
+ else if(v==='khash')h=listBlock('تسجيلات وحفلات',DATA.filter(function(r){return r.sec==='khash';}),80);
  else if(v==='suras')h=surasView();
  else if(v==='sura'){
   var n=+arg,sr=SURAS[n-1];
@@ -117,22 +120,20 @@ function render(){
  else if(v==='places')h=tagsView('places');
  else if(v==='place'){
   var rs=DATA.filter(function(r){return r.p===arg;});
-  h='<button class="chip" data-back="places">← الأماكن</button>'+listBlock(arg,'',rs,100);
+  h='<button class="chip" data-back="places">← الأماكن</button>'+listBlock(arg,rs,100);
  }
  else if(v==='years')h=tagsView('years');
  else if(v==='year'){
   var ry=DATA.filter(function(r){return String(r.y)===String(arg);});
-  h='<button class="chip" data-back="years">← السنوات</button>'+listBlock('تلاوات سنة '+ar(arg)+'م','',ry,100);
+  h='<button class="chip" data-back="years">← السنوات</button>'+listBlock('تلاوات سنة '+ar(arg)+'م',ry,100);
  }
- else h=listBlock('كل التلاوات','',DATA,80);
- el.innerHTML=h;after();
+ else h=listBlock('كل التلاوات',DATA,80);
+ el.innerHTML=h;after();updatePanel();
 }
 function card(v,t,s,n){return '<button class="card" data-go="'+v+'"><span class="n">'+ar(n||0)+'</span><b>'+esc(t)+'</b><small>'+esc(s)+'</small></button>';}
 function surasView(){
  var h='<div class="ghead"><h2>فهرس السور</h2><span class="cnt">١١٤ سورة</span><span class="rule"></span></div><div class="suras">';
- h+=SURAS.map(function(s){
-  return '<button class="sura" data-sura="'+s.n+'"><span class="no">'+ar(s.n)+'</span><span class="n2">'+esc(s.name)+'</span></button>';
- }).join('');
+ h+=SURAS.map(function(s){return '<button class="sura" data-sura="'+s.n+'"><span class="no">'+ar(s.n)+'</span><span class="n2">'+esc(s.name)+'</span></button>';}).join('');
  return h+'</div>';
 }
 function tagsView(kind){
@@ -140,20 +141,16 @@ function tagsView(kind){
  rows.forEach(function(r){var k=kind==='places'?r.p:r.y;if(!k)return;map[k]=(map[k]||0)+1;});
  var keys=Object.keys(map).sort(function(a,b){return kind==='years'?(a-b):(map[b]-map[a]);});
  var h='<div class="ghead"><h2>'+(kind==='places'?'الأماكن':'السنوات')+'</h2><span class="cnt">'+ar(keys.length)+'</span><span class="rule"></span></div><div class="tagcloud">';
- h+=keys.map(function(k){
-  return '<button class="tag" data-'+(kind==='places'?'place':'year')+'="'+esc(k)+'">'+esc(kind==='years'?ar(k)+'م':k)+' <span class="c">'+ar(map[k])+'</span></button>';
- }).join('');
+ h+=keys.map(function(k){return '<button class="tag" data-'+(kind==='places'?'place':'year')+'="'+esc(k)+'">'+esc(kind==='years'?ar(k)+'م':k)+' <span class="c">'+ar(map[k])+'</span></button>';}).join('');
  return h+'</div>';
 }
 function searchView(q){
  var t=q.toLowerCase();
- var rs=DATA.filter(function(r){
-  var hay=(r.t+' '+(r.p||'')+' '+(r.y||'')+' '+(r.s||[]).map(function(n){return SURA_NAMES[n-1];}).join(' ')).toLowerCase();
-  return hay.indexOf(t)>-1;
- });
+ var rs=DATA.filter(function(r){return hay(r).indexOf(t)>-1;});
  if(!rs.length)return '<div class="empty">مفيش نتائج لـ«'+esc(q)+'». جرّب اسم سورة أو مكان أو سنة.</div>';
- return listBlock('نتائج البحث',q,rs,100);
+ return listBlock('نتائج البحث',rs,100);
 }
+function hay(r){return (r.t+' '+(r.p||'')+' '+(r.y||'')+' '+(r.s||[]).map(function(n){return SURA_NAMES[n-1];}).join(' ')).toLowerCase();}
 function after(){
  var el=document.getElementById('view');
  el.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){go(b.dataset.go);};});
@@ -161,24 +158,22 @@ function after(){
  el.querySelectorAll('[data-sura]').forEach(function(b){b.onclick=function(){go('sura',b.dataset.sura);};});
  el.querySelectorAll('[data-place]').forEach(function(b){b.onclick=function(){go('place',b.dataset.place);};});
  el.querySelectorAll('[data-year]').forEach(function(b){b.onclick=function(){go('year',b.dataset.year);};});
- el.querySelectorAll('.row').forEach(function(b){b.onclick=function(){onRow(b.dataset.id,b);};});
+ el.querySelectorAll('.row').forEach(function(b){b.onclick=function(){onRow(b.dataset.id);};});
  el.querySelectorAll('.more').forEach(function(b){
   b.onclick=function(){
-   var rowsEl=b.previousElementSibling;
-   var all=currentRows();
-   var start=rowsEl.children.length;
+   var rowsEl=b.previousElementSibling,all=currentRows(),start=rowsEl.children.length;
    var frag=document.createElement('div');
    frag.innerHTML=all.slice(start,start+150).map(function(r){return rowHTML(r);}).join('');
    [].slice.call(frag.children).forEach(function(n){rowsEl.appendChild(n);});
-   rowsEl.querySelectorAll('.row').forEach(function(x){x.onclick=function(){onRow(x.dataset.id,x);};});
-   if(start+150>=all.length)b.remove(); else b.textContent='عرض الباقي ('+ar(all.length-start-150)+')';
+   rowsEl.querySelectorAll('.row').forEach(function(x){x.onclick=function(){onRow(x.dataset.id);};});
+   if(start+150>=all.length)b.remove();else b.textContent='عرض الباقي ('+ar(all.length-start-150)+')';
   };
  });
 }
 function currentRows(){
  var v=state.view,arg=state.arg,q=state.q;
- if(q){var t=q.toLowerCase();return DATA.filter(function(r){var hay=(r.t+' '+(r.p||'')+' '+(r.y||'')+' '+(r.s||[]).map(function(n){return SURA_NAMES[n-1];}).join(' ')).toLowerCase();return hay.indexOf(t)>-1;});}
- if(v==='all')return DATA;
+ if(q){var t=q.toLowerCase();return DATA.filter(function(r){return hay(r).indexOf(t)>-1;});}
+ if(v==='all'||v==='home')return DATA;
  if(v==='mushaf')return DATA.filter(function(r){return r.sec==='mushaf';});
  if(v==='moj')return DATA.filter(function(r){return r.sec==='moj';});
  if(v==='khash')return DATA.filter(function(r){return r.sec==='khash';});
@@ -187,10 +182,79 @@ function currentRows(){
  if(v==='year')return DATA.filter(function(r){return String(r.y)===String(arg);});
  return DATA;
 }
+function currentTitle(){
+ var v=state.view,arg=state.arg;
+ if(state.q)return 'نتائج البحث';
+ if(v==='home'||v==='all')return 'كل التلاوات';
+ if(v==='mushaf')return 'المصحف المرتل';
+ if(v==='moj')return 'الحفلات المجودة';
+ if(v==='khash')return 'تسجيلات وحفلات';
+ if(v==='sura')return 'سورة '+(SURAS[+arg-1]?SURAS[+arg-1].name:'');
+ if(v==='place')return arg;
+ if(v==='year')return 'سنة '+ar(arg);
+ return 'قائمة التلاوات';
+}
+
+/* ---------- اللوحة الجانبية ---------- */
+function updatePanel(){
+ var rows=currentRows();
+ document.getElementById('panelTitle').textContent=currentTitle();
+ document.getElementById('panelCount').textContent=ar(rows.length)+' تلاوة';
+ var list=document.getElementById('plist');
+ list.innerHTML=rows.slice(0,60).map(function(r){return pitemHTML(r,cur&&cur.i);}).join('')+
+   (rows.length>60?'<button class="pmore">عرض المزيد ('+ar(rows.length-60)+')</button>':'');
+ bindPanelRows();
+}
+function bindPanelRows(){
+ var list=document.getElementById('plist');
+ list.querySelectorAll('.pitem').forEach(function(b){b.onclick=function(){play(b.dataset.id);};});
+ var more=list.querySelector('.pmore');
+ if(more)more.onclick=function(){
+   var rows=currentRows(),start=list.querySelectorAll('.pitem').length;
+   var frag=document.createElement('div');
+   frag.innerHTML=rows.slice(start,start+80).map(function(r){return pitemHTML(r,cur&&cur.i);}).join('');
+   [].slice.call(frag.children).forEach(function(n){list.insertBefore(n,more);});
+   bindPanelRows();
+   if(start+80>=rows.length)more.remove();else more.textContent='عرض المزيد ('+ar(rows.length-start-80)+')';
+ };
+}
+function markPanel(){
+ var list=document.getElementById('plist');
+ list.querySelectorAll('.pitem').forEach(function(b){
+  var on=cur&&b.dataset.id===cur.i;
+  b.classList.toggle('on',!!on);
+  var d=b.querySelector('.dot');if(d)d.textContent=on&&!au.paused?'❚❚':'▶';
+ });
+}
+function openPanel(){
+ panelShown=1;
+ if(window.innerWidth<=900){panel.classList.add('open');document.getElementById('overlay').classList.add('on');}
+ else{panel.hidden=false;document.getElementById('panelToggle').textContent='إخفاء القائمة';}
+}
+function closePanel(){
+ panelShown=0;
+ if(window.innerWidth<=900){panel.classList.remove('open');document.getElementById('overlay').classList.remove('on');}
+ else{panel.hidden=true;document.getElementById('panelToggle').textContent='قائمة التلاوات';}
+}
+function togglePanel(){
+ if(window.innerWidth<=900){ panel.classList.contains('open')?closePanel():openPanel(); }
+ else { panel.hidden?openPanel():closePanel(); }
+}
+function bindPanel(){
+ document.getElementById('panelToggle').onclick=togglePanel;
+ document.getElementById('panelClose').onclick=closePanel;
+ document.getElementById('overlay').onclick=closePanel;
+ document.getElementById('listBtn').onclick=togglePanel;
+ if(window.innerWidth>900){panel.hidden=false;panelShown=1;}
+ else{panel.hidden=false;panelShown=0;}
+ window.addEventListener('resize',function(){
+  if(window.innerWidth>900){panel.classList.remove('open');document.getElementById('overlay').classList.remove('on');panel.hidden=!panelShown?true:false;if(!panelShown)panel.hidden=true;}
+ });
+}
 
 /* ---------- المشغل ---------- */
-var cur=null,tries=0,stallTimer=null;
-function onRow(id,btn){
+var cur=null,tries=0,stallTimer=null,dragging=false;
+function onRow(id){
  if(cur&&cur.i===id&&!au.paused){au.pause();return;}
  if(cur&&cur.i===id&&au.paused){au.play();return;}
  play(id);
@@ -199,22 +263,23 @@ function play(id){
  var r=BYID[id];if(!r)return;
  cur=r;tries=0;queue=currentRows();qi=queue.findIndex(function(x){return x.i===id;});
  if(qi<0){queue=[r];qi=0;}
- document.getElementById('player').classList.add('up');
+ player.classList.add('up');
  document.getElementById('pt').textContent=r.t;
  document.getElementById('pm').textContent=[r.p,r.y?ar(r.y)+'م':'',r.sec==='mushaf'?'المصحف المرتل':''].filter(Boolean).join(' · ');
+ var sk=document.getElementById('seek');
+ sk.max=Math.max(1,Math.round(r.d||1));sk.value=0;sk.style.setProperty('--p','0%');
  document.getElementById('tot').textContent=fmt(r.d);
  document.getElementById('cur').textContent='٠:٠٠';
- document.getElementById('seek').value=0;
- markRows();
+ markRows();markPanel();
  load(r.u,0);
- try{localStorage.setItem(LAST_KEY,JSON.stringify({i:r.i,t:r.t,p:r.p,y:r.y,d:r.d,u:r.u,sec:r.sec}));}catch(e){}
+ try{localStorage.setItem(LAST_KEY,JSON.stringify({i:r.i}));}catch(e){}
 }
 function load(url,at){
  clearTimeout(stallTimer);
  setStatus('جارٍ التحميل…');
  au.src=url;au.load();
- stallTimer=setTimeout(function(){ if(au.readyState<2) fallback(); },22000);
- var seek=function(){ if(at>3){try{au.currentTime=at;}catch(e){}} };
+ stallTimer=setTimeout(function(){if(au.readyState<2)fallback();},22000);
+ var seek=function(){if(at>3){try{au.currentTime=at;}catch(e){}}};
  au.addEventListener('loadedmetadata',seek,{once:true});
  au.play().then(function(){setStatus('');}).catch(function(){setStatus('');});
 }
@@ -222,12 +287,8 @@ function fallback(){
  var r=cur;if(!r)return;
  tries++;
  var m=String(r.u).match(/^https:\/\/archive\.org\/download\/([^\/]+)\/(.+)$/);
- if(tries===1&&m){
-  setStatus('بيجرّب طريقة تانية للتحميل…');
-  load('https://archive.org/serve/'+m[1]+'/'+m[2],0);
- }else{
-  setStatus('التسجيل بطيء أو مش متاح دلوقتي. جرّب تلاوة تانية أو أعد المحاولة بعد شوية.');
- }
+ if(tries===1&&m){setStatus('بيجرّب طريقة تانية للتحميل…');load('https://archive.org/serve/'+m[1]+'/'+m[2],au.currentTime||0);}
+ else{setStatus('التسجيل بطيء أو مش متاح دلوقتي. جرّب تلاوة تانية أو أعد المحاولة بعد شوية.');}
 }
 function setStatus(t){var s=document.getElementById('status');s.textContent=t;s.classList.toggle('on',!!t);}
 function markRows(){
@@ -237,28 +298,55 @@ function markRows(){
   var p=b.querySelector('.play');if(p)p.textContent=on&&!au.paused?'❚❚':'▶';
  });
 }
+function seekTo(sec){
+ if(!au.duration)return;
+ au.currentTime=Math.max(0,Math.min(au.duration-1,sec));
+}
+function parseTime(v){
+ var s=String(v||'').replace(/[٠-٩]/g,function(d){return AR.indexOf(d)}).trim();
+ if(!s)return null;
+ var p=s.split(':').map(function(x){return parseInt(x,10)||0;});
+ if(p.length===1)return p[0]*60;
+ if(p.length===2)return p[0]*60+p[1];
+ return p[0]*3600+p[1]*60+p[2];
+}
 function bindPlayer(){
  var pp=document.getElementById('pp'),sk=document.getElementById('seek'),sp=document.getElementById('spd');
- pp.onclick=function(){ if(!cur)return; if(au.paused)au.play(); else au.pause(); };
- au.addEventListener('play',function(){pp.textContent='❚❚';markRows();});
- au.addEventListener('pause',function(){pp.textContent='▶';markRows();});
+ pp.onclick=function(){if(!cur)return;if(au.paused)au.play();else au.pause();};
+ au.addEventListener('play',function(){pp.textContent='❚❚';markRows();markPanel();});
+ au.addEventListener('pause',function(){pp.textContent='▶';markRows();markPanel();});
  au.addEventListener('loadedmetadata',function(){
   clearTimeout(stallTimer);setStatus('');
+  sk.max=Math.max(1,Math.round(au.duration||cur.d||1));
   document.getElementById('tot').textContent=fmt(au.duration||cur.d);
  });
  au.addEventListener('timeupdate',function(){
   if(!au.duration)return;
-  sk.value=Math.round(au.currentTime/au.duration*1000);
-  document.getElementById('cur').textContent=fmt(au.currentTime);
+  if(!dragging){
+   sk.value=Math.round(au.currentTime);
+   sk.style.setProperty('--p',(au.currentTime/au.duration*100).toFixed(2)+'%');
+   document.getElementById('cur').textContent=fmt(au.currentTime);
+  }
   savePos();
  });
  au.addEventListener('waiting',function(){setStatus('جارٍ التحميل…');});
  au.addEventListener('playing',function(){setStatus('');});
  au.addEventListener('error',function(){fallback();});
  au.addEventListener('ended',function(){next();});
- sk.oninput=function(){ if(!au.duration)return; au.currentTime=sk.value/1000*au.duration; };
- document.getElementById('next').onclick=function(){next();};
- document.getElementById('prev').onclick=function(){prev();};
+ sk.addEventListener('input',function(){dragging=true;document.getElementById('cur').textContent=fmt(+sk.value);sk.style.setProperty('--p',(sk.value/(+sk.max||1)*100).toFixed(2)+'%');});
+ sk.addEventListener('change',function(){dragging=false;seekTo(+sk.value);});
+ document.getElementById('back30').onclick=function(){seekTo((au.currentTime||0)-30);};
+ document.getElementById('fwd30').onclick=function(){seekTo((au.currentTime||0)+30);};
+ document.querySelectorAll('[data-jump]').forEach(function(b){
+  b.onclick=function(){seekTo((au.currentTime||0)+(+b.dataset.jump));};
+ });
+ document.getElementById('jumpForm').onsubmit=function(e){
+  e.preventDefault();
+  var t=parseTime(document.getElementById('jumpIn').value);
+  if(t==null)return;
+  seekTo(t);
+  document.getElementById('jumpIn').blur();
+ };
  var rates=[1,1.25,1.5,0.75],ri=0;
  sp.onclick=function(){ri=(ri+1)%rates.length;au.playbackRate=rates[ri];sp.textContent=(rates[ri]===1?'١':String(rates[ri]).replace('.',','))+'×';};
 }
@@ -276,14 +364,13 @@ function showResume(){
  if(Date.now()-p.at>1000*60*60*24*60)return;
  var r=BYID[p.i];
  var box=document.createElement('div');
- box.className='bio';
- box.style.marginTop='14px';
+ box.className='bio';box.style.marginTop='14px';
  box.innerHTML='<h2>كمّل من حيث وقفت</h2><p>'+esc(r.t)+' — وقفت عند '+fmt(p.pos)+'</p><p style="margin-top:8px"><button class="chip on" id="resumeBtn">استكمل التشغيل</button></p>';
  document.querySelector('main').prepend(box);
  document.getElementById('resumeBtn').onclick=function(){
   play(r.i);
-  var seekTo=p.pos;
-  au.addEventListener('loadedmetadata',function(){try{au.currentTime=seekTo;}catch(e){}},{once:true});
+  var seekToPos=p.pos;
+  au.addEventListener('loadedmetadata',function(){try{au.currentTime=seekToPos;}catch(e){}},{once:true});
   box.remove();
  };
 }
