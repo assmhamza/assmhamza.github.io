@@ -87,6 +87,20 @@ h1{font-size:clamp(24px,4.6vw,36px);font-weight:800;margin:0 0 3px;line-height:1
 .chips::-webkit-scrollbar{display:none}
 .chip{white-space:nowrap;font:inherit;font-size:13.5px;padding:7px 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:#3b4f4f;cursor:pointer}
 .chip.on{background:var(--em);border-color:var(--em);color:#fff}
+/* ===== قائمة الأقسام (عمود على اليمين) ===== */
+.snav{order:-2;flex:0 0 172px;position:sticky;top:74px;margin:14px 0 190px;
+background:linear-gradient(180deg,#0D5B58 0%,#12726F 62%,#157F7A 100%);border:1px solid #0A4B49;border-radius:16px;overflow:hidden;box-shadow:0 8px 22px rgba(10,75,73,.18)}
+.snhead{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:11px 12px;color:#EAF6F5;font-size:12.5px;font-weight:600;border-bottom:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05)}
+.snhead #snavClose{display:none;background:none;border:0;color:#CFE9E7;font-size:20px;line-height:1;cursor:pointer;padding:0 2px}
+.snlist{display:flex;flex-direction:column;gap:2px;padding:6px}
+.snitem{display:flex;align-items:center;gap:8px;width:100%;text-align:right;font:inherit;font-size:13.5px;color:#D6ECEA;background:none;border:0;border-radius:10px;padding:9px 10px;cursor:pointer;position:relative;transition:background .15s,color .15s}
+.snitem:hover{background:rgba(255,255,255,.1);color:#fff}
+.snitem.on{background:#fff;color:#0B3F3F;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.13)}
+.snitem.on:before{content:'';position:absolute;right:0;top:9px;bottom:9px;width:3px;border-radius:3px;background:var(--gold)}
+.snitem .dot{width:6px;height:6px;border-radius:50%;background:var(--gold);flex:0 0 auto;opacity:.8}
+.snitem.on .dot{background:var(--em);opacity:1}
+.navbtn{display:none}
+
 /* ===== التخطيط: محتوى + لوحة على اليمين ===== */
 .shell{display:flex;gap:20px;align-items:flex-start;max-width:1180px;margin:0 auto;padding:0 16px}
 main{flex:1 1 auto;min-width:0;padding:14px 0 190px}
@@ -174,12 +188,22 @@ main{flex:1 1 auto;min-width:0;padding:14px 0 190px}
 .status.on{display:block}
 footer{border-top:1px solid var(--line);margin-top:20px;padding:16px 0 8px;color:var(--mut);font-size:12.5px;text-align:center}
 /* ===== موبايل ===== */
+@media(max-width:1150px) and (min-width:901px){
+ .snav{flex:0 0 150px}
+ .snitem{font-size:13px;padding:8px 9px}
+}
 @media(max-width:900px){
  .shell{display:block;padding:0;position:static}
  main{padding:14px 16px 200px}
  .panel{position:fixed;top:0;bottom:0;right:0;width:min(88vw,400px);max-height:none;margin:0;border-radius:16px 0 0 16px;z-index:70;transform:translateX(103%);transition:transform .24s;box-shadow:-8px 0 30px rgba(18,41,31,.18)}
  .panel.open{transform:none}
  .phead{position:sticky;top:0;z-index:2}
+ .snav{position:fixed;top:0;bottom:0;right:0;left:auto;width:min(78vw,310px);max-height:none;overflow:auto;flex:none;margin:0;border-radius:16px 0 0 16px;z-index:76;transform:translateX(103%);transition:transform .24s;box-shadow:-8px 0 30px rgba(18,41,31,.2);max-height:none}
+ .snav.open{transform:none}
+ .snhead #snavClose{display:block}
+ .snhead{padding:14px}
+ .snitem{font-size:14.5px;padding:11px 12px}
+ .navbtn{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13px;font-weight:600;color:var(--em);background:#fff;border:1.5px solid var(--em-line);border-radius:11px;padding:10px 12px;cursor:pointer;flex:0 0 auto}
 }
 @media(max-width:560px){
  header.top .in{padding:14px 12px;gap:10px;flex-wrap:nowrap}
@@ -244,13 +268,17 @@ footer{border-top:1px solid var(--line);margin-top:20px;padding:16px 0 8px;color
 <div class="toolbar">
  <div class="wrap">
   <div class="searchrow">
+   <button class="navbtn" id="navToggle" type="button" aria-controls="snav" aria-expanded="false">☰ الأقسام</button>
    <input id="q" type="search" inputmode="search" placeholder="ابحث في السور أو الأماكن أو السنوات…" aria-label="بحث في التلاوات">
   </div>
-  <div class="chips" id="chips"></div>
  </div>
 </div>
 
 <div class="shell">
+ <nav class="snav" id="snav" aria-label="أقسام المكتبة">
+  <div class="snhead"><span>أقسام المكتبة</span><button id="snavClose" type="button" aria-label="إغلاق الأقسام">×</button></div>
+  <div class="snlist" id="snlist"></div>
+ </nav>
  <main>
   <div id="view"></div>
   <footer>اعداد وتصميم عاصم حمزة</footer>
