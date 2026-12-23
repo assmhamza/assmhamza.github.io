@@ -41,7 +41,7 @@ function boot(){
 
 /* ---------- الشريط ---------- */
 function buildChips(){
- var c=[['home','الرئيسية'],['all','كل التلاوات'],['mushaf','المصحف المرتل'],['moj','الحفلات المجودة'],['khash','تسجيلات وحفلات'],['suras','فهرس السور'],['places','الأماكن'],['years','السنوات']];
+ var c=[['home','الرئيسية'],['all','كل التلاوات'],['mushaf','المصحف المرتل'],['juz','المصحف بالأجزاء'],['moj','الحفلات المجودة'],['khash','تسجيلات وحفلات'],['suras','فهرس السور'],['places','الأماكن'],['years','السنوات']];
  document.getElementById('chips').innerHTML=c.map(function(x){return '<button class="chip" data-v="'+x[0]+'">'+esc(x[1])+'</button>';}).join('');
  document.getElementById('chips').addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;go(b.dataset.v);});
 }
@@ -96,6 +96,7 @@ function render(){
  if(v==='home'){
   h='<div class="cards">'+
    card('mushaf','المصحف المرتل','١١٤ سورة كاملة',META.mushaf)+
+   card('juz','المصحف المرتل بالأجزاء','٣٠ جزءًا مرتلة',META.juz)+
    card('moj','الحفلات المجودة','تسجيلات خارجية وحفلات',META.moj)+
    card('khash','تسجيلات وحفلات','تلاوات من مساجد ومناسبات',META.khash)+
    card('suras','فهرس السور','كل تلاوات كل سورة',114)+
@@ -109,6 +110,7 @@ function render(){
  }
  else if(v==='all')h=listBlock('كل التلاوات',DATA,80);
  else if(v==='mushaf')h=listBlock('المصحف المرتل',DATA.filter(function(r){return r.sec==='mushaf';}),120);
+ else if(v==='juz')h=listBlock('المصحف المرتل بالأجزاء',DATA.filter(function(r){return r.sec==='juz';}),40);
  else if(v==='moj')h=listBlock('الحفلات المجودة والتسجيلات الخارجية',DATA.filter(function(r){return r.sec==='moj';}),60);
  else if(v==='khash')h=listBlock('تسجيلات وحفلات',DATA.filter(function(r){return r.sec==='khash';}),80);
  else if(v==='suras')h=surasView();
@@ -175,6 +177,7 @@ function currentRows(){
  if(q){var t=q.toLowerCase();return DATA.filter(function(r){return hay(r).indexOf(t)>-1;});}
  if(v==='all'||v==='home')return DATA;
  if(v==='mushaf')return DATA.filter(function(r){return r.sec==='mushaf';});
+ if(v==='juz')return DATA.filter(function(r){return r.sec==='juz';});
  if(v==='moj')return DATA.filter(function(r){return r.sec==='moj';});
  if(v==='khash')return DATA.filter(function(r){return r.sec==='khash';});
  if(v==='sura')return SURAS[+arg-1]?SURAS[+arg-1].rows:[];
@@ -187,6 +190,7 @@ function currentTitle(){
  if(state.q)return 'نتائج البحث';
  if(v==='home'||v==='all')return 'كل التلاوات';
  if(v==='mushaf')return 'المصحف المرتل';
+ if(v==='juz')return 'المصحف المرتل بالأجزاء';
  if(v==='moj')return 'الحفلات المجودة';
  if(v==='khash')return 'تسجيلات وحفلات';
  if(v==='sura')return 'سورة '+(SURAS[+arg-1]?SURAS[+arg-1].name:'');
