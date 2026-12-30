@@ -185,3 +185,56 @@
     document.body.appendChild(d);
   };
 })();
+
+/* ===== سلة المحذوفين (f168) — للمدرس بس ===== */
+(function(){
+  if(window.__tBin) return; window.__tBin=1;
+  function fdate(iso){
+    try{
+      var d=new Date(iso);
+      var s=d.toLocaleString('ar-EG',{timeZone:'Africa/Cairo',day:'2-digit',month:'2-digit',year:'numeric'});
+      var t=d.toLocaleString('ar-EG',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit'});
+      return s+' · '+t;
+    }catch(e){ return iso||''; }
+  }
+  window.tBin = async function(body, back){
+    body.innerHTML='<div class="card">'+back+'<div class="center" style="padding:20px"><div class="spin" style="border-color:var(--pri);border-top-color:transparent"></div></div></div>';
+    var rows;
+    try{ rows = await api(sb.rpc('teacher_bin_list')); }
+    catch(e){ body.innerHTML='<div class="card">'+back+'<div class="empty">'+esc(errMsg(e))+'</div></div>'; return; }
+    if(rows===null || rows===undefined){ body.innerHTML='<div class="card">'+back+'<div class="empty">غير متاح</div></div>'; return; }
+    var head='<div class="card">'+back
+      +'<div class="sec-title"><span class="tic">'+ic('folder',17)+'</span><h2 class="h3k">سلة المحذوفين</h2></div>'
+      +'<p class="mut" style="font-size:.85em;margin-bottom:12px">أي طالب بتحذفه بيتنقل هنا بكل بياناته (درجاته وحضوره ومحاولاته). تقدر ترجّعه في أي وقت.</p>';
+    if(!rows.length){
+      body.innerHTML = head + '<div class="empty">مفيش طلاب محذوفين دلوقتي 🎉</div></div>';
+      return;
+    }
+    var list = rows.map(function(r){
+      return '<div style="display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid #eef0f4">'
+        +'<div style="flex:1;min-width:0">'
+        +'<b style="display:block">'+esc(r.name||'—')+'</b>'
+        +'<span class="mut" style="font-size:.82em">'+(r.group? esc(r.group)+' · ':'')+'اتحذف '+esc(fdate(r.deleted_at))+'</span>'
+        +'</div>'
+        +'<button class="btn sm" style="flex:none;width:auto;padding:9px 16px" onclick="tBinRestore(\''+r.id+'\',this)">استرجاع</button>'
+        +'</div>';
+    }).join('');
+    body.innerHTML = head + '<div style="margin-top:6px">'+list+'</div></div>';
+  };
+
+  window.tBinRestore = async function(id, btn){
+    if(!id) return;
+    var old = btn ? btn.textContent : '';
+    if(btn){ btn.disabled=true; btn.textContent='بيرجّع…'; }
+    try{
+      var r = await api(sb.rpc('teacher_restore_student',{p_student:id}));
+      if(!r || !r.ok) throw new Error('مش راضي يرجّع');
+      if(typeof toast==='function') toast('رجع تاني ✅');
+      var b=document.getElementById('tbody');
+      if(b && window.tBin) await window.tBin(b, '<button class="btn sm sec" style="margin-bottom:10px" onclick="tExtrasOpen(null)">رجوع</button>');
+    }catch(e){
+      if(typeof toast==='function') toast(errMsg(e),true);
+      if(btn){ btn.disabled=false; btn.textContent=old; }
+    }
+  };
+})();

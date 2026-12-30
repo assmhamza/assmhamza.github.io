@@ -154,6 +154,8 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;',
 
 /* ===================== f45: لوحة تنسيق نص السؤال والإجابات ===================== */
 const RT_FONTS=[['Cairo','كايرو'],['Tajawal','تجوال'],['Almarai','المعيري'],['Changa','شانجا'],['Amiri','أميري']];
+/* f170: الخطوط الزيادة بتتحمّل وقت ما المعلم يفتح قايمة الخطوط، مش مع أول تحميل للصفحة */
+function rtFontLazy(){ if(window.__rtFL) return; window.__rtFL=1; try{ const l=document.createElement('link'); l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family=Almarai:wght@400;700&family=Changa:wght@400;700&family=Amiri:wght@400;700&display=swap'; document.head.appendChild(l); }catch(e){} }
 const RT_SIZES=[14,16,18,20,24,28,32];
 const RT_RE=/<\s*\/?\s*(span|b|strong|i|em|u|br|div|p|font)\b/i;
 function rtSanitize(html){
@@ -211,7 +213,7 @@ document.addEventListener('paste',e=>{
 });
 function rtBarHtml(){ return `<div class="rtbar no-print">
   <span class="hint">التنسيق:</span>
-  <select onmousedown="event.preventDefault()" onchange="rtFont(this.value);this.selectedIndex=0" title="نوع الخط"><option value="">الخط</option>${RT_FONTS.map(f=>`<option value="${f[0]}">${f[1]}</option>`).join('')}</select>
+  <select onmousedown="event.preventDefault();rtFontLazy()" onchange="rtFont(this.value);this.selectedIndex=0" title="نوع الخط"><option value="">الخط</option>${RT_FONTS.map(f=>`<option value="${f[0]}">${f[1]}</option>`).join('')}</select>
   <select onmousedown="event.preventDefault()" onchange="rtSize(this.value);this.selectedIndex=0" title="حجم الخط"><option value="">الحجم</option>${RT_SIZES.map(x=>`<option value="${x}">${x}</option>`).join('')}</select>
   <label class="rtcol" title="لون الخط"><input type="color" value="#b91c1c" oninput="rtColor(this.value)"> اللون</label>
   <button type="button" class="btn sm sec" onmousedown="event.preventDefault()" onclick="rtClearAll()">مسح التنسيق</button>
@@ -273,7 +275,7 @@ async function boot(){
     if(!session){ viewLanding(); return; }
     if(session.user.email === CFG.teacherEmail){ S.role='teacher'; viewTeacher('home'); return; }
     // anonymous / student session
-    const rows = await api(sb.from('students').select('*'));
+    const rows = await api(sb.from('students').select('*').is('deleted_at',null));
     if(rows && rows[0]){ S.role='student'; S.profile=rows[0]; viewStudent('home'); }
     else viewStudentAuth('register'); // session exists but no profile yet
   }catch(e){
@@ -491,13 +493,15 @@ function viewStudentPending(){
 }
 async function checkActivation(silent){
   try{
-    const rows=await api(sb.from('students').select('*'));
+    const rows=await api(sb.from('students').select('*').is('deleted_at',null));
     if(rows&&rows[0]){ S.profile=rows[0];
       if(rows[0].active!==false){ clearInterval(pendTimer); toast('اتفعّل حسابك'); return viewStudent('home'); } }
     const m=document.getElementById('pend-msg'); if(m&&!silent) m.textContent='لسه مش متفعّل. جرّب بعد شوية.';
   }catch(e){ if(!silent) toast(errMsg(e),true); }
 }
 async function viewStudent(tab){
+  if(typeof exBarOff==='function') exBarOff();
+  if(typeof hwBarOff==='function' && hwBarOff(true)===false) return;
   if(S.profile && S.profile.active===false) return viewStudentPending();
   await loadFeat(); const HID=S.feat||[];
   const LAB=[['py','محرر بايثون','code'],['qb','بنك التدريب','book'],['proj','المشاريع','palette'],['tools','أدوات ذكية','spark'],['extras','إضافات','star']].filter(x=>!HID.includes(x[0])&&!(x[0]==='extras'&&HID.includes('lab')));
@@ -928,7 +932,7 @@ async function sExamTake(id){
     examState={exam,qs,answers:{},codes:{},ord:{},endAt:Date.now()+(exam.duration_minutes||10)*60000,timer:null};
     exPrep(examState);
     const body=document.getElementById('sbody');
-    body.innerHTML=`<div class="timer" id="ex-timer"><span>...</span></div><div id="ex-leave" class="pendbar" style="display:none;background:#fef2f2;border-color:#fecaca;color:#991b1b"></div>
+    body.innerHTML=`<div class="exbar" id="ex-bar"><div class="exbar-t" id="ex-timer"><span>...</span></div><div class="exbar-c" id="ex-count">0 / 0</div><button class="btn sm exbar-b" onclick="examSubmit(false)">تسليم</button></div><div id="ex-leave" class="pendbar" style="display:none;background:#fef2f2;border-color:#fecaca;color:#991b1b"></div>
     <div class="card"><div class="sec-title"><span class="tic">${ic('book',17)}</span><h2 class="h3k">${esc(exam.title)}</h2></div>
     ${exam.description?`<p class="mut">${esc(exam.description)}</p>`:''}
     <div class="exleave-warn" style="display:flex;align-items:flex-start;gap:10px;background:#fffbeb;border:1px solid #fcd34d;border-radius:14px;padding:11px 14px;color:#92400e;font-weight:700;line-height:1.75;margin:12px 0">${ic('alert',18)}<span>متخرجش من صفحة الاختبار قبل ما تسلّم: كل مرة تخرج فيها بتتسجل، والمدرس بيشوف عدد المرات.</span></div>
@@ -938,6 +942,7 @@ async function sExamTake(id){
     <button class="btn" onclick="examSubmit(false)">${ic('check',18)} تسليم الإجابات</button>
     <p class="hint center mt">بالتسليم مش هتقدر تعدّل إجاباتك أو تعيد الاختبار.</p>
     </div>`;
+    exBarOn();
     examState.leaves=0; examState.leaveFn=()=>{ if(document.hidden&&examState){ examState.leaves++; try{ sb.rpc('exam_leave',{p_exam:examState.exam.id}).then(()=>{},()=>{}); }catch(e){} const w=document.getElementById('ex-leave'); if(w){ w.style.display='block'; w.textContent='خرجت من صفحة الاختبار '+examState.leaves+' '+(examState.leaves===1?'مرة':'مرات')+'. المدرس بيشوف العدد ده.'; } } };
     document.addEventListener('visibilitychange',examState.leaveFn);
     examTick(); examState.timer=setInterval(examTick,1000);
@@ -1029,13 +1034,24 @@ function exMissShow(st,miss){
       <div class="exchips">${miss.map(m=>`<button class="exchip" onclick="exJump('${m.q.id}')">س${m.i+1}</button>`).join('')}</div>
       <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">
         <button class="btn sm" onclick="exJump('${miss[0].q.id}')">${ic('back',15)} روح لأول سؤال ناقص</button>
-        <button class="btn sm sec" onclick="examSubmit(false,true)">تسليم على أي حال</button>
       </div>
+      <p class="hint" style="margin-top:8px;color:#991b1b;font-weight:700">مينفعش تسلّم قبل ما تجاوب على كل الأسئلة.</p>
     </div></div>`;
   try{ box.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){}
   toast('فيه '+n+' '+arN(n,'سؤال','سؤالين','أسئلة','سؤال')+' مش متجاوب عليها. راجعها قبل التسليم',true);
 }
+function exBarOn(){ try{ document.body.classList.add('in-exam'); const h=document.querySelector('.hero'); if(h){ h.dataset.pvHide='1'; h.style.display='none'; } exBarUpdate(); }catch(e){} }
+function exBarOff(){ try{ document.body.classList.remove('in-exam'); const h=document.querySelector('.hero'); if(h&&h.dataset.pvHide==='1'){ h.style.display=''; delete h.dataset.pvHide; } }catch(e){} }
+function exBarUpdate(){ try{
+  const st=examState; if(!st) return;
+  const box=document.getElementById('ex-count'); if(!box) return;
+  const total=(st.qs||[]).length;
+  let done=0; (st.qs||[]).forEach(q=>{ if(typeof exIsAnswered==='function' && exIsAnswered(st,q)) done++; });
+  box.textContent=done+' / '+total;
+  box.className='exbar-c'+(done===total?' ok':'');
+}catch(e){} }
 function exMissRefresh(){
+  if(typeof exBarUpdate==='function') exBarUpdate();
   const st=examState; if(!st||!st.miss) return;
   const box=document.getElementById('ex-miss'); if(!box||box.style.display==='none') return;
   const miss=exMissing(st);
@@ -1051,6 +1067,7 @@ async function examSubmit(auto,force){
     if(miss.length){ exMissShow(st,miss); return; }
   }
   clearInterval(st.timer); document.removeEventListener('visibilitychange',st.leaveFn);
+  if(typeof exBarOff==='function') exBarOff();
   try{ await exCodeFinal(st); }catch(e){}
   examState=null;
   try{
@@ -1355,7 +1372,7 @@ function viewTeacher(tab){
 /* ---- teacher: home ---- */
 async function tHome(body){
   const [students,att,files,asm,scores]=await Promise.all([
-    api(sb.from('students').select('id,name,group_name')),
+    api(sb.from('students').select('id,name,group_name').is('deleted_at',null)),
     api(sb.from('attendance').select('student_id,day,status')),
     api(sb.from('files_meta').select('id')),
     api(sb.from('assessments').select('id,max_score')),
@@ -1407,7 +1424,7 @@ async function tHome(body){
 let stCache=[],stAttPer={};
 async function tStudents(body){
   const [students,att]=await Promise.all([
-    api(sb.from('students').select('*').order('created_at',{ascending:false})),
+    api(sb.from('students').select('*').is('deleted_at',null).order('created_at',{ascending:false})),
     api(sb.from('attendance').select('student_id,status')),
   ]);
   stCache=students||[]; stAttPer={};
@@ -1564,7 +1581,7 @@ function tReportWa(phone,name,ap,gp,pts){
 async function tReport(id){
   try{
     const [stu,att,asm,scores,hwl,hwsub,exl,exat,stt]=await Promise.all([
-      api(sb.from('students').select('*').eq('id',id)),
+      api(sb.from('students').select('*').is('deleted_at',null).eq('id',id)),
       api(sb.from('attendance').select('*').eq('student_id',id).order('day',{ascending:false})),
       api(sb.from('assessments').select('*').order('day')),
       api(sb.from('scores').select('*').eq('student_id',id)),
@@ -1622,7 +1639,7 @@ let attDate='',attCache=[],attMarks={};
 async function tAtt(body,date){
   attDate=date||attDate||L.todayLocal();
   const [students,recs]=await Promise.all([
-    api(sb.from('students').select('id,name,group_name').order('name')),
+    api(sb.from('students').select('id,name,group_name').is('deleted_at',null).order('name')),
     api(sb.from('attendance').select('*').eq('day',attDate)),
   ]);
   attCache=students||[]; attMarks={};
@@ -1717,7 +1734,7 @@ async function tExamDelete(id,title){
 }
 async function tExamReset(eid,sid){
   try{
-    const [ex,st]=await Promise.all([ api(sb.from('exams').select('title,due_at').eq('id',eid)), api(sb.from('students').select('name').eq('id',sid)) ]);
+    const [ex,st]=await Promise.all([ api(sb.from('exams').select('title,due_at').eq('id',eid)), api(sb.from('students').select('name').is('deleted_at',null).eq('id',sid)) ]);
     const nm=st&&st[0]?st[0].name:'الطالب', e0=ex&&ex[0]||{};
     let msg='تمسح محاولة '+nm+' في اختبار "'+(e0.title||'')+'"؟\nهيقدر يدخل الاختبار ويحله من الأول. هيتحفظ نسخة احتياطية من المحاولة ودرجتها وممكن ترجع. محاولاته في اختبارات تانية مش هتتأثر.';
     if(e0.due_at&&new Date(e0.due_at)<new Date()) msg+='\nتنبيه: الاختبار ليه موعد انتهى، فالطالب مش هيقدر يبدأ من جديد إلا لو مدّدت الموعد.';
@@ -1732,7 +1749,7 @@ async function tExamEdit(id){
     api(sb.from('exams').select('*').eq('id',id)),
     api(sb.from('exam_questions').select('*').eq('exam_id',id).order('ord')),
     api(sb.from('exam_attempts').select('*').eq('exam_id',id)),
-    api(sb.from('students').select('id,name,group_name')),
+    api(sb.from('students').select('id,name,group_name').is('deleted_at',null)),
     api(sb.from('exam_starts').select('student_id,leaves').eq('exam_id',id)),
   ]);
   const exam=ex&&ex[0]; if(!exam) return toast('الاختبار غير موجود',true);
@@ -1877,7 +1894,7 @@ let certStudent=null;
 async function tCert(id){ await loadSig();
   try{
     const [stu,att,asm,scores]=await Promise.all([
-      api(sb.from('students').select('*').eq('id',id)),
+      api(sb.from('students').select('*').is('deleted_at',null).eq('id',id)),
       api(sb.from('attendance').select('status').eq('student_id',id)),
       api(sb.from('assessments').select('id,max_score')),
       api(sb.from('scores').select('*').eq('student_id',id)),
@@ -1999,7 +2016,7 @@ let gm={asms:[],students:[],scores:{},cur:null};
 async function tGrades(body){
   const [asms,students,scores]=await Promise.all([
     api(sb.from('assessments').select('*').order('day',{ascending:false})),
-    api(sb.from('students').select('id,name,group_name').order('name')),
+    api(sb.from('students').select('id,name,group_name').is('deleted_at',null).order('name')),
     api(sb.from('scores').select('*')),
   ]);
   gm.asms=asms||[]; gm.students=students||[]; gm.scores={};
@@ -2565,7 +2582,7 @@ async function sKirio(body){
 }
 let krT={ls:[],locks:new Set(),sts:[],open:null};
 async function tKirio(body){
-  const [ls,lk,sts]=await Promise.all([ api(sb.from('kirio_lessons').select('*').order('ord').order('id')), api(sb.from('kirio_locks').select('lesson_id,student_id')), api(sb.from('students').select('id,name,group_name,active').order('name')) ]);
+  const [ls,lk,sts]=await Promise.all([ api(sb.from('kirio_lessons').select('*').order('ord').order('id')), api(sb.from('kirio_locks').select('lesson_id,student_id')), api(sb.from('students').select('id,name,group_name,active').is('deleted_at',null).order('name')) ]);
   krT.ls=ls||[]; krT.locks=new Set((lk||[]).map(x=>x.lesson_id+'_'+x.student_id)); krT.sts=(sts||[]).filter(s=>s.active);
   tKirioRender(body||document.getElementById('tbody'));
 }
@@ -2926,7 +2943,7 @@ function anBar(label,pct,txt,col){pct=Math.max(0,Math.min(100,Math.round(pct)));
 function anCol(p){return p>=75?'#16a34a':p>=50?'#f59e0b':'#dc2626';}
 async function tAnalytics(body){
   let [students,att,hws,subs,asm,scores,exams,qs,attempts]=await Promise.all([
-    api(sb.from('students').select('id,name,group_name,active')),
+    api(sb.from('students').select('id,name,group_name,active').is('deleted_at',null)),
     api(sb.from('attendance').select('student_id,day,status')),
     api(sb.from('hw').select('id,title,due_at,group_name,max_score')),
     api(sb.from('hw_submissions').select('hw_id,student_id,score,graded_at')),
@@ -2995,7 +3012,7 @@ async function sLessonDone(id){
 let tlData={};
 async function tLessons(body){
   await loadGroups();
-  const [ls,files,hws,prog,sts]=await Promise.all([ api(sb.from('lessons').select('*').order('ord').order('id')), api(sb.from('files_meta').select('id,title')), api(sb.from('hw').select('id,title')), api(sb.from('lesson_progress').select('lesson_id,student_id')), api(sb.from('students').select('id,name,active')) ]);
+  const [ls,files,hws,prog,sts]=await Promise.all([ api(sb.from('lessons').select('*').order('ord').order('id')), api(sb.from('files_meta').select('id,title')), api(sb.from('hw').select('id,title')), api(sb.from('lesson_progress').select('lesson_id,student_id')), api(sb.from('students').select('id,name,active').is('deleted_at',null)) ]);
   tlData={ls:ls||[],prog:prog||[],sts:(sts||[]).filter(s=>s.active)};
   const opt=(a,k)=>(a||[]).map(x=>`<option value="${x.id}">${esc(x.title)}</option>`).join('');
   body.innerHTML=`<div class="card"><div class="sec-title"><span class="tic">${ic('plus',17)}</span><h2 class="h3k">درس جديد</h2></div>
@@ -3044,7 +3061,7 @@ async function sAskSend(){
 }
 let tqData=[];
 async function tQuestions(body){
-  const [qs,sts]=await Promise.all([api(sb.from('questions').select('*').order('created_at',{ascending:false})),api(sb.from('students').select('id,name'))]);
+  const [qs,sts]=await Promise.all([api(sb.from('questions').select('*').order('created_at',{ascending:false})),api(sb.from('students').select('id,name').is('deleted_at',null))]);
   tqData=qs||[]; const nm=id=>((sts||[]).find(s=>s.id===id)||{}).name||'؟';
   const un=tqData.filter(q=>!q.answer).length;
   body.innerHTML=`<div class="card"><div class="sec-title"><span class="tic">${ic('chat',17)}</span><h2 class="h3k">الأسئلة ${un?'<span class="badge y">'+un+' مستني رد</span>':''}</h2></div>
@@ -3188,7 +3205,7 @@ async function tHwDel(id){ if(!confirm('حذف الواجب وكل تسليما�
 async function tHwOpen(id){
   const body=document.getElementById('tbody');
   const hr=await api(sb.from('hw').select('*').eq('id',id)); const h=hr&&hr[0]; if(!h) return;
-  const [stu,subs]=await Promise.all([ api(sb.from('students').select('id,name,group_name,active').order('name')), api(sb.from('hw_submissions').select('*').eq('hw_id',id)) ]);
+  const [stu,subs]=await Promise.all([ api(sb.from('students').select('id,name,group_name,active').is('deleted_at',null).order('name')), api(sb.from('hw_submissions').select('*').eq('hw_id',id)) ]);
   const by={}; (subs||[]).forEach(s=>by[s.student_id]=s);
   const list=(stu||[]).filter(s=>s.active!==false&&(!h.group_name||s.group_name===h.group_name));
   const d=new Date(h.due_at); const pad=n=>String(n).padStart(2,'0'); const dv=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
@@ -3362,7 +3379,7 @@ async function tXlsx(){
   try{
     await loadScriptOnce('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',()=>window.XLSX);
     const [stu,att,asm,sc,exs,ats,hws,subs]=await Promise.all([
-      api(sb.from('students').select('id,name,group_name,phone,active,created_at').order('name')), api(sb.from('attendance').select('student_id,day,status').order('day')),
+      api(sb.from('students').select('id,name,group_name,phone,active,created_at').is('deleted_at',null).order('name')), api(sb.from('attendance').select('student_id,day,status').order('day')),
       api(sb.from('assessments').select('id,title,max_score')), api(sb.from('scores').select('assessment_id,student_id,score')),
       api(sb.from('exams').select('id,title')), api(sb.from('exam_attempts').select('exam_id,student_id,score,total,created_at')),
       api(sb.from('hw').select('id,title,due_at,max_score')), api(sb.from('hw_submissions').select('hw_id,student_id,submitted_at,score,feedback'))]);
@@ -3422,9 +3439,22 @@ async function sCert(body){
   const items=[];
   if(all>0) items.push({k:'lessons',ti:'شهادة إتمام مسار الدروس',ok:done===all,prog:'خلّصت '+done+' من '+all+' درس',reason:'لإتمامه جميع دروس مسار البرمجة بنجاح'});
   items.push({k:'grade',ti:'شهادة التفوق',ok:gp!=null&&gp>=min,prog:gp==null?'لسه مفيش درجات':'نسبتك '+gp+'% والمطلوب '+min+'%',reason:gp==null?'لتفوقه في مادة البرمجة':'لتفوقه في مادة البرمجة وحصوله على '+gp+'% في التقييمات والاختبارات'});
+  let bu=[]; try{ bu=(await api(sb.rpc('bank_units')))||[]; }catch(e){ bu=[]; }
+  [1,2,3,4].forEach(u=>{
+    const rows=(bu||[]).filter(x=>x&&Number(x.unit)===u);
+    const tot=rows.reduce((a,x)=>a+(Number(x.total)||0),0), ans=rows.reduce((a,x)=>a+(Number(x.answered)||0),0), rgt=rows.reduce((a,x)=>a+(Number(x.right)||0),0);
+    let ut=''; for(let i=0;i<rows.length;i++){ if(rows[i]&&rows[i].unit_title){ ut=String(rows[i].unit_title); break; } }
+    if(!ut) ut='الوحدة '+u;
+    const pct=tot?Math.round(rgt*100/tot):0;
+    const okU=tot>0&&ans>=tot&&rgt*100>=80*tot;
+    items.push({k:'unit'+u,ti:'شهادة الوحدة '+(RV_ON[u-1]||u),ok:okU,
+      prog: tot?(okU?('جاوبت كل الأسئلة · صح '+rgt+' من '+tot+' · '+pct+'%'):('جاوبت '+ans+' من '+tot+' · صح '+rgt+' · '+pct+'% — المطلوب ٨٠٪ على كل الأسئلة')):'لسه مفيش أسئلة في الوحدة دي',
+      reason:'إتمام بنك أسئلة '+ut+' بنسبة ٨٠٪ أو أكثر'});
+  });
   window._certItems=items;
   body.innerHTML=`<div class="card"><div class="sec-title"><span class="tic">${ic('medal',17)}</span><h2 class="h3k">شهاداتي</h2></div>
     <p class="mut">لما تحقق الشرط بتظهر لك الشهادة وتقدر تطبعها أو تحفظها PDF.</p>
+    <p class="hint">شهادة الوحدة بتطلع لما تجاوب على <b>كل أسئلة بنك الوحدة</b> بنسبة ٨٠٪ صح أو أكتر.</p>
     ${items.map((it,i)=>`<div class="frow"><div class="avatar">${ic('medal',18)}</div><div class="grow"><b>${it.ti}</b><div class="hint">${esc(it.prog)}</div></div>
       ${it.ok?`<button class="btn sm" onclick="sCertOpen(${i})">${ic('print',15)} الشهادة</button>`:'<span class="badge y">لسه</span>'}</div>`).join('')}</div>`;
 }
@@ -3501,7 +3531,7 @@ tHwOpen=async function(id){
   await _tHwOpenB3(id);
   try{
     const hr=await api(sb.from('hw').select('*').eq('id',id)); const h=hr&&hr[0]; if(!h||new Date(h.due_at)>new Date()) return;
-    const [stu,subs]=await Promise.all([ api(sb.from('students').select('id,name,group_name,phone,active')), api(sb.from('hw_submissions').select('student_id').eq('hw_id',id)) ]);
+    const [stu,subs]=await Promise.all([ api(sb.from('students').select('id,name,group_name,phone,active').is('deleted_at',null)), api(sb.from('hw_submissions').select('student_id').eq('hw_id',id)) ]);
     const done=new Set((subs||[]).map(x=>x.student_id));
     const late=(stu||[]).filter(s=>s.active&&(!h.group_name||s.group_name===h.group_name)&&!done.has(s.id));
     const due=fmtDT(h.due_at);
@@ -3645,7 +3675,7 @@ function bkAgeDays(){ try{ const t=Number(localStorage.getItem('lastBackup')||0)
 async function tCsv(){
   try{
     const [students,asm,scores]=await Promise.all([
-      api(sb.from('students').select('*').order('name')),
+      api(sb.from('students').select('*').is('deleted_at',null).order('name')),
       api(sb.from('assessments').select('*').order('day')),
       api(sb.from('scores').select('*')),
     ]);
@@ -3729,6 +3759,43 @@ function hwUnpick(i){ hwPics.splice(i,1); hwImgDraw(true); }
 async function hwDelSaved(id){
   try{ const r=await api(sb.rpc('del_hw_image',{p_id:id})); if(!r.ok) throw new Error('تعذر الحذف'); hwSaved=hwSaved.filter(x=>x.id!==id); hwImgDraw(true); }catch(e){ toast(errMsg(e),true); }
 }
+let hwDraftT=null;
+function hwDraftKey(id){ return 'hwDraft:'+id; }
+function hwBarOn(h, canEdit){
+  try{ hwBarOff(); }catch(e){}
+  const bar=document.createElement('div');
+  bar.className='exbar'; bar.id='hw-bar';
+  bar.innerHTML='<div class="exbar-t" style="min-width:0;max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;direction:rtl;font-size:13.5px">'+esc((h&&h.title)||'واجب')+'</div>'
+    +'<div class="exbar-c" id="hw-state">مسودة</div>'
+    +(canEdit?'<button class="btn sm exbar-b" onclick="sHwSubmit(\''+h.id+'\')">تسليم</button>':'');
+  document.body.appendChild(bar);
+  const hero=document.querySelector('.hero'); if(hero){ hero.dataset.pvHide='1'; hero.style.display='none'; }
+  const body=document.getElementById('sbody'); if(body) body.style.paddingTop='58px';
+  window.__hwSent=false;
+  const ta=document.getElementById('hw-ans');
+  if(ta && canEdit){
+    try{ const d=localStorage.getItem(hwDraftKey(h.id)); if(d && !ta.value.trim()){ ta.value=d; } }catch(e){}
+    const save=function(){ try{ localStorage.setItem(hwDraftKey(h.id), ta.value); const st=document.getElementById('hw-state'); if(st){ st.textContent='محفوظ تلقائيًا ✓'; st.classList.add('ok'); } }catch(e){} };
+    ta.addEventListener('input', function(){ clearTimeout(hwDraftT); hwDraftT=setTimeout(save,700); });
+    window.__hwSave=save; window.__hwId=h.id;
+  }
+  window.addEventListener('beforeunload', hwBeforeUnload);
+}
+function hwBeforeUnload(e){ try{ const t=document.getElementById('hw-ans'); if(t && t.value.trim() && window.__hwSave && !window.__hwSent) window.__hwSave(); }catch(_){} }
+function hwBarOff(ask){
+  try{
+    const ta=document.getElementById('hw-ans');
+    if(ask && ta && ta.value.trim() && !window.__hwSent){
+      if(window.__hwSave) window.__hwSave();
+      if(!confirm('فيه إجابة مكتوبة لسه ما اتسلّمتش. تسيب صفحة الواجب؟ (المسودة محفوظة وهتلاقيها لما ترجع)')) return false;
+    }
+  }catch(e){}
+  const b=document.getElementById('hw-bar'); if(b) b.remove();
+  const hero=document.querySelector('.hero'); if(hero&&hero.dataset.pvHide==='1'){ hero.style.display=''; delete hero.dataset.pvHide; }
+  const body=document.getElementById('sbody'); if(body) body.style.paddingTop='';
+  window.removeEventListener('beforeunload', hwBeforeUnload);
+  return true;
+}
 async function sHwSubmit(id){
   let c=v('hw-ans'); const pics=hwPics.slice(), had=hwSaved.length;
   if(!c.trim()&&(pics.length||had)) c='(الإجابة في الصور المرفقة)';
@@ -3739,7 +3806,8 @@ async function sHwSubmit(id){
     if(!r.ok){ const m={closed:'الموعد انتهى',graded:'الواجب اتصحح ومينفعش يتعدل',empty:'اكتب إجابتك الأول',too_long:'الإجابة طويلة جداً',not_found:'الواجب مش موجود',no_student:'حسابك مش مفعّل'}; throw new Error(m[r.error]||'تعذر التسليم'); }
     let bad=0;
     for(const d of pics){ const x=await api(sb.rpc('add_hw_image',{p_hw:id,p_data:d})); if(!x.ok){ bad++; if(x.error==='too_many') break; } }
-    hwPics=[]; toast(bad?'اتسلّم الواجب لكن بعض الصور متحفظتش':'اتسلّم الواجب'); studentHwReload();
+    hwPics=[]; try{ localStorage.removeItem(hwDraftKey(id)); window.__hwSent=true; hwBarOff(); }catch(e){}
+    toast(bad?'اتسلّم الواجب لكن بعض الصور متحفظتش':'اتسلّم الواجب'); studentHwReload();
   }catch(e){ toast(errMsg(e),true); b.disabled=false; }
 }
 /* ---- واجب أسئلة + ملفات PDF ---- */
@@ -3758,6 +3826,7 @@ sHwOpen=function(id){
   const hasBtn=card.querySelector('#hw-send');
   if(hasBtn) hasBtn.insertAdjacentHTML('beforebegin',box); else card.insertAdjacentHTML('beforeend',box);
   (async()=>{ if(s){ try{ hwPdfSaved=(await api(sb.from('hw_files').select('id,name').eq('submission_id',s.id).order('id')))||[]; }catch(e){} } hwPdfDraw(canEdit); })();
+  try{ if(!h.auto) hwBarOn(h, canEdit); }catch(e){}
   return r;
 };
 function hwPdfDraw(canEdit){
@@ -3956,7 +4025,7 @@ async function tQuizOpen(id){
 async function tQuizDraw(id){
   const el=document.getElementById('qz-live'); if(!el){ clearInterval(quizTimer); clearInterval(quizCd); return; }
   try{
-    const [qr,qs,as,stu]=await Promise.all([ api(sb.from('live_quiz').select('*').eq('id',id)), api(sb.from('live_quiz_q').select('*').eq('quiz_id',id).order('ord')), api(sb.from('live_quiz_a').select('q_id,student_id,choice,points').eq('quiz_id',id)), api(sb.from('students').select('id,name,group_name,active')) ]);
+    const [qr,qs,as,stu]=await Promise.all([ api(sb.from('live_quiz').select('*').eq('id',id)), api(sb.from('live_quiz_q').select('*').eq('quiz_id',id).order('ord')), api(sb.from('live_quiz_a').select('q_id,student_id,choice,points').eq('quiz_id',id)), api(sb.from('students').select('id,name,group_name,active').is('deleted_at',null)) ]);
     const q=qr&&qr[0]; if(!q){ viewTeacher('quiz'); return; }
     const cur=(qs||[]).find(x=>x.ord===q.cur_ord);
     const elig=(stu||[]).filter(s=>s.active&&(!q.group_name||s.group_name===q.group_name));
@@ -4174,7 +4243,7 @@ async function sFc(body){
     ${learned?`<div class="hint mt">اتمرّنت على ${learned} كارت لحد دلوقتي.</div>`:''}</div>
   <div class="card"><div class="sec-title"><span class="tic">${ic('book',17)}</span><h2 class="h3k">مراجعة حرة</h2></div>
     <div class="hint mb">لو حابب تراجع براحتك من غير مواعيد: كل الوحدات أو وحدة معينة.</div>
-    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm sec" onclick="fcStart(0)">كل الوحدات</button>${ov.filter(x=>x.unit>0).map(x=>`<button class="btn sm sec" onclick="fcStart(${x.unit})">وحدة ${x.unit} (${x.total})</button>`).join('')}</div></div>`;
+    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm sec" onclick="fcStart(0)">كل الوحدات</button>${ov.filter(x=>x.unit>0&&x.unit<=4).map(x=>`<button class="btn sm sec" onclick="fcStart(${x.unit})">وحدة ${x.unit} (${x.total})</button>`).join('')}${ov.filter(x=>x.unit>4).map(x=>`<span class="badge y" style="align-self:center">وحدة ${x.unit} قريبًا</span>`).join('')}</div></div>`;
 }
 async function fcSrsStart(){
   fcT=false;
@@ -4183,7 +4252,10 @@ async function fcSrsStart(){
   if(!D.length) return toast('مفيش كروت مستحقة النهاردة 👏');
   fcRun={D,i:0,known:0,u:0,srs:true,streak:0}; fcCard();
 }
+function arS(n){ n=Number(n)||0; return n===1?'طالب واحد':(n===2?'طالبين':((n>=3&&n<=10)?'طلاب':'طالبًا')); }
+function arQ(n){ n=Number(n)||0; return n===1?"سؤال واحد":(n===2?"سؤالين":((n>=3&&n<=10)?"أسئلة":"سؤالًا")); }
 function achBoxHTML(){
+  setTimeout(function(){ try{ if(typeof invLoad==="function") invLoad(); }catch(e){} },0);
   return `<div class="card"><div class="sec-title"><span class="tic">${ic('medal',17)}</span><h2 class="h3k">كارت إنجاز</h2></div>
     <div class="hint mb">كارت جاهز للمشاركة فيه اسمك وإنجازك وهوية المنصة، مناسب للستوري. نزّله أو ابعته على واتساب.</div>
     <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" onclick="achOpen('rank')">${ic('img',15)} اعمل كارت إنجاز</button>
@@ -4357,7 +4429,7 @@ async function sBank(body){
       <div class="bkl-grid">${ls.map(x=>{ const d=x.d; if(!d) return `<div class="bkl" style="opacity:.6"><div class="bkl-lbl">الدرس ${RV_ONM[x.k-1]||x.k}</div><b class="bkl-t" style="margin-bottom:8px">${esc(x.t)}</b><span class="badge y">قريبًا</span></div>`;
         if(!d.total) return `<div class="bkl"><div class="bkl-lbl">الدرس ${RV_ONM[x.k-1]||x.k}</div><b class="rvt bkl-t">${esc(x.t)}</b><div class="bkl-foot" style="margin-top:10px"><span>${d.video?'فيديو شرح':''}${d.video&&d.summ?' · ':''}${d.summ?'ملخص':''}</span><span>مفيش أسئلة</span></div><button class="btn sm bkl-go" style="width:100%" onclick="sBankLesson(${U.u},${x.k})">افتح الدرس</button></div>`;
         const p=d.total?Math.round(d.answered*100/d.total):0;
-        return `<div class="bkl"><div class="bkl-lbl">الدرس ${RV_ONM[x.k-1]||x.k}</div><b class="rvt bkl-t">${esc(x.t)}</b>${d.video?`<span class="badge b" style="align-self:flex-start;margin-top:6px">${ic('play',12)} فيديو</span>`:''}<div class="bkl-bar"><i style="width:${p}%"></i></div><div class="bkl-foot"><span>${d.answered?('اتجاوب '+d.answered+' · صح '+d.right):'لسه ما بدأتش'}</span><span>${d.total} سؤال</span></div><button class="btn sm bkl-go" style="width:100%" onclick="sBankLesson(${U.u},${x.k})">${d.answered?(d.answered>=d.total?'إعادة الدرس':'كمّل'):'ابدأ'}</button>${d.answered>=d.total?`<button class="btn sm sec" style="width:100%;margin-top:6px" onclick="sBankReview(${U.u},${x.k})">مراجعة إجاباتك</button>`:''}</div>`; }).join('')}</div></div>`; }).join('')}
+        return `<div class="bkl"><div class="bkl-lbl">الدرس ${RV_ONM[x.k-1]||x.k}</div><b class="rvt bkl-t">${esc(x.t)}</b>${d.video?`<span class="badge b" style="align-self:flex-start;margin-top:6px">${ic('play',12)} فيديو</span>`:''}<div class="bkl-bar"><i style="width:${p}%"></i></div><div class="bkl-foot"><span>${d.answered?('اتجاوب '+d.answered+' · صح '+d.right):'لسه ما بدأتش'}</span><span>${d.total} ${arQ(d.total)}</span></div><button class="btn sm bkl-go" style="width:100%" onclick="sBankLesson(${U.u},${x.k})">${d.answered?(d.answered>=d.total?'إعادة الدرس':'كمّل'):'ابدأ'}</button>${d.answered>=d.total?`<button class="btn sm sec" style="width:100%;margin-top:6px" onclick="sBankReview(${U.u},${x.k})">مراجعة إجاباتك</button>`:''}</div>`; }).join('')}</div></div>`; }).join('')}
   </div>`;
   rvAlign();
 }
@@ -4534,7 +4606,7 @@ async function tRvView(body){
     ${RV_UNITS.map(U=>{ const uq=U.L.reduce((a,_,k)=>a+cnt(U.u,k+1).t,0), uh=U.L.reduce((a,_,k)=>a+cnt(U.u,k+1).h,0);
       return `<div class="bku"><div class="bku-h">الوحدة ${RV_ON[U.u-1]}: ${esc(U.t)}</div>
       <div class="bku-row">${uq?`<span class="bku-pill"><span class="n" style="font-weight:700">${uq} سؤال</span>${uh?`<span class="n">· مخفي ${uh}</span>`:''}</span>`:'<span class="badge y">قريبًا</span>'}</div>
-      <div class="bkl-grid">${U.L.map((t,k)=>{ const c=cnt(U.u,k+1); return `<div class="bkl"${c.t?'':' style="opacity:.6"'}><div class="bkl-lbl">الدرس ${RV_ONM[k]||(k+1)}</div><b class="rvt bkl-t">${esc(t)}</b><div class="bkl-foot" style="margin-top:10px"><span>${c.t?(c.t+' سؤال'+(c.h?' · مخفي '+c.h:'')):'قريبًا'}${les1(U.u,k+1).video_url?' · فيديو':''}</span></div>${c.t?`<div class="row bkl-go" style="gap:8px"><button class="btn sm grow" onclick="tRvPreview(${U.u},${k+1})">معاينة</button><button class="btn sm sec grow" onclick="tRvList(${U.u},${k+1})">الأسئلة</button></div>`:''}<button class="btn sm ${c.t?'sec':''} bkl-go" style="width:100%;margin-top:6px" onclick="tRvList(${U.u},${k+1})">${ic('play',13)} الفيديو والملخص</button></div>`; }).join('')}</div></div>`; }).join('')}
+      <div class="bkl-grid">${U.L.map((t,k)=>{ const c=cnt(U.u,k+1); return `<div class="bkl"${c.t?'':' style="opacity:.6"'}><div class="bkl-lbl">الدرس ${RV_ONM[k]||(k+1)}</div><b class="rvt bkl-t">${esc(t)}</b><div class="bkl-foot" style="margin-top:10px"><span>${c.t?(c.t+' '+arQ(c.t)+(c.h?' · مخفي '+c.h:'')):'قريبًا'}${les1(U.u,k+1).video_url?' · فيديو':''}</span></div>${c.t?`<div class="row bkl-go" style="gap:8px"><button class="btn sm grow" onclick="tRvPreview(${U.u},${k+1})">معاينة</button><button class="btn sm sec grow" onclick="tRvList(${U.u},${k+1})">الأسئلة</button></div>`:''}<button class="btn sm ${c.t?'sec':''} bkl-go" style="width:100%;margin-top:6px" onclick="tRvList(${U.u},${k+1})">${ic('play',13)} الفيديو والملخص</button></div>`; }).join('')}</div></div>`; }).join('')}
   </div>`;
   rvAlign();
 }
@@ -4690,7 +4762,7 @@ async function sSkill(body,back){
   const rows=(m||[]).map(t=>({...t,pct:t.attempted?Math.round(100*t.good/t.attempted):0})).sort((a,b)=>(a.attempted===0)-(b.attempted===0)||a.pct-b.pct);
   if(!rows.length||rows.every(t=>!t.attempted)) h+=`<div class="empty">لسه ماجاوبتش على أسئلة في بنك التدريب. ابدأ تدريب وهتظهر خريطتك هنا.</div>`;
   h+=rows.map(t=>{ const lv=!t.attempted?'لسه':t.pct>=80?'قوي':t.pct>=50?'متوسط':'محتاج مذاكرة';
-    return `<div style="margin-bottom:14px"><div class="row" style="justify-content:space-between;gap:8px"><b>${esc(t.topic)}</b><span class="badge ${!t.attempted?'b':t.pct>=80?'g':t.pct>=50?'b':'r'}">${t.attempted?t.pct+'% · ':''}${lv}</span></div>${skBar(t.pct,t.attempted)}<div class="hint">جاوبت على ${t.attempted} من ${t.total} سؤال</div></div>`; }).join('');
+    return `<div style="margin-bottom:14px"><div class="row" style="justify-content:space-between;gap:8px"><b>${esc(t.topic)}</b><span class="badge ${!t.attempted?'b':t.pct>=80?'g':t.pct>=50?'b':'r'}">${t.attempted?t.pct+'% · ':''}${lv}</span></div>${skBar(t.pct,t.attempted)}<div class="hint">جاوبت على ${t.attempted} من ${t.total} ${arQ(t.total)}</div></div>`; }).join('');
   body.innerHTML=h+'</div>';
 }
 async function sMistStart(){
@@ -4711,6 +4783,7 @@ async function tExtras(body){
       <button class="btn sec" style="width:100%;margin-bottom:10px;text-align:right" onclick="tExtrasOpen('lab')">${ic('code',15)} معاينة ورشة الطالب</button>
       <button class="btn sec" style="width:100%;margin-bottom:10px;text-align:right" onclick="tExtrasOpen('bak')">${ic('folder',15)} نسخة احتياطية (تنزيل)</button>
       <button class="btn sec" style="width:100%;margin-bottom:10px;text-align:right" onclick="tExtrasOpen('pres')">${ic('users',15)} المتصلين الآن والزيارات</button>
+      <button class="btn sec" style="width:100%;margin-bottom:10px;text-align:right" onclick="tExtrasOpen('bin')">${ic('folder',15)} سلة المحذوفين</button>
       <button class="btn sec" style="width:100%;margin-bottom:10px;text-align:right" onclick="tExtrasOpen('attn')">${ic('alert',15)} محتاجين متابعة</button>
       <button class="btn sec" style="width:100%;margin-bottom:10px;text-align:right" onclick="tExtrasOpen('hint')">${ic('spark',15)} تلميحات التمارين</button>
       <button class="btn sec" style="width:100%;margin-bottom:10px;text-align:right" onclick="tExtrasOpen('skill')">${ic('chart',15)} خريطة المهارات</button>
@@ -4724,6 +4797,7 @@ async function tExtras(body){
   if(tExSub==='cp') return tCp(body,back);
   if(tExSub==='bak') return tBak(body,back);
   if(tExSub==='pres') return tPres(body,back);
+  if(tExSub==='bin') return tBin(body,back);
   if(tExSub==='sim') return tSim(body,back);
   if(tExSub==='sotw') return tSotw(body,back);
   if(tExSub==='attn') return tAttn(body,back);
@@ -4751,7 +4825,7 @@ function cpSw(on,fn){ return `<button onclick="${fn}" style="border:0;border-rad
 async function tCp(body,back){
   body.innerHTML=`<div class="card">${back}<div class="center" style="padding:20px"><div class="spin" style="border-color:var(--pri);border-top-color:transparent"></div></div></div>`;
   let st,pr,cfg;
-  try{ [st,pr,cfg]=await Promise.all([api(sb.from('students').select('id,active')), api(sb.rpc('teacher_presence')), api(sb.from('settings').select('key,value').in('key',['leaderboard','reg','features']))]); }
+  try{ [st,pr,cfg]=await Promise.all([api(sb.from('students').select('id,active').is('deleted_at',null)), api(sb.rpc('teacher_presence')), api(sb.from('settings').select('key,value').in('key',['leaderboard','reg','features']))]); }
   catch(e){ body.innerHTML=`<div class="card">${back}<div class="empty">${esc(errMsg(e))}</div></div>`; return; }
   const g=k=>{ const r=(cfg||[]).find(x=>x.key===k); return r?r.value:null; };
   const now=pr?Date.parse(pr.now):Date.now();
@@ -4813,7 +4887,7 @@ function simTok(code){
 function simSet(t){ const s=new Set(); for(let i=0;i+3<=t.length;i++) s.add(t.slice(i,i+3).join(' ')); return s; }
 function simScore(a,b){ if(!a.size||!b.size) return 0; let n=0; a.forEach(x=>{ if(b.has(x)) n++; }); return Math.round(n/(a.size+b.size-n)*100); }
 async function tSim(body,back){
-  const [hws,students]=await Promise.all([ api(sb.from('hw').select('id,title,group_name,due_at').order('due_at',{ascending:false})), api(sb.from('students').select('id,name')) ]);
+  const [hws,students]=await Promise.all([ api(sb.from('hw').select('id,title,group_name,due_at').order('due_at',{ascending:false})), api(sb.from('students').select('id,name').is('deleted_at',null)) ]);
   window._simNames={}; (students||[]).forEach(x=>window._simNames[x.id]=x.name);
   body.innerHTML=`<div class="card">${back}<div class="sec-title"><span class="tic">${ic('code',17)}</span><h2 class="h3k">تشابه أكواد الواجبات</h2></div>
    <p class="mut" style="margin-bottom:12px">بيقارن أكواد الطلاب في واجب واحد ويطلعلك الأزواج المتشابهة. ده مجرد مؤشر للمراجعة وليس دليل نقل. ممكن طالبين يكتبوا حل بسيط متشابه من غير ما ينقلوا. بنتجاهل أسماء المتغيرات والتعليقات والمسافات.</p>
@@ -4859,7 +4933,7 @@ async function sotwInject(body){
   try{ const d=await api(sb.rpc('sotw_get')); const h=sotwHTML(d,false); if(!h||!body||!body.isConnected) return; body.insertAdjacentHTML('afterbegin',h); }catch(e){}
 }
 async function tSotw(body,back){
-  const [d,sts,mans]=await Promise.all([ api(sb.rpc('sotw_get')), api(sb.from('students').select('id,name,group_name').eq('active',true).order('name')), api(sb.from('sotw_manual').select('grp,slot,student_id,note')) ]);
+  const [d,sts,mans]=await Promise.all([ api(sb.rpc('sotw_get')), api(sb.from('students').select('id,name,group_name').is('deleted_at',null).eq('active',true).order('name')), api(sb.from('sotw_manual').select('grp,slot,student_id,note')) ]);
   const mm={}; (mans||[]).forEach(m=>mm[m.grp+'|'+(m.slot||1)]=m);
   const grps=[...new Set((sts||[]).map(x=>x.group_name).filter(Boolean))];
   window._sotwSt=sts||[];
@@ -4913,7 +4987,7 @@ async function tSotwNoteSave(){
 async function tAttn(body,back){
   body.innerHTML=`<div class="card">${back}<div class="center" style="padding:20px"><div class="spin" style="border-color:var(--pri);border-top-color:transparent"></div></div></div>`;
   const [stu,hws,subs,exs,dans,dcd,qp,att]=await Promise.all([
-    api(sb.from('students').select('id,name,group_name,phone,active')), api(sb.from('hw').select('id,title,group_name,due_at,published')),
+    api(sb.from('students').select('id,name,group_name,phone,active').is('deleted_at',null)), api(sb.from('hw').select('id,title,group_name,due_at,published')),
     api(sb.from('hw_submissions').select('hw_id,student_id,submitted_at')), api(sb.from('exam_attempts').select('student_id,score,total,created_at')),
     api(sb.from('daily_answers').select('student_id,answered_at')), api(sb.from('daily_code_done').select('student_id,at')),
     api(sb.from('qbank_progress').select('student_id,last_at')), api(sb.from('attendance').select('student_id,day,status')) ]);
@@ -4940,7 +5014,7 @@ async function tAttn(body,back){
 /* ===================== أدوات الحصة ===================== */
 let clsSt={picked:{},teams:null,spin:null};
 async function tCls(body,back){
-  const stu=((await api(sb.from('students').select('id,name,group_name,active')))||[]).filter(x=>x.active!==false);
+  const stu=((await api(sb.from('students').select('id,name,group_name,active').is('deleted_at',null)))||[]).filter(x=>x.active!==false);
   clsSt.stu=stu; const groups=[...new Set(stu.map(x=>x.group_name).filter(Boolean))];
   body.innerHTML=`<div class="card">${back}<div class="sec-title"><span class="tic">${ic('users',17)}</span><h2 class="h3k">أدوات الحصة</h2></div>
    <div class="field"><label>الشعبة</label><select id="cls-g" onchange="clsSt.picked={};clsSt.teams=null;clsDraw()"><option value="">كل الطلاب</option>${groups.map(g=>`<option value="${esc(g)}">${esc(g)}</option>`).join('')}</select></div>
@@ -5009,7 +5083,7 @@ async function tSkill(body,back){
   let h=`<div class="card">${back}<div class="sec-title"><span class="tic">${ic('chart',17)}</span><h2 class="h3k">خريطة المهارات</h2></div>
    <p class="mut" style="margin-bottom:12px">متوسط مستوى الفصل في كل موضوع، من آخر إجابة لكل طالب على كل سؤال في بنك التدريب. الأضعف في الأول.</p>`;
   if(!rows.length||rows.every(t=>!t.att)) h+=`<div class="empty">لسه مفيش إجابات من الطلبة في بنك التدريب.</div>`;
-  h+=rows.map(t=>`<div style="margin-bottom:14px"><div class="row" style="justify-content:space-between;gap:8px"><b>${esc(t.topic)}</b><span class="badge ${!t.att?'b':t.pct>=80?'g':t.pct>=50?'b':'r'}">${t.att?t.pct+'%':'لسه'}</span></div>${skBar(t.pct,t.att)}<div class="hint">${t.students} طالب جاوبوا · ${t.total} سؤال في الموضوع</div></div>`).join('');
+  h+=rows.map(t=>`<div style="margin-bottom:14px"><div class="row" style="justify-content:space-between;gap:8px"><b>${esc(t.topic)}</b><span class="badge ${!t.att?'b':t.pct>=80?'g':t.pct>=50?'b':'r'}">${t.att?t.pct+'%':'لسه'}</span></div>${skBar(t.pct,t.att)}<div class="hint">${t.students} ${arS(t.students)} جاوبوا · ${t.total} ${arQ(t.total)} في الموضوع</div></div>`).join('');
   h+=`<hr style="border:0;border-top:1px solid #e5e7eb;margin:14px 0"><h3 class="h4k" style="margin:0 0 6px">موضوع كل سؤال (اختياري)</h2><p class="hint mb">اكتب اسم الموضوع (مثال: الحلقات). لو سبته فاضي بيتحسب باسم الدرس أو "أسئلة عامة".</p>`;
   h+=(qs||[]).map(q=>`<div class="frow" style="gap:8px;align-items:center;flex-wrap:wrap"><div class="grow" style="min-width:140px">${esc(q.question)}</div><input id="sk-${q.id}" value="${esc(q.topic||'')}" maxlength="40" placeholder="الموضوع" style="width:130px"><button class="btn sm sec" onclick="tSkillSave(${q.id})">حفظ</button></div>`).join('')||'<div class="empty">مفيش أسئلة في البنك.</div>';
   body.innerHTML=h+'</div>';
@@ -5122,7 +5196,7 @@ function tdRows(){
   const q=(document.getElementById('dq-q')||{}).value||'';
   const t=q.trim().toLowerCase();
   const rows=(dqAll||[]).filter(r=>!t||(r.question||'').toLowerCase().includes(t)||(r.unit_or_topic||'').toLowerCase().includes(t));
-  box.innerHTML='<div class="hint" style="margin-bottom:6px">'+rows.length+' سؤال</div>'+rows.map(r=>'<div class="frow"><div class="grow"><b>'+esc((r.question||'').slice(0,90))+'</b><div class="hint">#'+r.id+' · '+(r.section==='python'?'بايثون':'منهج')+' · '+esc(r.unit_or_topic||'')+' · الصح: '+esc((r.options||[])[r.correct_index]||'')+(r.active?'':' · موقوف')+'</div></div>'+qeBtn('daily',r.id,'','')+'</div>').join('');
+  box.innerHTML='<div class="hint" style="margin-bottom:6px">'+rows.length+' '+arQ(rows.length)+'</div>'+rows.map(r=>'<div class="frow"><div class="grow"><b>'+esc((r.question||'').slice(0,90))+'</b><div class="hint">#'+r.id+' · '+(r.section==='python'?'بايثون':'منهج')+' · '+esc(r.unit_or_topic||'')+' · الصح: '+esc((r.options||[])[r.correct_index]||'')+(r.active?'':' · موقوف')+'</div></div>'+qeBtn('daily',r.id,'','')+'</div>').join('');
 }
 function tdFilter(){ tdRows(); }
 
@@ -5210,7 +5284,7 @@ async function sProjAdd(){
 async function sProjDel(id){ if(!confirm('تمسح المشروع؟')) return; try{ await api(sb.rpc('del_project',{p_id:id})); viewStudent('proj'); }catch(e){ toast(errMsg(e),true); } }
 
 async function tProj(body){
-  const [ps,stu]=await Promise.all([ api(sb.from('projects').select('id,student_id,title,description,link,code,has_image,shown,created_at').order('id',{ascending:false})), api(sb.from('students').select('id,name,group_name')) ]);
+  const [ps,stu]=await Promise.all([ api(sb.from('projects').select('id,student_id,title,description,link,code,has_image,shown,created_at').order('id',{ascending:false})), api(sb.from('students').select('id,name,group_name').is('deleted_at',null)) ]);
   const nm={}; (stu||[]).forEach(s=>nm[s.id]=s);
   body.innerHTML=`<div class="card"><div class="sec-title"><span class="tic">${ic('code',17)}</span><h2 class="h3k">مشاريع الطلاب (${(ps||[]).length})</h2></div>
     <p class="mut">اختار المشاريع اللي تظهر لزمايل الطالب في نفس الشعبة. اللي مش معروض مش بيشوفه غيرك وصاحبه.</p>
@@ -5528,7 +5602,7 @@ async function sOc(body){
   body.innerHTML=`<div class="card"><div class="sec-title"><span class="tic">${ic('medal',17)}</span><h2 class="h3k">مسابقة مفتوحة</h2></div>
     <p class="mut">لما المدرس يفتح مسابقة تقدر تدخل تحلها في أي وقت وبسرعتك من غير ما تستنى حد. درجتك بتتسجل أول ما تخلّص، ولو جبت النسبة المطلوبة بتطلع لك شهادة تقدير بترتيبك.</p>
     ${ls.length?ls.map(c=>`<div class="frow" style="align-items:flex-start"><div class="avatar">${ic('star',18)}</div><div class="grow"><b>${esc(c.title)}</b> ${stb[c.state]||''}${c.status==='closed'?' <span class="badge b">اتقفلت</span>':''}
-      <div class="hint">${c.total} سؤال · نسبة النجاح ${c.pass_pct}%${c.time_limit_min?' · الوقت '+c.time_limit_min+' دقيقة':' · من غير وقت محدد'}</div>
+      <div class="hint">${c.total} ${arQ(c.total)} · نسبة النجاح ${c.pass_pct}%${c.time_limit_min?' · الوقت '+c.time_limit_min+' دقيقة':' · من غير وقت محدد'}</div>
       ${c.state==='done'?`<div class="hint">درجتك ${c.score} من ${c.my_total} (${c.pct}%) · ${c.passed?'ناجح':'لسه ما وصلتش للنسبة'} · ترتيبك ${c.status==='closed'?'النهائي':'الحالي'}: ${c.rank} من ${c.participants}</div>`:''}</div>
       <div class="row" style="gap:6px;flex-wrap:wrap">${c.state==='done'?`<button class="btn sm" onclick="sOcResult(${c.id})">النتيجة والترتيب</button>`:c.status==='open'?`<button class="btn sm" onclick="sOcPlay(${c.id})">${c.state==='running'?'كمّل الحل':'ابدأ المسابقة'}</button>`:''}</div></div>`).join(''):'<div class="empty"><span class="eic">'+ic('medal',24)+'</span>مفيش مسابقة مفتوحة دلوقتي. أول ما المدرس يفتح مسابقة هتظهر هنا.</div>'}</div>`;
 }
@@ -5840,7 +5914,7 @@ tHwOpen=async function(id){
   await _tHwOpenB44(id);
   try{
     const hr=await api(sb.from('hw').select('*').eq('id',id)); const h=hr&&hr[0]; if(!h) return;
-    const [stu,subs]=await Promise.all([ api(sb.from('students').select('id,name,group_name,phone,active')), api(sb.from('hw_submissions').select('student_id').eq('hw_id',id)) ]);
+    const [stu,subs]=await Promise.all([ api(sb.from('students').select('id,name,group_name,phone,active').is('deleted_at',null)), api(sb.from('hw_submissions').select('student_id').eq('hw_id',id)) ]);
     const done=new Set((subs||[]).map(x=>x.student_id));
     const late=(stu||[]).filter(s=>s.active&&(!h.group_name||s.group_name===h.group_name)&&!done.has(s.id));
     _rem={h,i:0,list:late.map(s=>({name:s.name,g:s.group_name,ph:waPhone(s.phone),sent:false}))};
@@ -5867,8 +5941,8 @@ function mExCard(){
   const b=mExBest(), running=!!(mex&&!mex.submitted);
   return `<div class="card" style="border:1.5px solid #c7d2fe;background:linear-gradient(180deg,#f5f7ff,#ffffff)">
     <div class="sec-title"><span class="tic">${ic('wand',17)}</span><h2 class="h3k">امتحان تجريبي عشوائي</h2></div>
-    <p class="mut" style="margin-bottom:8px">${MEX_N} سؤال عشوائي من بنك الأسئلة (الوحدات الأربعة) · ${MEX_MIN} دقيقة · التصحيح فورًا في الآخر.</p>
-    <div class="hint mb">للتدريب بس: مش بيتحسب في درجاتك ولا في تقدمك في بنك الأسئلة.${b?' · أحسن نتيجة ليك على الجهاز ده: <b>'+b.ok+' من '+b.n+'</b>':''}</div>
+    <p class="mut" style="margin-bottom:8px">${MEX_N} سؤال عشوائي من بنك الأسئلة (الوحدات الأربع) · ${MEX_MIN} دقيقة · التصحيح فورًا في الآخر.</p>
+    <div class="hint mb">للتدريب بس: مش بيتحسب في درجاتك ولا في تقدمك في بنك الأسئلة، بس بيديك نقاط تدريب (لحد ٢٠ نقطة) على أحسن نتيجة توصّلها.${b?' · أحسن نتيجة ليك على الجهاز ده: <b>'+b.ok+' من '+b.n+'</b>':''}</div>
     ${running?`<button class="btn" onclick="mExShow()">${ic('play',16)} كمّل امتحانك (باقي ${mExLeftTxt()})</button>`
              :`<button class="btn" onclick="mExStart()">${ic('play',16)} ابدأ امتحان تجريبي</button>`}
   </div>`;
