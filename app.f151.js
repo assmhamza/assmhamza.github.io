@@ -3576,7 +3576,7 @@ async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ 
 /* ===================== تنبيه نسخة جديدة ===================== */
 /* رقم البناء: بيتقرا من ?v= اللي في رابط السكربت نفسه (index.html) — مصدر واحد مع version.json.
    لو الرابط ملهوش ?v= بنستخدم القيمة الاحتياطية دي. */
-let BUILD='f173';
+let BUILD='f174';
 try{ const _cs=document.currentScript; if(_cs&&_cs.src){ const _m=_cs.src.match(/[?&]v=([^&]+)/); if(_m) BUILD=decodeURIComponent(_m[1]); } }catch(e){}
 function bnum(v){ const m=String(v==null?'':v).match(/(\d+)/); return m?parseInt(m[1],10):null; }
 /* مقارنة النسخ: بنعتبر إن إحنا على آخر نسخة لو نسخة السيرفر أقدم أو مساوية */
