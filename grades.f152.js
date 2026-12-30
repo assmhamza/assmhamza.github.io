@@ -443,50 +443,7 @@ window.studentGrades = async function studentGrades(body){
 })();
 
 window.__CERTVER="v7-778";
-window.__BUILD_TAG='f166';
-/* build-watch-f154: كشف النسخة الجديدة بمقارنة رقم البناء اللي جوه الملف بـ version.json، والتحديث بيجيب الملفات من غير كاش */
-(function(){
-  if(typeof checkBuild!=='function'||typeof buildUpdate!=='function') return;
-  var FILES=['app.f151.js','grades.f152.js','app.f151.css'];
-  var MY=String(window.__BUILD_TAG||'');
-  function done(v){ try{ return localStorage.getItem('build_done_'+v)==='1'; }catch(e){ return false; } }
-  /* بنقارن رقم النسخة اللي على السيرفر بالرقم اللي جوه الملف اللي شغال دلوقتي */
-  window.latestBuild=function(){
-    return fetch('version.json?bw='+Date.now(),{cache:'no-store'})
-      .then(function(r){ return r.ok?r.json():null; })
-      .then(function(j){
-        var v=(j&&j.v)?String(j.v):'';
-        if(!v) return null;
-        if(!MY) return null;
-        if(v===MY) return 'f151';
-        if(done(v)) return 'f151';
-        return 'f151@'+v;
-      })
-      .catch(function(){ return null; });
-  };
-  /* التحديث: نعلّم النسخة إنها اتعملت على الجهاز ده، نمسح الكاش، نحمّل الملفات من الشبكة ونسخّنها، وبعدين نعيد التحميل */
-  window.buildUpdate=async function(id){
-    var v=String(id||'').replace(/^f151@/,'');
-    try{ localStorage.setItem('build_tried',id); }catch(e){}
-    try{ if(v) localStorage.setItem('build_done_'+v,'1'); }catch(e){}
-    try{ sessionStorage.removeItem('build_later'); }catch(e){}
-    try{
-      if('serviceWorker' in navigator){
-        var rs=await navigator.serviceWorker.getRegistrations();
-        await Promise.all(rs.map(function(r){ return r.unregister().catch(function(){}); }));
-      }
-    }catch(e){}
-    try{
-      if(window.caches&&caches.keys){
-        var ks=await caches.keys();
-        await Promise.all(ks.map(function(k){ return caches.delete(k).catch(function(){}); }));
-      }
-    }catch(e){}
-    try{ await Promise.all(FILES.map(function(f){ return fetch(f,{cache:'reload'}).catch(function(){}); })); }catch(e){}
-    try{ location.replace(location.pathname+'?x='+Date.now()); }
-    catch(e){ location.href=location.pathname+'?x='+Date.now(); }
-  };
-})();
+/* f175: اتشال بلوك build-watch القديم — فحص النسخة بقى في مكان واحد بس جوه app.f151.js */
 window.__BUILDWATCH='f154';
 
 /* ex-th-web (f156): ستايل مميز تاني بلون تيل لاختبار الوحدة الثالثة — نفس أيقونة الشرارة وشارة «جديد» */
