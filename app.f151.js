@@ -1034,8 +1034,9 @@ function exMissShow(st,miss){
       <div class="exchips">${miss.map(m=>`<button class="exchip" onclick="exJump('${m.q.id}')">س${m.i+1}</button>`).join('')}</div>
       <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">
         <button class="btn sm" onclick="exJump('${miss[0].q.id}')">${ic('back',15)} روح لأول سؤال ناقص</button>
+        ${(st.exam&&st.exam.no_skip)?'':'<button class="btn sm sec" onclick="examSubmit(false,true)">تسليم على أي حال</button>'}
       </div>
-      <p class="hint" style="margin-top:8px;color:#991b1b;font-weight:700">مينفعش تسلّم قبل ما تجاوب على كل الأسئلة.</p>
+      ${(st.exam&&st.exam.no_skip)?'<p class="hint" style="margin-top:8px;color:#991b1b;font-weight:700">مينفعش تسلّم قبل ما تجاوب على كل الأسئلة.</p>':''}
     </div></div>`;
   try{ box.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){}
   toast('فيه '+n+' '+arN(n,'سؤال','سؤالين','أسئلة','سؤال')+' مش متجاوب عليها. راجعها قبل التسليم',true);
