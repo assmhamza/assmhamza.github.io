@@ -690,7 +690,7 @@ html[data-theme] .ex-th-pill{background:rgba(168,85,247,.22);color:#ddd6fe}
 .mdl-p.lock{color:#64748b;font-weight:600}
 .mdl-item.lock svg{filter:grayscale(1)}
 
-/* ===== f169: موبايل — شريط سفلي للمدرس + بانر وخطوط أصغر ===== */
+/* ===== f172: موبايل — تصغير البانر والخطوط (القايمة رجعت لعمودها على اليمين زي الأصل) ===== */
 @media (max-width:720px){
   .hero{padding:20px 14px 16px;border-radius:0 0 22px 22px}
   .hero h1{font-size:20px;margin-bottom:6px}
@@ -703,21 +703,6 @@ html[data-theme] .ex-th-pill{background:rgba(168,85,247,.22);color:#ddd6fe}
   .hero::after{font-size:74px;bottom:-16px;left:-6px}
   .hero.sm .brandlogo{width:76px;height:76px;max-width:22vw;max-height:22vw}
 
-  .shell{display:block}
-  .shellwrap{padding-left:10px;padding-right:10px}
-  .tabs.side{
-    position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;flex:1 1 auto;
-    flex-direction:row;align-items:stretch;gap:6px;
-    padding:7px 8px calc(7px + env(safe-area-inset-bottom));
-    max-height:none;overflow-x:auto;overflow-y:hidden;
-    background:rgba(255,255,255,.98);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-    border-top:1.5px solid var(--line);z-index:900;
-    box-shadow:0 -6px 18px rgba(15,23,42,.08);scrollbar-width:none;
-  }
-  .tabs.side::-webkit-scrollbar{display:none}
-  .tabs.side .tab{flex:none;width:auto;flex-direction:column;justify-content:center;gap:3px;
-    padding:8px 10px;font-size:10.5px;line-height:1.25;border-radius:12px;white-space:nowrap}
-  .shbody{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
   .card{border-radius:16px}
   .sec-title h2{font-size:16px}
   .frow{padding:10px 0}
@@ -725,7 +710,6 @@ html[data-theme] .ex-th-pill{background:rgba(168,85,247,.22);color:#ddd6fe}
 }
 @media (max-width:400px){
   .hero h1{font-size:18.5px}
-  .tabs.side .tab{font-size:10px;padding:7px 8px}
 }
 
 /* ===== f169: شريط ثابت جوه الاختبار ===== */
