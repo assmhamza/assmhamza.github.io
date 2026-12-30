@@ -3574,8 +3574,19 @@ async function tLiveToggle(id,a){ try{ await api(sb.from('live_sessions').update
 async function tLiveDel(id){ if(!confirm('تحذف الحصة؟')) return; try{ await api(sb.from('live_sessions').delete().eq('id',id)); viewTeacher('live'); }catch(e){toast(errMsg(e),true);} }
 
 /* ===================== تنبيه نسخة جديدة ===================== */
-/* رقم البناء ده بيتغيّر مع كل نشر، ولازم يبقى نفسه اللي في version.json */
-const BUILD='f151';
+/* رقم البناء: بيتقرا من ?v= اللي في رابط السكربت نفسه (index.html) — مصدر واحد مع version.json.
+   لو الرابط ملهوش ?v= بنستخدم القيمة الاحتياطية دي. */
+let BUILD='f173';
+try{ const _cs=document.currentScript; if(_cs&&_cs.src){ const _m=_cs.src.match(/[?&]v=([^&]+)/); if(_m) BUILD=decodeURIComponent(_m[1]); } }catch(e){}
+function bnum(v){ const m=String(v==null?'':v).match(/(\d+)/); return m?parseInt(m[1],10):null; }
+/* مقارنة النسخ: بنعتبر إن إحنا على آخر نسخة لو نسخة السيرفر أقدم أو مساوية */
+function buildIsCurrent(id){
+  if(!id) return true;
+  if(id===BUILD) return true;
+  const a=bnum(id), b=bnum(BUILD);
+  if(a!=null&&b!=null) return a<=b;
+  return false;
+}
 
 
 let buildShown=false;
@@ -3598,15 +3609,16 @@ async function checkBuild(){
     /* مفيش نت أو الملف مش متاح: منعملش تنبيه غلط */
     if(!id) return;
     /* إحنا على آخر نسخة: نشيل أي تنبيه قديم ونصفّر المحاولة */
-    if(id===BUILD){ buildHideAll(); buildShown=false; try{ localStorage.removeItem('build_tried'); }catch(e){} return; }
+    if(buildIsCurrent(id)){ buildHideAll(); buildShown=false; try{ localStorage.removeItem('build_tried'); }catch(e){} return; }
     let later=''; try{ later=sessionStorage.getItem('build_later')||''; }catch(e){}
     if(later===id) return;
     let tried=''; try{ tried=localStorage.getItem('build_tried')||''; }catch(e){}
+    /* جرّبنا التحديث لنفس النسخة ولسه مش نازلة: منزنّش تاني (مش هنفضل نعرض الزرار للأبد) */
+    if(tried===id){ buildHideAll(); return; }
     buildShown=true; buildHideAll();
     const d=document.createElement('div'); d.className='newver no-print';
-    const again=(tried===id);
-    d.innerHTML='<span>'+(again?'النسخة الجديدة لسه ما نزلتش. اقفل الصفحة وافتحها تاني.':'فيه نسخة جديدة من المنصة')+'</span>'
-      +'<button class="btn sm" onclick="buildUpdate(\''+esc(id)+'\')">'+(again?'جرّب تاني':'تحديث الآن')+'</button>'
+    d.innerHTML='<span>فيه نسخة جديدة من المنصة</span>'
+      +'<button class="btn sm" onclick="buildUpdate(\''+esc(id)+'\')">تحديث الآن</button>'
       +'<button class="btn sm sec" onclick="buildLater(\''+esc(id)+'\',this)">بعدين</button>';
     document.body.appendChild(d);
   }catch(e){}
@@ -3618,14 +3630,15 @@ async function buildUpdate(id){
   try{
     if('serviceWorker' in navigator){
       const rs=await navigator.serviceWorker.getRegistrations();
-      await Promise.all(rs.map(function(r){ return r.unregister().catch(function(){}); }));
+      await Promise.all(rs.map(function(r){ return Promise.resolve().then(function(){ return r.update(); }).catch(function(){}).then(function(){ return r.unregister(); }).catch(function(){}); }));
     }
     if(window.caches&&caches.keys){
       const ks=await caches.keys();
       await Promise.all(ks.map(function(k){ return caches.delete(k).catch(function(){}); }));
     }
   }catch(e){}
-  try{ location.replace(location.pathname+'?v='+Date.now()); }catch(e){ location.href=location.pathname+'?v='+Date.now(); }
+  const _u=location.pathname+'?v='+encodeURIComponent(id)+'&r='+Date.now();
+  try{ location.replace(_u); }catch(e){ location.href=_u; }
 }
 function buildLater(id,btn){
   try{ sessionStorage.setItem('build_later', id); }catch(e){}
