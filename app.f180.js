@@ -38,8 +38,6 @@ edit:'<path d="M15.5 4.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/>',
 plus:'<path d="M12 5v14M5 12h14"/>',
 back:'<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',
 code:'<path d="m8 8-4.5 4L8 16M16 8l4.5 4L16 16"/>',
-terminal:'<path d="m5.5 8 4.5 4.5L5.5 17"/><path d="M12.5 17h6"/>',
-save:'<path d="M5 3.5h11L20.5 8v12a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1z"/><path d="M8 3.5v6h7v-6"/><path d="M8 21v-6h8v6"/>',
 spark:'<path d="M12 3.5l1.7 4.8 4.8 1.7-4.8 1.7L12 16.5l-1.7-4.8-4.8-1.7 4.8-1.7z"/><path d="M18.5 14.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"/><path d="M6 16l.6 1.7 1.7.6-1.7.6L6 20.6l-.6-1.7-1.7-.6 1.7-.6z"/>',
 robot:'<rect x="5" y="9.5" width="14" height="9.5" rx="3"/><circle cx="10" cy="14" r=".9" fill="currentColor" stroke="none"/><circle cx="14" cy="14" r=".9" fill="currentColor" stroke="none"/><path d="M12 9.5V6"/><circle cx="12" cy="4.3" r="1.4"/><path d="M2.5 12.5v4M21.5 12.5v4"/>',
 chip:'<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 2.8v2.7M14 2.8v2.7M10 18.5v2.7M14 18.5v2.7M2.8 10h2.7M2.8 14h2.7M18.5 10h2.7M18.5 14h2.7"/>',
@@ -321,37 +319,116 @@ function viewAbout(){
 }
 
 /* ================= شاشة البداية: مختبر بايثون للزائر + أرقام حقيقية ================= */
+/* ================= شاشة البداية: مختبر بايثون/جافاسكريبت للزائر + أرقام حقيقية ================= */
 const GUEST_EX={
-  name:'name = "اسمك"\nprint("أهلاً يا", name)',
-  sum:'a = 7\nb = 5\nprint("المجموع =", a + b)',
-  cond:'degree = 80\nif degree >= 50:\n    print("ناجح")\nelse:\n    print("راسب")',
-  loop:'for i in range(1, 6):\n    print(i, "×", 3, "=", i * 3)'
+  python:{
+    name:'name = "اسمك"\nprint("أهلاً يا", name)',
+    sum:'a = 7\nb = 5\nprint("المجموع =", a + b)',
+    cond:'degree = 80\nif degree >= 50:\n    print("ناجح")\nelse:\n    print("راسب")',
+    loop:'for i in range(1, 6):\n    print(i, "×", 3, "=", i * 3)'
+  },
+  js:{
+    name:'const name = "اسمك";\nconsole.log("أهلاً يا", name);',
+    sum:'const a = 7, b = 5;\nconsole.log("المجموع =", a + b);',
+    cond:'const degree = 80;\nif (degree >= 50) {\n    console.log("ناجح");\n} else {\n    console.log("راسب");\n}',
+    loop:'for (let i = 1; i <= 5; i++) {\n    console.log(i + " × 3 = " + (i * 3));\n}'
+  }
 };
+const GL_CHIPS=[['name','اطبع اسمك'],['sum','اجمع رقمين'],['cond','شرط if'],['loop','حلقة for']];
+let glLang='python', glSaved={python:GUEST_EX.python.name, js:GUEST_EX.js.name};
+let glJsW=null, glJsT=null;
+function glChipsHTML(){ return GL_CHIPS.map(function(c){ return '<button class="labchip" type="button" onclick="glEx(\''+c[0]+'\')">'+c[1]+'</button>'; }).join(''); }
 function glEx(k){
-  const t=document.getElementById('gl-code'); if(t&&GUEST_EX[k]) t.value=GUEST_EX[k];
+  const t=document.getElementById('gl-code'); if(t&&GUEST_EX[glLang]&&GUEST_EX[glLang][k]){ t.value=GUEST_EX[glLang][k]; glSaved[glLang]=t.value; try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(e){} }
   const o=document.getElementById('gl-out'); if(o){ o.textContent=''; o.style.display='none'; }
   const s=document.getElementById('gl-st'); if(s){ s.textContent='جاهز'; s.className='badge b'; }
 }
+function glSetLang(l){
+  l=(l==='js')?'js':'python';
+  if(l===glLang) return;
+  const t=document.getElementById('gl-code'); if(!t) return;
+  glSaved[glLang]=t.value;
+  glLang=l;
+  t.value=(glSaved[l]!=null&&glSaved[l]!=='')?glSaved[l]:GUEST_EX[l].name;
+  try{ ceSetLang('gl-code',l); }catch(e){}
+  try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(e){}
+  try{ if(l==='python') pyPrefetchLight(); }catch(e){}
+  const o=document.getElementById('gl-out'); if(o){ o.textContent=''; o.style.display='none'; }
+  const s=document.getElementById('gl-st'); if(s){ s.textContent='جاهز'; s.className='badge b'; }
+  const bp=document.getElementById('gl-lang-py'), bj=document.getElementById('gl-lang-js');
+  if(bp) bp.className='btn sm '+(l==='python'?'':'sec');
+  if(bj) bj.className='btn sm '+(l==='js'?'':'sec');
+  const ch=document.getElementById('gl-chips'); if(ch) ch.innerHTML=glChipsHTML();
+  const h=document.getElementById('gl-hint');
+  if(h) h.innerHTML=(l==='js')
+    ? 'غيّر الكلام اللي بين علامات التنصيص لاسمك. الزر Tab بيدخّل أربع مسافات. الكود بيشتغل في المتصفح على طول — مفيش أي تحميل ولا حاجة بتتبعت لحد.'
+    : 'غيّر الكلام اللي بين علامات التنصيص لاسمك. الزر Tab بيدخّل أربع مسافات. الكود بيشتغل على جهازك، ومش بيتحفظ ولا بيتبعت لحد.';
+}
+function glRun(){
+  if(glLang==='js') return glRunJs();
+  return pyRun({code:'gl-code',inp:'',out:'gl-out',status:'gl-st',run:'gl-run',light:1});
+}
+function glStopJs(){
+  clearTimeout(glJsT); try{ glJsW&&glJsW.terminate(); }catch(e){} glJsW=null;
+  const b=document.getElementById('gl-run'); if(b) b.disabled=false;
+}
+function glRunJs(){
+  const t=document.getElementById('gl-code'), code=t?t.value:'';
+  if(!code.trim()) return toast('اكتب كود الأول',true);
+  glStopJs();
+  const o=document.getElementById('gl-out'), s=document.getElementById('gl-st'), btn=document.getElementById('gl-run');
+  if(o){ o.style.display='block'; o.textContent=''; }
+  if(s){ s.textContent='بيشتغل...'; s.className='badge y'; }
+  if(btn) btn.disabled=true;
+  const src=[
+   'const __p=(t,s)=>postMessage({t:t,s:s});',
+   'const __f=a=>a.map(x=>{if(typeof x==="string")return x;try{return (typeof x==="object"&&x!==null)?JSON.stringify(x):String(x)}catch(e){return String(x)}}).join(" ");',
+   'const __c={log:(...a)=>__p("out",__f(a)+"\\n"),info:(...a)=>__p("out",__f(a)+"\\n"),warn:(...a)=>__p("out",__f(a)+"\\n"),error:(...a)=>__p("err",__f(a)+"\\n")};',
+   'self.console=__c;self.alert=function(m){__c.log(m)};',
+   '["fetch","XMLHttpRequest","WebSocket","importScripts","indexedDB","caches","Worker","SharedWorker","EventSource","BroadcastChannel"].forEach(function(k){try{delete self[k]}catch(e){}try{self[k]=undefined}catch(e){}});',
+   'try{(0,eval)('+JSON.stringify(code)+');__p("done","")}catch(e){__p("err",(e&&e.name?e.name+": "+e.message:String(e))+"\\n");__p("done","")}'
+  ].join('\n');
+  const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
+  let w;
+  try{ w=new Worker(url); }
+  catch(e){ URL.revokeObjectURL(url); if(btn) btn.disabled=false; if(s){ s.textContent='فشل'; s.className='badge r'; } if(o) o.textContent='المتصفح مش بيدعم تشغيل الكود هنا\n'; return; }
+  glJsW=w; let n=0;
+  w.onmessage=function(ev){
+    const m=ev.data||{};
+    if(m.t==='done'){
+      if(s){ s.textContent='خلص'; s.className='badge g'; }
+      if(btn) btn.disabled=false;
+      clearTimeout(glJsT);
+      glJsT=setTimeout(function(){ try{w.terminate();}catch(e){} if(glJsW===w) glJsW=null; URL.revokeObjectURL(url); },3000);
+      return;
+    }
+    n+=String(m.s||'').length;
+    if(n>200000){ glStopJs(); if(o) o.textContent+='\n(الناتج كبير أوي واتوقف)\n'; if(s){ s.textContent='اتوقف'; s.className='badge y'; } return; }
+    if(o){ o.textContent+=m.s; o.scrollTop=o.scrollHeight; }
+  };
+  w.onerror=function(ev){ if(o) o.textContent+=(ev.message||'خطأ')+'\n'; if(s){ s.textContent='خطأ'; s.className='badge r'; } if(btn) btn.disabled=false; };
+  clearTimeout(glJsT);
+  glJsT=setTimeout(function(){ if(glJsW===w){ glStopJs(); if(o) o.textContent+='\nاتوقف بعد 10 ثواني. ممكن يكون في حلقة لا نهائية.\n'; if(s){ s.textContent='اتوقف'; s.className='badge r'; } } },10000);
+  try{ ceScrollOut('gl-out'); }catch(e){}
+}
 function viewCodeLab(){
   setShellMode(false);
-  try{ setTimeout(pyPrefetchLight,2000); }catch(e){}
   root.innerHTML=`
-  ${heroHTML('مختبر بايثون', true)}
+  ${heroHTML('مختبر الأكواد', true)}
   <div class="wrap mt">
     <div class="card">
-      <div class="sec-title"><span class="tic" style="background:#cffafe;color:#0e7490">${ic('code',17)}</span><h2 class="h3k">اكتب كود بايثون وشغّله من غير حساب</h2></div>
-      <p class="mut" style="margin:0 0 10px">اختار مثال، عدّل فيه براحتك، ودوس «شغّل» — الناتج بيظهر تحت على طول. مفيش تسجيل ومفيش تثبيت، وأول ما تدوس «شغّل» بس هو اللي بينزّل محرك بايثون.</p>
-      <div class="labchips">
-        <button class="labchip" type="button" onclick="glEx('name')">اطبع اسمك</button>
-        <button class="labchip" type="button" onclick="glEx('sum')">اجمع رقمين</button>
-        <button class="labchip" type="button" onclick="glEx('cond')">شرط if</button>
-        <button class="labchip" type="button" onclick="glEx('loop')">حلقة for</button>
+      <div class="sec-title"><span class="tic" style="background:#cffafe;color:#0e7490">${ic('code',17)}</span><h2 class="h3k">اكتب كود وشغّله من غير حساب</h2></div>
+      <p class="mut" style="margin:0 0 10px">اختار اللغة والمثال، عدّل براحتك، ودوس «شغّل» — الناتج بيظهر تحت على طول. مفيش تسجيل ومفيش تثبيت.</p>
+      <div class="row" style="gap:8px;margin:0 0 10px">
+        <button class="btn sm" type="button" id="gl-lang-py" onclick="glSetLang('python')">بايثون</button>
+        <button class="btn sm sec" type="button" id="gl-lang-js" onclick="glSetLang('js')">جافاسكريبت</button>
       </div>
-      <div class="field"><textarea id="gl-code" rows="8" data-ce="python" data-ce-file="main.py" data-ce-out="gl-out" data-ce-st="gl-st" data-ce-act="gl-run" spellcheck="false" autocomplete="off" autocapitalize="off" onkeydown="pyTabKey(event)" style="direction:ltr;text-align:left;font-family:Consolas,monospace;font-size:14px;line-height:1.6" placeholder="# اكتب الكود هنا">${esc(GUEST_EX.name)}</textarea>
-      <div class="hint">غيّر الكلام اللي بين علامات التنصيص لاسمك. الزر Tab بيدخّل أربع مسافات. الكود بيشتغل على جهازك، ومش بيتحفظ ولا بيتبعت لحد.</div></div>
+      <div class="labchips" id="gl-chips">${glChipsHTML()}</div>
+      <div class="field"><textarea id="gl-code" rows="8" data-ce="python" data-ce-file="main.py" data-ce-out="gl-out" data-ce-st="gl-st" data-ce-act="gl-run" spellcheck="false" autocomplete="off" autocapitalize="off" onkeydown="pyTabKey(event)" style="direction:ltr;text-align:left;font-family:Consolas,monospace;font-size:14px;line-height:1.6" placeholder="# اكتب الكود هنا">${esc(GUEST_EX.python.name)}</textarea>
+      <div class="hint" id="gl-hint">غيّر الكلام اللي بين علامات التنصيص لاسمك. الزر Tab بيدخّل أربع مسافات. الكود بيشتغل على جهازك، ومش بيتحفظ ولا بيتبعت لحد.</div></div>
       <div class="row" style="flex-wrap:wrap">
-        <button class="btn sm" id="gl-run" onclick="pyRun({code:'gl-code',inp:'',out:'gl-out',status:'gl-st',run:'gl-run',light:1})">${ic('play',16)} شغّل</button>
-        <button class="btn sm sec" onclick="pyStop('اتوقف')">${ic('stop',16)} إيقاف</button>
+        <button class="btn sm" id="gl-run" onclick="glRun()">${ic('play',16)} شغّل</button>
+        <button class="btn sm sec" onclick="glStop()">${ic('stop',16)} إيقاف</button>
         <button class="btn sm sec" onclick="pyEl('gl-out').textContent=''">مسح الناتج</button>
         <span class="badge b" id="gl-st">جاهز</span>
       </div>
@@ -361,7 +438,24 @@ function viewCodeLab(){
     <p class="center mt"><button class="btn" onclick="viewLanding()" style="width:80%;max-width:300px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;font-weight:800;box-shadow:0 4px 12px #d9770655">→ رجوع للشاشة الرئيسية</button></p>
     ${footHTML()}
   </div>`;
+  glLang='python'; glSaved={python:GUEST_EX.python.name, js:GUEST_EX.js.name};
+  /* تحميل مسبق للمحرك الخفيف عند أول تفاعل مع محرر بايثون (مش قبل كده، عشان جافاسكريبت تفضل من غير أي تحميل) */
+  try{
+    const ta=document.getElementById('gl-code');
+    const once=function(){ if(glLang==='python') pyPrefetchLight(); ta.removeEventListener('focus',once); ta.removeEventListener('input',once); };
+    ta.addEventListener('focus',once); ta.addEventListener('input',once);
+  }catch(e){}
 }
+function glStop(){
+  if(glLang==='js'){
+    glStopJs();
+    const o=document.getElementById('gl-out'); if(o&&o.textContent) o.textContent+='اتوقف\n';
+    const s=document.getElementById('gl-st'); if(s){ s.textContent='اتوقف'; s.className='badge y'; }
+    return;
+  }
+  try{ pyStop('اتوقف'); }catch(e){}
+}
+
 /* أرقام المنصة: من الداتا نفسها (public_stats)، ولو الدالة مش متظبطة بنعدّ صفحات المنهج المنشورة */
 let LST=null;
 function arNum(n){ try{ return Number(n).toLocaleString('ar-EG'); }catch(e){ return String(n); } }
@@ -592,7 +686,7 @@ async function viewStudent(tab){
   if(typeof hwBarOff==='function' && hwBarOff(true)===false) return;
   if(S.profile && S.profile.active===false) return viewStudentPending();
   await loadFeat(); const HID=S.feat||[];
-  const LAB=[['ed','محرر الأكواد','terminal'],['py','محرر بايثون','code'],['qb','بنك التدريب','book'],['proj','المشاريع','palette'],['tools','أدوات ذكية','spark'],['extras','إضافات','star']].filter(x=>!HID.includes(x[0])&&!(x[0]==='extras'&&HID.includes('lab')));
+  const LAB=[['py','محرر بايثون','code'],['qb','بنك التدريب','book'],['proj','المشاريع','palette'],['tools','أدوات ذكية','spark'],['extras','إضافات','star']].filter(x=>!HID.includes(x[0])&&!(x[0]==='extras'&&HID.includes('lab')));
   if(tab==='lab') tab=(S.labLast&&LAB.some(x=>x[0]===S.labLast))?S.labLast:(LAB[0]?LAB[0][0]:'home');
   if(tab!=='home'&&HID.includes(tab)){ tab='home'; toast('الخاصية دي مقفولة حاليًا'); }
   const inLab=LAB.some(x=>x[0]===tab); if(inLab) S.labLast=tab;
@@ -618,7 +712,6 @@ async function viewStudent(tab){
     else if(tab==='exams') await sExams(body);
     else if(tab==='hw') await sHw(body);
     else if(tab==='kirio') await sKirio(body);
-    else if(tab==='ed') studentEditor(body);
     else if(tab==='py') await studentPy(body);
     else if(tab==='rank') await sRank(body);
     else if(tab==='lessons') await sLessons(body);
@@ -5017,14 +5110,12 @@ async function tExtras(body){
   if(tExSub==='cls') return tCls(body,back);
   if(tExSub==='fc') return tFc(body,back);
   if(tExSub==='lab') return tLabPrev(body,back);
-  if(tExSub==='labe'){ body.innerHTML=`<div class="card">${back.replace("tExtrasOpen(null)","tExtrasOpen('lab')")}<p class="mut">معاينة محرر الأكواد زي ما الطالب بيشوفه.</p></div><div id="labe-b"></div>`; return studentEditor(document.getElementById('labe-b')); }
   if(tExSub==='labpy'){ body.innerHTML=`<div class="card">${back.replace("tExtrasOpen(null)","tExtrasOpen('lab')")}<p class="mut">معاينة محرر بايثون زي ما الطالب بيشوفه (مفيش حاجة بتتسجل).</p></div><div id="labpyb"></div>`; return studentPy(document.getElementById('labpyb')); }
 }
 function tLabPrev(body,back){
   const it=(k,t,d)=>`<div style="padding:10px 0;border-bottom:1px solid var(--bd,#e5e7eb)"><b>${t}</b><div class="mut" style="font-size:13px;margin:3px 0 6px">${d}</div>${k}</div>`;
   body.innerHTML=`<div class="card">${back}<div class="sec-title"><span class="tic">${ic('code',17)}</span><h2 class="h3k">ورشة البرمجة (زي ما الطالب بيشوفها)</h2></div>
     <p class="mut" style="margin-bottom:6px">في حساب الطالب بتظهر تبويب "ورشة البرمجة" في القايمة. في حسابك بتديرها من هنا.</p>
-    ${it(`<button class="btn sm" onclick="tExtrasOpen('labe')">افتح المعاينة</button>`,'محرر الأكواد (بايثون وجافاسكريبت)','الطالب يكتب بايثون أو جافاسكريبت، يشغّل الكود، ويحفظ أكواده بأسماء.')}
     ${it(`<button class="btn sm" onclick="tExtrasOpen('labpy')">افتح المعاينة</button>`,'محرر بايثون','جرّب المحرر زي الطالب.')}
     ${it(`<button class="btn sm sec" onclick="tExtrasOpen('fc')">إدارة الكروت</button>`,'فلاش كاردز','الطالب بيقلب الكروت وبيعلّم عرفتها أو محتاج أراجعها. الكروت بتتضاف من هنا.')}
     ${it(`<span class="mut">بيظهر للطالب بس: أسئلة الوحدة الأولى موجودة، والباقي قريبًا.</span>`,'مراجعة','أسئلة كل درس بتصحيح فوري.')}
@@ -6615,7 +6706,6 @@ function ceWrap(t){
     if(t.dataset.ceAct){
       const act=document.getElementById(t.dataset.ceAct);
       if(act&&act.parentElement) act.parentElement.classList.add('ce-acts');
-      if(act) act.classList.add('ce-runbtn');
     }
     /* الناتج بشكل كونسول طرفية */
     if(t.dataset.ceOut){
@@ -6637,7 +6727,7 @@ function ceWrap(t){
         const ls=v.lastIndexOf('\n',s-1)+1, line=v.slice(ls,s);
         const ind=(line.match(/^[ \t]*/)||[''])[0];
         let add=ind;
-        if(/:[ \t]*$/.test(line)) add=ind+'    ';
+        if(/:[ \t]*$/.test(line)||(t.dataset.ce==='js'&&/\{[ \t]*$/.test(line))) add=ind+'    ';
         else if(line.trim()===''&&ind.length>=4) add=ind.slice(0,ind.length-4);
         e.preventDefault();
         ceInsert(t,'\n'+add);
@@ -6680,250 +6770,3 @@ function ceScrollOut(id){
   document.addEventListener('DOMContentLoaded',ceInit);
   setTimeout(ceInit,200); setTimeout(ceInit,900);
 })();
-
-/* ===================== f180: محرر الأكواد للطالب — بايثون + جافاسكريبت + حفظ أكواد لكل طالب ===================== */
-const ED_EX={
-  python:'# أول كود ليك\nname = input("اسمك؟ ")\nprint("أهلاً يا", name)\n\nfor i in range(1, 6):\n    print(i, "×", 3, "=", i * 3)',
-  js:'// أول كود ليك\nconst name = prompt("اسمك؟");\nconsole.log("أهلاً يا", name);\n\nfor (let i = 1; i <= 5; i++) {\n  console.log(i + " × 3 = " + i * 3);\n}'
-};
-let edSt={lang:'python',data:{python:{code:'',name:'',id:null},js:{code:'',name:'',id:null}},items:[]};
-let edJsW=null,edJsT=null,edSaveT=null;
-function edSid(){ try{ return (S&&S.profile&&S.profile.id)?String(S.profile.id):'preview'; }catch(e){ return 'preview'; } }
-function edKey(){ return 'ed_codes_v1_'+edSid(); }
-function edLoad(){
-  try{
-    const raw=localStorage.getItem(edKey()); if(!raw) return null;
-    const d=JSON.parse(raw); if(!d||typeof d!=='object') return null;
-    return d;
-  }catch(e){ return null; }
-}
-function edStore(){
-  try{ localStorage.setItem(edKey(),JSON.stringify({v:1,lang:edSt.lang,data:edSt.data,items:edSt.items})); return true; }
-  catch(e){ return false; }
-}
-function edCur(){ return edSt.data[edSt.lang]; }
-function edWhen(ts){
-  try{
-    const t=Number(ts)||0; const df=Math.round((Date.now()-t)/60000);
-    if(df<1) return 'دلوقتي';
-    if(df<60) return 'من '+df+' دقيقة';
-    if(df<1440){ const h=Math.round(df/60); return 'من '+h+' ساعة'; }
-    const d=new Date(t);
-    return d.toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'numeric'})+' · '+d.toLocaleTimeString('ar-EG-u-nu-latn',{hour:'2-digit',minute:'2-digit'});
-  }catch(e){ return ''; }
-}
-function edNameShown(){ const el=document.getElementById('ed-cur'); if(el) el.textContent=edCur().name||'من غير اسم'; }
-function edSyncUI(){
-  const l=edSt.lang, ta=document.getElementById('ed-code');
-  if(ta){
-    ta.placeholder=(l==='js'?'// اكتب الكود هنا':'# اكتب الكود هنا');
-    ta.dataset.ce=(l==='js'?'js':'python');
-    try{ ceSetLang('ed-code',l); ceRefresh('ed-code'); }catch(e){}
-  }
-  const b1=document.getElementById('ed-lpy'), b2=document.getElementById('ed-ljs');
-  if(b1) b1.className='edlang'+(l==='python'?' on':'');
-  if(b2) b2.className='edlang'+(l==='js'?' on':'');
-  const lbl=document.getElementById('ed-inlbl');
-  if(lbl) lbl.textContent=(l==='js'?'مدخلات لـ prompt (اختياري)':'مدخلات للأمر input (اختياري)');
-  const inp=document.getElementById('ed-in');
-  if(inp) inp.placeholder=(l==='js'?'قيمة في كل سطر':'سيبها فاضية وهيسألك وقت التشغيل');
-  const nm=document.getElementById('ed-name');
-  if(nm) nm.value=edCur().name||'';
-  const ln2=document.getElementById('ed-langname');
-  if(ln2) ln2.textContent=(l==='js'?'JavaScript':'Python');
-  edNameShown();
-}
-function studentEditor(body){
-  const d=edLoad();
-  edSt.items=(d&&Array.isArray(d.items))?d.items:[];
-  edSt.lang=(d&&d.lang==='js')?'js':'python';
-  ['python','js'].forEach(function(k){
-    const s=(d&&d.data&&d.data[k])?d.data[k]:null;
-    edSt.data[k]={code:(s&&typeof s.code==='string')?s.code:'',name:(s&&s.name)||'',id:(s&&s.id)||null};
-  });
-  const lang=edSt.lang, c=edCur();
-  if(!c.code) c.code=ED_EX[lang];
-  body.innerHTML=`
-  <div class="card">
-    <div class="sec-title"><span class="tic" style="background:#ccfbf1;color:#0f766e">${ic('terminal',17)}</span><h2 class="h3k">محرر الأكواد</h2></div>
-    <p class="mut" style="margin:0 0 10px">اكتب بايثون أو جافاسكريبت وشغّله هنا على طول. بايثون بيمشي على محرك خفيف أول مرة (بيتحمّل مرة واحدة بس)، وجافاسكريبت بيشتغل في المتصفح من غير أي تحميل.</p>
-    <div class="edlangs">
-      <button type="button" class="edlang${lang==='python'?' on':''}" id="ed-lpy" onclick="edSetLang('python')"><span class="dot"></span><b>Python</b> بايثون</button>
-      <button type="button" class="edlang${lang==='js'?' on':''}" id="ed-ljs" onclick="edSetLang('js')"><span class="dot"></span><b>JavaScript</b> جافاسكريبت</button>
-    </div>
-    <div class="field">
-      <textarea id="ed-code" rows="12" data-ce="${lang==='js'?'js':'python'}" data-ce-file="${lang==='js'?'script.js':'main.py'}" data-ce-out="ed-out" data-ce-st="ed-st" data-ce-act="ed-run" spellcheck="false" autocomplete="off" autocapitalize="off" onkeydown="pyTabKey(event)" oninput="edTyped()" style="direction:ltr;text-align:left;font-family:Consolas,monospace;font-size:14px;line-height:1.6" placeholder="${lang==='js'?'// اكتب الكود هنا':'# اكتب الكود هنا'}">${esc(c.code)}</textarea>
-      <div class="hint">الزر Tab بيدخّل أربع مسافات. الكود بيشتغل على جهازك ومش بيتبعت لحد.</div>
-    </div>
-    <div class="field"><label id="ed-inlbl">${lang==='js'?'مدخلات لـ prompt (اختياري)':'مدخلات للأمر input (اختياري)'}</label><textarea id="ed-in" rows="2" style="direction:ltr;text-align:left;font-family:Consolas,monospace" placeholder="${lang==='js'?'قيمة في كل سطر':'سيبها فاضية وهيسألك وقت التشغيل'}"></textarea></div>
-    <div class="row" style="flex-wrap:wrap">
-      <button class="btn sm" id="ed-run" onclick="edRun()">${ic('play',17)} شغّل</button>
-      <button class="btn sm sec" onclick="edStop()">${ic('stop',16)} إيقاف</button>
-      <button class="btn sm sec" onclick="edClearOut()">مسح الناتج</button>
-      <span class="badge b" id="ed-st">جاهز</span>
-    </div>
-    <pre class="toolout" id="ed-out" style="display:none;max-height:320px"></pre>
-  </div>
-  <div class="card">
-    <div class="sec-title"><span class="tic" style="background:#dbeafe;color:#1d4ed8">${ic('save',17)}</span><h2 class="h3k">أكوادي</h2></div>
-    <p class="mut" style="margin:0 0 10px">اكتب اسم للكود واضغط «حفظ» عشان تلاقيه تاني في أي وقت. أكوادك بتتسجل بحسابك، وكل طالب بيشوف أكواده هو بس.</p>
-    <div class="row" style="gap:8px;flex-wrap:wrap">
-      <input id="ed-name" class="grow" style="border:1.5px solid var(--line);border-radius:12px;padding:11px;font-size:15px;min-width:150px" placeholder="اسم الكود (مثال: حلقة for)" value="${esc(c.name||'')}">
-      <button class="btn sm" onclick="edSaveName()">${ic('save',16)} حفظ الكود</button>
-    </div>
-    <div class="hint" style="margin-top:8px">الكود الحالي: <b id="ed-cur">${esc(c.name||'من غير اسم')}</b> · لغته: <b id="ed-langname">${lang==='js'?'JavaScript':'Python'}</b></div>
-    <div id="ed-list" class="mt"></div>
-  </div>`;
-  edRenderList();
-  try{ if(edSt.lang==='python') setTimeout(pyPrefetchLight,1200); }catch(e){}
-}
-function edTyped(){
-  const t=document.getElementById('ed-code'); if(!t) return;
-  edCur().code=t.value;
-  clearTimeout(edSaveT); edSaveT=setTimeout(edStore,350);
-}
-function edSetLang(l){
-  l=(l==='js')?'js':'python';
-  if(l===edSt.lang) return;
-  const ta=document.getElementById('ed-code');
-  if(ta) edCur().code=ta.value;
-  edStop(true);
-  try{ if(typeof pyState!=='undefined'&&pyState==='loading') pyJob=null; }catch(e){}
-  edSt.lang=l;
-  const c=edCur();
-  if(!c.code) c.code=ED_EX[l];
-  if(ta) ta.value=c.code;
-  edClearOut(); edSyncUI(); edStore();
-}
-function edSaveName(){
-  const nm=document.getElementById('ed-name');
-  const name=((nm&&nm.value)||'').trim();
-  if(!name) return toast('اكتب اسم للكود الأول',true);
-  const ta=document.getElementById('ed-code');
-  const code=ta?ta.value:'';
-  if(!code.trim()) return toast('مفيش كود تحفظه',true);
-  const lang=edSt.lang;
-  let it=null;
-  for(let i=0;i<edSt.items.length;i++){ if(edSt.items[i].name===name){ it=edSt.items[i]; break; } }
-  if(it){ it.code=code; it.lang=lang; it.ts=Date.now(); }
-  else{
-    it={id:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:name,lang:lang,code:code,ts:Date.now()};
-    edSt.items.push(it);
-  }
-  edCur().name=name; edCur().id=it.id;
-  if(edStore()) toast('اتحفظ الكود «'+name+'»'); else toast('المتصفح مش بيسمح بالحفظ على الجهاز ده',true);
-  edRenderList(); edNameShown();
-}
-function edOpen(id){
-  let it=null;
-  for(let i=0;i<edSt.items.length;i++){ if(edSt.items[i].id===id){ it=edSt.items[i]; break; } }
-  if(!it) return;
-  const ta=document.getElementById('ed-code');
-  if(ta) edCur().code=ta.value;
-  edStop(true);
-  try{ if(typeof pyState!=='undefined'&&pyState==='loading') pyJob=null; }catch(e){}
-  edSt.lang=(it.lang==='js')?'js':'python';
-  const c=edCur();
-  c.code=it.code||''; c.name=it.name||''; c.id=it.id;
-  if(ta) ta.value=c.code;
-  edClearOut(); edSyncUI(); edStore();
-  try{ document.getElementById('ed-code').scrollIntoView({block:'center',behavior:'smooth'}); }catch(e){}
-}
-function edDel(id){
-  let it=null;
-  for(let i=0;i<edSt.items.length;i++){ if(edSt.items[i].id===id){ it=edSt.items[i]; break; } }
-  if(!it) return;
-  if(!confirm('حذف الكود «'+it.name+'»؟')) return;
-  edSt.items=edSt.items.filter(function(x){ return x.id!==id; });
-  ['python','js'].forEach(function(k){ if(edSt.data[k].id===id){ edSt.data[k].id=null; edSt.data[k].name=''; } });
-  edStore(); edRenderList();
-  const nm=document.getElementById('ed-name'); if(nm) nm.value=edCur().name||'';
-  edNameShown();
-  toast('اتحذف الكود');
-}
-function edRenderList(){
-  const box=document.getElementById('ed-list'); if(!box) return;
-  const items=edSt.items.slice().sort(function(a,b){ return (Number(b.ts)||0)-(Number(a.ts)||0); });
-  if(!items.length){
-    box.innerHTML='<div class="empty"><span class="eic">'+ic('save',24)+'</span>لسه مفيش أكواد محفوظة. اكتب كود فوق ودوس «حفظ الكود»</div>';
-    return;
-  }
-  box.innerHTML=items.map(function(it){
-    const lg=(it.lang==='js')?'JavaScript':'Python';
-    const ln=String(it.code||'').split('\n').length;
-    return '<div class="frow ed-item"><div class="avatar" style="background:'+(it.lang==='js'?'#fef3c7;color:#b45309':'#ccfbf1;color:#0f766e')+'">'+ic('code',18)+'</div>'+
-      '<div class="grow"><b>'+esc(it.name)+'</b><div class="hint">'+lg+' · '+ln+' سطر · '+esc(edWhen(it.ts))+'</div></div>'+
-      '<button class="btn sm" onclick="edOpen(\''+it.id+'\')">فتح</button>'+
-      '<button class="btn sm dan" onclick="edDel(\''+it.id+'\')" aria-label="حذف الكود">'+ic('trash',15)+'</button></div>';
-  }).join('');
-}
-function edClearOut(){
-  const o=pyEl('ed-out'); if(o){ o.textContent=''; o.style.display='none'; }
-  const s=pyEl('ed-st'); if(s){ s.textContent='جاهز'; s.className='badge b'; }
-  const lr=document.getElementById('py-live-row'); if(lr) lr.remove();
-}
-function edRun(){
-  if(edSt.lang==='python'){
-    pyRun({code:'ed-code',inp:'ed-in',out:'ed-out',status:'ed-st',run:'ed-run',light:1});
-  } else {
-    edRunJs();
-  }
-}
-function edStop(silent){
-  if(edSt.lang==='python'){
-    if(!silent){ try{ pyStop('اتوقف'); }catch(e){} }
-    return;
-  }
-  clearTimeout(edJsT);
-  try{ edJsW&&edJsW.terminate(); }catch(e){}
-  edJsW=null;
-  const b=pyEl('ed-run'); if(b) b.disabled=false;
-  if(!silent){
-    const o=pyEl('ed-out'); if(o) o.textContent+='اتوقف\n';
-    const s=pyEl('ed-st'); if(s){ s.textContent='اتوقف'; s.className='badge y'; }
-  }
-}
-function edRunJs(){
-  const code=v('ed-code'); if(!code.trim()) return toast('اكتب كود الأول',true);
-  edStop(true);
-  const o=pyEl('ed-out'); o.style.display='block'; o.textContent='';
-  const s=pyEl('ed-st'); s.textContent='شغّال...'; s.className='badge y';
-  const btn=pyEl('ed-run'); btn.disabled=true;
-  const lines=v('ed-in')?v('ed-in').split('\n'):[];
-  const src=[
-   'const __l='+JSON.stringify(lines)+';',
-   'const __p=(t,s)=>postMessage({t:t,s:s});',
-   'const __f=a=>a.map(x=>{if(typeof x==="string")return x;try{return (typeof x==="object"&&x!==null)?JSON.stringify(x):String(x)}catch(e){return String(x)}}).join(" ");',
-   'const __c={log:(...a)=>__p("out",__f(a)+"\\n"),info:(...a)=>__p("out",__f(a)+"\\n"),warn:(...a)=>__p("out",__f(a)+"\\n"),error:(...a)=>__p("err",__f(a)+"\\n")};',
-   'self.console=__c;',
-   'self.prompt=function(m){if(m)__p("out",String(m)+" ");const v=__l.length?__l.shift():"";__p("out",v+"\\n");return v;};',
-   'self.alert=function(m){__c.log(m)};',
-   '["fetch","XMLHttpRequest","WebSocket","importScripts","indexedDB","caches","Worker","SharedWorker","EventSource","BroadcastChannel"].forEach(function(k){try{delete self[k]}catch(e){}try{self[k]=undefined}catch(e){}});',
-   'try{(0,eval)('+JSON.stringify(code)+');__p("done","")}catch(e){__p("err",(e&&e.name?e.name+": "+e.message:String(e))+"\\n");__p("done","")}'
-  ].join('\n');
-  const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
-  let w; try{ w=new Worker(url); }catch(e){ URL.revokeObjectURL(url); btn.disabled=false; return toast('المتصفح مش بيدعم تشغيل الكود هنا',true); }
-  edJsW=w; let n=0;
-  w.onmessage=function(ev){
-    const m=ev.data||{};
-    if(m.t==='done'){
-      s.textContent='خلص'; s.className='badge g'; btn.disabled=false;
-      clearTimeout(edJsT);
-      edJsT=setTimeout(function(){ try{ w.terminate(); }catch(e){} if(edJsW===w) edJsW=null; URL.revokeObjectURL(url); },3000);
-      return;
-    }
-    n+=String(m.s||'').length;
-    if(n>200000){ edStop(true); o.textContent+='\n(الناتج كبير أوي واتوقف)\n'; s.textContent='اتوقف'; s.className='badge y'; return; }
-    o.textContent+=m.s; o.scrollTop=o.scrollHeight;
-  };
-  w.onerror=function(ev){ o.textContent+=((ev&&ev.message)||'خطأ')+'\n'; s.textContent='خطأ'; s.className='badge r'; btn.disabled=false; };
-  clearTimeout(edJsT);
-  edJsT=setTimeout(function(){
-    if(edJsW===w){
-      edStop(true);
-      o.textContent+='\nاتوقف بعد 10 ثواني. ممكن يكون في حلقة لا نهائية.\n';
-      s.textContent='اتوقف'; s.className='badge r';
-    }
-  },10000);
-  try{ ceScrollOut('ed-out'); }catch(e){}
-}

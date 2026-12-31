@@ -784,29 +784,3 @@ body:not(.app) .themefab{display:none}
   .ce-gut{width:40px;font-size:13px}
   .ce-key{height:36px;min-width:28px}
 }
-
-/* ===================== f180: زر «شغّل» في المكوّن المشترك + مبدّل اللغة في محرر الطالب ===================== */
-.btn.ce-runbtn{background:linear-gradient(135deg,#15803d,#166534)!important;color:#fff!important;box-shadow:0 5px 16px rgba(22,101,52,.34)!important;min-height:48px;min-width:132px;padding:12px 22px;font-size:16.5px;font-weight:800;border-radius:12px;letter-spacing:.2px}
-.btn.ce-runbtn .ic svg{width:20px;height:20px}
-.btn.ce-runbtn:active{transform:scale(.97)}
-.btn.ce-runbtn:disabled{opacity:.7;box-shadow:none!important}
-html[data-theme] .btn.ce-runbtn{background:linear-gradient(135deg,#16a34a,#15803d)!important;color:#fff!important;box-shadow:0 5px 18px rgba(22,163,74,.4)!important;border:0}
-@media(max-width:600px){
-  .btn.ce-runbtn{min-height:52px;font-size:17px;padding:13px 22px;min-width:0;flex:1 1 100%;width:100%}
-}
-.edlangs{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}
-.edlang{flex:1 1 140px;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border:1.5px solid var(--line);background:#f8fafc;color:var(--mut);border-radius:12px;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer;padding:8px 10px;transition:background .12s,border-color .12s,color .12s}
-.edlang .dot{width:9px;height:9px;border-radius:50%;background:#94a3b8;flex:none}
-.edlang b{direction:ltr;font-family:ui-monospace,Consolas,Menlo,monospace;font-size:14.5px}
-.edlang.on{border-color:#0e7490;background:#ecfeff;color:#0e7490;box-shadow:0 2px 8px rgba(14,116,144,.14)}
-.edlang.on .dot{background:#0e7490}
-html[data-theme] .edlang{background:rgba(255,255,255,.06);border-color:var(--line);color:var(--ink)}
-html[data-theme] .edlang.on{background:rgba(34,211,238,.16);border-color:#22d3ee;color:#67e8f9}
-html[data-theme] .edlang.on .dot{background:#22d3ee}
-.ed-item{align-items:center;gap:8px}
-.ed-item .btn.sm{flex:none}
-@media(max-width:600px){
-  .shbody .ed-item{flex-wrap:wrap;align-items:center;row-gap:8px}
-  .shbody .ed-item .grow{flex:1 1 120px;min-width:0}
-  .shbody .ed-item .btn.sm{flex:0 0 auto;min-height:38px}
-}
