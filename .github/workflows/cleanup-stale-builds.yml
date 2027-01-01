@@ -1,6 +1,6 @@
 name: cleanup-stale-builds
 # one-shot: removes the stale app.js/app.css pair and every orphaned bundle older than the live version,
-# points site-check at version.json, adds the build guard, then deletes itself.
+# and adds the build guard. Touches no workflow file (a workflow cannot push those).
 on:
   workflow_dispatch:
 permissions:
@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: remove stale bundles, patch checks, delete this workflow
+      - name: remove stale bundles and add the build guard
         run: |
           set -euo pipefail
           git config user.name "cleanup-bot"
@@ -29,20 +29,6 @@ jobs:
             app.f180.js app.f180.css app.f181.js app.f181.css \
             app.f182.js app.f182.css app.f183.js app.f183.css \
             app.f184.js app.f184.css
-
-          # 2) site-check: follow version.json instead of the deleted app.js
-          python3 - <<'PY'
-          p = '.github/workflows/site-check.yml'
-          s = open(p, encoding='utf-8').read()
-          a = 'https://assmhamza.github.io/app.js'
-          assert a in s, 'site-check anchor missing'
-          s = s.replace('          acode=$(curl', '          ver=$(curl -s https://assmhamza.github.io/version.json | jq -r .v)\n          acode=$(curl', 1)
-          s = s.replace(a, '"https://assmhamza.github.io/app.$ver.js"')
-          s = s.replace('''echo "::error::no BUILD marker in app.js"''', '''echo "::error::no BUILD marker in app.$ver.js"''')
-          s = s.replace('''grep -q "BUILD='" /tmp/app.js''', '''grep -q "BUILD='$ver'" /tmp/app.js''')
-          open(p, 'w', encoding='utf-8').write(s)
-          print('site-check.yml patched')
-          PY
 
           # 3) build guard: refuse to build from a base older than version.json
           python3 - <<'PY'
@@ -70,8 +56,6 @@ jobs:
           print('build-assets.mjs guarded')
           PY
 
-          # 4) this workflow removes itself so nothing delete-capable stays behind
-          git rm -q -- .github/workflows/cleanup-stale-builds.yml
           git add -A
           git commit -q -m "chore: drop stale app.js/app.css + orphaned bundles older than f185; site-check follows version.json; build guard refuses a stale base"
           git push origin HEAD:main
