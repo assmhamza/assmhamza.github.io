@@ -9,8 +9,21 @@ import {readFileSync, writeFileSync} from 'node:fs';
 const build = process.argv[2];
 if (!build) { console.error('usage: node build-assets.mjs <build-id>  e.g. f140'); process.exit(1); }
 
-const css = readFileSync('app.css', 'utf8');
-let js = readFileSync('app.js', 'utf8');
+const live = (() => { try { return JSON.parse(readFileSync('version.json', 'utf8')).v; } catch { return null; } })();
+const SRC_CSS = process.env.SRC_CSS || (live ? `app.${live}.css` : 'app.css');
+const SRC_JS = process.env.SRC_JS || (live ? `app.${live}.js` : 'app.js');
+let css, js;
+try { css = readFileSync(SRC_CSS, 'utf8'); js = readFileSync(SRC_JS, 'utf8'); }
+catch (e) { console.error(`guard: source ${e.path} not found; pass SRC_JS/SRC_CSS pointing at the current bundle`); process.exit(1); }
+
+// guard (f183 incident): never build from a base older than the live version
+const srcBuild = (js.match(/BUILD\s*=\s*'([^']*)'/) || [])[1];
+const vnum = (v) => parseInt(String(v || '').replace(/[^0-9]/g, ''), 10);
+if (!srcBuild) { console.error(`guard: ${SRC_JS} has no BUILD constant; refusing to build`); process.exit(1); }
+if (live && vnum(srcBuild) < vnum(live)) {
+  console.error(`guard: ${SRC_JS} carries BUILD='${srcBuild}' but the live version is ${live}; refusing to build from a stale base`);
+  process.exit(1);
+}
 let html = readFileSync('index.html', 'utf8');
 
 const cssName = `app.${build}.css`;
