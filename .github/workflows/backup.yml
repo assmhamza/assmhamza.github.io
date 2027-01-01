@@ -20,6 +20,12 @@ jobs:
           for f in 404.html manifest.json sw.js; do
             if [ -f "$f" ]; then files="$files $f"; fi
           done
+          # the app code lives in versioned bundles; read the live version so a restore is a working site
+          ver=$(jq -r '.v // empty' version.json)
+          if [ -z "$ver" ]; then echo "::error::version.json has no v"; exit 1; fi
+          for f in "app.$ver.js" "app.$ver.css"; do
+            if [ -f "$f" ]; then files="$files $f"; else echo "::error::missing $f in the checkout"; exit 1; fi
+          done
           echo "tag=$tag"
           echo "files=$files"
           if gh release view "$tag" > /dev/null 2>&1; then
